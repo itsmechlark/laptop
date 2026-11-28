@@ -797,12 +797,22 @@ class ClaudeWorktreeCreateHookTest(ClaudeHooksCase):
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual(again.stdout.strip(), first)
 
-    def test_refuses_a_directory_on_a_different_branch(self):
-        self.assertEqual(self.create("feat/a").returncode, 0)
-        result = self.create("feat-a")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout.strip(), "")
-        self.assertIn("not on branch feat-a", result.stderr)
+    def test_reuses_a_worktree_whose_branch_was_renamed(self):
+        first = self.create("feat-a").stdout.strip()
+        subprocess.run(["git", "-C", first, "branch", "-m", "feat-b"], check=True)
+        again = self.create("feat-a")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(again.stdout.strip(), first)
+        self.assertEqual(self.branch_of(first), "feat-b")
+        self.assertIn("on feat-b, not feat-a", again.stderr)
+
+    def test_reuses_a_detached_worktree_and_says_so(self):
+        first = self.create("feat-a").stdout.strip()
+        subprocess.run(["git", "-C", first, "checkout", "-q", "--detach"], check=True)
+        again = self.create("feat-a")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(again.stdout.strip(), first)
+        self.assertIn("on a detached HEAD, not feat-a", again.stderr)
 
     def test_rejects_unsafe_names_and_non_repositories(self):
         for name in ("", "-x", "../evil", "a b"):
