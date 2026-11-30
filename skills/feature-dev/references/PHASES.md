@@ -32,9 +32,9 @@ If the shape of the thing isn't settled — the approach is open, or the design 
 Then make an explicit call on size: **is this one slice, or an epic hiding several?** A slice is something a real user can touch and a stakeholder can see value in, shippable on its own.
 
 - **One slice** → confirm your understanding in a sentence or two and move on.
-- **An epic** → say so plainly, help name the pieces briefly, then ask which single slice to build now. If they want the whole epic broken down first, that is `slice`'s large-feature path on its own — point them there and stop.
+- **An epic** → say so plainly, help name the pieces briefly, then ask which single slice to build now. If they want the whole epic broken down first, that is `slice`'s large-feature path on its own — point them there and stop. The pieces you didn't pick are not discarded: carry them into Phase 3, which captures them in the slice list file.
 
-**Exit:** one named slice, confirmed by the user.
+**Exit:** one named slice, confirmed by the user, and — for an epic — the other named pieces held for Phase 3's list.
 
 ## Phase 2: Explore the codebase
 
@@ -75,15 +75,21 @@ Two criteria are easy to forget here and expensive to retrofit once tests exist:
 
 Close with a rough **size budget**: given what Phase 2 revealed, does this look buildable in under ~300 lines of production code? If it clearly can't, that is usually a signal the slice is still too big rather than that the budget is wrong — interrogate it now, while re-slicing is cheap. See [LEANNESS.md](LEANNESS.md).
 
-**If `slice` surfaces more than one slice, don't force it back to one story.** It takes Phase 1's size call rather than re-opening it, but pushing on the acceptance criteria can still expose scope that call missed — and then it switches to its large-feature path. Let it finish the breakdown and capture the list, then carry only the first slice in its sequence into Phase 4. The rest are Phase 7's to hand back.
+**If `slice` surfaces more than one slice, don't force it back to one story.** It takes Phase 1's size call rather than re-opening it, but pushing on the acceptance criteria can still expose scope that call missed — and then it switches to its large-feature path. Let it finish the breakdown, then carry only the first slice in its sequence into Phase 4. The rest are Phase 7's to hand back.
+
+**More than one slice means a slice list file, every time.** That covers a breakdown `slice` produced here, and an epic whose pieces Phase 1 named. Run `slice`'s *Capture the list before it evaporates* step in full: settle the path with the user (its `docs/slices/` or `~/.agents/slices/` rule, its timestamped name), the frontmatter, the job stories verbatim, and its Known Gaps and Deferred sections. A Phase 1 piece that was never cut into a job story goes under Deferred, as that step defines it. Agreeing on the list in conversation does not count as capturing it. A list filed inside the repository is a planning artifact, not part of the slice: it stays out of the budget count ([LEANNESS.md](LEANNESS.md#measuring-before-review)) and out of Phase 5's review scope, and Phase 6 commits it separately.
 
 **If you're building from a spec, slice list, or plan still marked `draft`, flip its `metadata.status` to `accepted`.** Confirming the slice with the user is the agreement that state records; leaving it `draft` while code lands against it is the field lying.
 
-**Exit:** one job story to build now — a "ships when", verifiable criteria including rollout and migration shape, and a size call — plus any wider breakdown captured and its other slices deferred.
+**Plan mode is read-only, so these writes wait for `ExitPlanMode`.** In plan mode, settle the list's path and contents and the status flip, and put them in the plan you submit with the exact path and full file content. Then, right after exiting, write the file and make the flip **before Phase 4's first test**. A write left until after the build tends to get forgotten, and when it does, the list is lost along with the conversation. On a client without plan mode, write them here.
+
+**Exit:** one job story to build now — a "ships when", verifiable criteria including rollout and migration shape, and a size call — plus, when the work holds more than one slice, the slice list written to a named path with its other slices deferred there.
 
 ## Phase 4: Build it test-first
 
 **Goal:** implement the slice with strict, outside-in TDD, driven by the acceptance criteria.
+
+**First, check that Phase 3's writes landed.** Any slice list Phase 3 captured should exist at its named path, and any artifact it flipped should read `accepted`. Make whichever write is missing before the first test.
 
 **Invoke `tdd`** and run its process without shortcuts. Hand it the acceptance criteria as the specification: each criterion is a behavior that needs a failing test before any production code exists.
 
@@ -99,7 +105,7 @@ Keep the implementation lean while you build, and measure the diff against the b
 
 **Goal:** catch the bugs, quality issues, and convention violations TDD won't surface; fix them; then satisfy the full Definition of Done.
 
-TDD proves the slice does what the criteria demanded. It does not prove the code is simple, secure, or idiomatic. **Invoke `code-review` over the slice as uncommitted work.** Commits are deferred to Phase 6, so on a branch Phase 0 just cut the whole slice is in the working tree and `<base>...HEAD` is empty — an empty fixed-point diff is a stop in `code-review`, not a pass. Only when the branch already carries commits of this slice (a resumed or continued run) pass the branch point as its argument — the remote-tracking form of the ref Phase 0 cut from, or the parent branch on a stack — and tell it to pull the uncommitted work in alongside. Either way, untracked new files appear in no diff; make sure `git status --short` is part of the file set. Pass the acceptance criteria from Phase 3 as the spec.
+TDD proves the slice does what the criteria demanded. It does not prove the code is simple, secure, or idiomatic. **Invoke `code-review` over the slice as uncommitted work.** Commits are deferred to Phase 6, so on a branch Phase 0 just cut the whole slice is in the working tree and `<base>...HEAD` is empty — an empty fixed-point diff is a stop in `code-review`, not a pass. Only when the branch already carries commits of this slice (a resumed or continued run) pass the branch point as its argument — the remote-tracking form of the ref Phase 0 cut from, or the parent branch on a stack — and tell it to pull the uncommitted work in alongside. Either way, untracked new files appear in no diff; make sure `git status --short` is part of the file set, minus any slice list Phase 3 filed in the repository. Pass the acceptance criteria from Phase 3 as the spec.
 
 **Loading the skill is not running it.** The Skill tool returns `code-review`'s instructions, not a review; the review is the work you do next, following them through to their Output block. Phase 5 has not reviewed anything until that block exists in the conversation: the header line naming what was read (`HEAD` plus the dirty tree) and the files covered, the Defects, Standards, and Spec sections, Coverage, and a Verdict. A `git diff` followed by moving on is the failure this paragraph exists to name.
 
@@ -134,7 +140,7 @@ Summarize what changed: what the review fixed — blocking and non-blocking sepa
 
 **Goal:** land the finished, reviewed slice as a clean commit.
 
-**Invoke `git-commit`.** Everything in the working tree is *one coherent slice*, so expect a single atomic commit rather than a split — the logic, its schema change, the handler, the UI, and the tests all tell one story. The exception is anything genuinely independent that snuck in: an unrelated cleanup, a drive-by fix from the review. Don't pre-split it yourself; `git-commit` makes that call.
+**Invoke `git-commit`.** Everything in the working tree is *one coherent slice*, so expect a single atomic commit rather than a split — the logic, its schema change, the handler, the UI, and the tests all tell one story. The exception is anything genuinely independent that snuck in: an unrelated cleanup, a drive-by fix from the review, or a slice list Phase 3 filed inside the repository, which records the whole epic rather than this slice. Don't pre-split it yourself; `git-commit` makes that call.
 
 Feed it the slice's "ships when" line so the message explains *why* the slice exists rather than only what changed, and pass along any risk, deliberate trade-off, or escalation Phase 5 flagged so it lands in the body.
 
@@ -153,5 +159,5 @@ Mark the todos complete and give a short summary:
 - **Verification** — the checks you ran and their results; name anything you could not run here. For a UI slice, say where the browser pass landed: what you drove and what you saw, or that it was declined or unavailable and which criteria rest on tests alone.
 - **The commit** — subject line and SHA, and the branch it's on.
 - **Key decisions** — anything notable from slicing, testing, or review, including findings deliberately left and the production-line count against the ~300 budget (restate the justification if it ran over).
-- **Status** — the spec, slice list, or plan this built from moves to `done` when the slice ships. This workflow stops before the merge, so flip it once the slice lands — for an epic's shared list or index spec, only when the *last* slice does — and name the pending flip here if the merge is still open. A planning artifact left at `accepted` after its work shipped is the rot `lore` guards against.
-- **Next steps** — the branch is unpushed with no PR open; say so. If this was one slice of a larger epic, name the slices still waiting, and that the clean path is to merge this one before cutting the next off the default branch. Where the next slice **depends** on this unmerged one, that is a stack rather than a fresh worktree — `git-worktree`'s *Choosing the base* makes the call and `gh-stack` manages the layers. `pull-request` covers the title and description when the user is ready, and its SPLITTING.md covers the stack.
+- **Status** — the spec, slice list, or plan this built from moves to `done` when the slice ships. This workflow stops before the merge, so flip it once the slice lands — for an epic's shared list or index spec, only when the *last* slice does — and name the pending flip here if the merge is still open. When the slice lands, also tick its criteria `- [x]` in the slice list, since that file is the record of what was verified. A planning artifact left at `accepted` after its work shipped is the rot `lore` guards against.
+- **Next steps** — the branch is unpushed with no PR open; say so. If this was one slice of a larger epic, name the slices still waiting and the slice list file that holds them, and that the clean path is to merge this one before cutting the next off the default branch. Where the next slice **depends** on this unmerged one, that is a stack rather than a fresh worktree — `git-worktree`'s *Choosing the base* makes the call and `gh-stack` manages the layers. `pull-request` covers the title and description when the user is ready, and its SPLITTING.md covers the stack.

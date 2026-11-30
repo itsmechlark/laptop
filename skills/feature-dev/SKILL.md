@@ -38,13 +38,13 @@ Track the phases with `TaskCreate` and `TaskUpdate`, so the user can see where t
 - [ ] **0. Isolate and baseline** — run `git-worktree`'s pre-edit guard, and a known-green suite to measure against — [PHASES.md](references/PHASES.md#phase-0-isolate-and-baseline)
 - [ ] **1. Frame the work** — understand the feature, and rule on one slice vs. an epic — [PHASES.md](references/PHASES.md#phase-1-frame-the-work)
 - [ ] **2. Explore the codebase** — where this lands, what to reuse, how this repo tests — [PHASES.md](references/PHASES.md#phase-2-explore-the-codebase)
-- [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
+- [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria, plus a slice list file when there is more than one slice — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
 - [ ] **4. Build it test-first** — strict red-green-refactor, driven by those criteria, then the slice's new strings into every locale — [PHASES.md](references/PHASES.md#phase-4-build-it-test-first)
 - [ ] **5. Review and fix the diff** — findings, then the fixes, then the full Definition of Done — [PHASES.md](references/PHASES.md#phase-5-review-and-fix-the-diff)
 - [ ] **6. Commit the slice** — one atomic commit whose message carries the "ships when" — [PHASES.md](references/PHASES.md#phase-6-commit-the-slice)
 - [ ] **7. Hand it back** — what shipped, what's covered, what's still waiting — [PHASES.md](references/PHASES.md#phase-7-hand-it-back)
 
-**Plan through Phases 1–3, build from 4.** After Phase 0 (it creates a worktree, which plan mode would block), call `EnterPlanMode` and stay in it until the slice is shaped; call `ExitPlanMode` with the sharpened slice as the plan before Phase 4. Plan mode is read-only, which fits framing and exploration, and on Claude with the `opusplan` model it runs the design phases on Opus and the build on Sonnet. On a concrete session model it changes permissions only. Clients without a plan mode skip this and run the phases as written.
+**Plan through Phases 1–3, build from 4.** After Phase 0 (it creates a worktree, which plan mode would block), call `EnterPlanMode` and stay in it until the slice is shaped; call `ExitPlanMode` with the sharpened slice as the plan before Phase 4. Plan mode is read-only, which fits framing and exploration, and on Claude with the `opusplan` model it runs the design phases on Opus and the build on Sonnet. On a concrete session model it changes permissions only. Clients without a plan mode skip this and run the phases as written. Because plan mode is read-only, the files Phase 3 owes — a slice list when the work holds more than one slice, a `draft`→`accepted` status flip — go into the plan and get written right after `ExitPlanMode`, before the first test.
 
 Phases 3, 4, 5, and 6 each run a co-shipped skill — `slice`, `tdd`, `code-review`, `git-commit` — through the Skill tool. Phase 4 adds `translate-locales` when the app is localized and the slice added user-facing strings. Run them in sequence and keep the handoffs clean; each is rigorous on its own and your job is not to water it down. If one can't be invoked, follow its `SKILL.md` rather than skipping the phase.
 
@@ -70,6 +70,8 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 
 - **Don't pre-answer `slice`'s questions.** It is Socratic by design: it leads the user to define the work. Arriving from Phase 2 makes this harder rather than easier — you now know things the user hasn't been told, and the pull is to skip the questions and present a finished slice. Use what you learned to make the questions *specific*, not to answer them; unexamined acceptance criteria become tests that assert your assumptions instead of the user's needs.
 
+- **A slice list agreed in plan mode has not been written.** `slice`'s capture step writes a file, and plan mode blocks the write, so the list survives only in the conversation unless Phase 3 puts the path and content into the plan and the write happens right after `ExitPlanMode`. Phase 4 doesn't start until that file exists.
+
 - **A subagent's map is not a substitute for reading the files.** Explorers return the 5–10 files worth reading; the detail has to land in *your* context before you can follow the conventions they found.
 
 - **Don't skip Phase 2 because the change looks small.** In a mature codebase the right slice and the right tests both depend on where similar features live. Skipping it produces code that fights the grain and passes anyway.
@@ -83,7 +85,7 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 | Problem | Resolution |
 | --- | --- |
 | The suite is red before you start | Fix or quarantine the failure first, or state explicitly which failures pre-date the slice. Never build on an unknown baseline. |
-| `slice` surfaces more than one slice in Phase 3 | Expected — interrogating the criteria exposed scope Phase 1's size call missed. Let it finish the breakdown, capture the list, build the first slice in its sequence, and defer the rest to Phase 7. Don't force it back to one story. |
+| `slice` surfaces more than one slice in Phase 3 | Expected — interrogating the criteria exposed scope Phase 1's size call missed. Let it finish the breakdown and write the list to a slice list file (after `ExitPlanMode`, if in plan mode), then build the first slice in its sequence and defer the rest to Phase 7. Don't force it back to one story. |
 | The slice keeps growing during Phase 4 | It was an epic. Stop, return to the Phase 1/3 decision, ship the smaller piece, and defer the rest — see [LEANNESS.md](references/LEANNESS.md). |
 | No seam exists to write the first failing test against | The design, not the test, is the problem. `codebase-design` locates the seam; take the refactor as its own commit before resuming Phase 4. |
 | The review finds a defect that invalidates an acceptance criterion | The slice was wrong, not just the code. Go back to Phase 3, re-sharpen the criterion, and drive the correction test-first. |
