@@ -1,7 +1,7 @@
 ---
 name: feature-dev
 description: Take one feature slice from idea to reviewed, committed code in a single guided pass — scope it to the smallest shippable slice, build it test-first, review and fix the diff, then land it as one atomic commit. Use when asked to build, implement, or ship a feature end to end with the full discipline chain rather than by hand. Agnostic to language, framework, and repo. Not for reviewing a change that already exists, dependency upgrades, or open-ended design questions where the approach is still unsettled.
-argument-hint: "[feature or slice to build]"
+argument-hint: "[feature to build, or a slice list path and slice ID]"
 disable-model-invocation: true
 ---
 
@@ -18,7 +18,7 @@ Feature to build: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 ## When to use this skill
 
 - Building a feature end to end: define it, implement it test-first, review it, commit it
-- A slice already scoped but not started, that should be built with the full discipline chain rather than freehand
+- A slice already scoped but not started, that should be built with the full discipline chain rather than freehand — including the next slice of an accepted slice list or a spec filed under one, which is built as agreed rather than sliced again
 - A design that has been agreed and now needs building
 - Not for reviewing a change that already exists — a PR, someone else's diff, a branch you didn't write — that's `code-review`
 - Not for deciding *what* to build while the approach is still open — that's `brainstorming`, whose architectural path hands the approved design back here
@@ -35,18 +35,18 @@ Feature to build: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 
 Track the phases with `TaskCreate` and `TaskUpdate`, so the user can see where they are and an interrupted run is resumable. Read each phase's detail when you reach it, not all upfront.
 
-- [ ] **0. Isolate and baseline** — run `git-worktree`'s pre-edit guard, and a known-green suite to measure against — [PHASES.md](references/PHASES.md#phase-0-isolate-and-baseline)
-- [ ] **1. Frame the work** — understand the feature, and rule on one slice vs. an epic — [PHASES.md](references/PHASES.md#phase-1-frame-the-work)
+- [ ] **0. Isolate and baseline** — read and check an existing slice when there is one, run `git-worktree`'s pre-edit guard, and a known-green suite to measure against — [PHASES.md](references/PHASES.md#phase-0-isolate-and-baseline)
+- [ ] **1. Frame the work** — understand the feature, and rule on one slice vs. an epic, unless the slice came from an existing list — [PHASES.md](references/PHASES.md#phase-1-frame-the-work)
 - [ ] **2. Explore the codebase** — where this lands, what to reuse, how this repo tests — [PHASES.md](references/PHASES.md#phase-2-explore-the-codebase)
-- [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria, plus a slice list file when there is more than one slice — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
+- [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria, plus a slice list file when there is more than one slice; a slice from an existing list keeps its agreed criteria and skips `slice` — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
 - [ ] **4. Build it test-first** — strict red-green-refactor, driven by those criteria, then the slice's new strings into every locale — [PHASES.md](references/PHASES.md#phase-4-build-it-test-first)
 - [ ] **5. Review and fix the diff** — a fresh-context simplify pass, then findings, then the fixes, then the full Definition of Done — [PHASES.md](references/PHASES.md#phase-5-review-and-fix-the-diff)
 - [ ] **6. Commit the slice** — `lore`'s gate for what the commit won't hold, then one atomic commit whose message carries the "ships when" — [PHASES.md](references/PHASES.md#phase-6-commit-the-slice)
 - [ ] **7. Hand it back** — what shipped, what's covered, what's still waiting — [PHASES.md](references/PHASES.md#phase-7-hand-it-back)
 
-**Plan through Phases 1–3, build from 4.** After Phase 0 (it creates a worktree, which plan mode would block), call `EnterPlanMode` and stay in it until the slice is shaped; call `ExitPlanMode` with the sharpened slice as the plan before Phase 4. Plan mode is read-only, which fits framing and exploration, and on Claude with the `opusplan` model it runs the design phases on Opus and the build on Sonnet. On a concrete session model it changes permissions only. Clients without a plan mode skip this and run the phases as written. Because plan mode is read-only, the files Phase 3 owes — a slice list when the work holds more than one slice, a `draft`→`accepted` status flip — go into the plan and get written right after `ExitPlanMode`, before the first test.
+**Plan through Phases 1–3, build from 4.** After Phase 0 (it creates a worktree, which plan mode would block), call `EnterPlanMode` and stay in it until the slice is shaped; call `ExitPlanMode` with the sharpened slice as the plan before Phase 4. Plan mode is read-only, which fits framing and exploration, and on Claude with the `opusplan` model it runs the design phases on Opus and the build on Sonnet. On a concrete session model it changes permissions only. Clients without a plan mode skip this and run the phases as written. Because plan mode is read-only, the files Phase 3 owes — a slice list when the work holds more than one slice, criteria added to an existing list or spec, a re-cut of one, a `draft`→`accepted` status flip — go into the plan and get written right after `ExitPlanMode`, before the first test.
 
-Phases 3, 4, 5, and 6 each run a co-shipped skill — `slice`, `tdd`, `code-review`, `git-commit` — through the Skill tool. Phase 4 adds `translate-locales` when the app is localized and the slice added user-facing strings. Phase 5 opens with the `simplifier` agent, and Phase 6 with `lore`. Run them in sequence and keep the handoffs clean; each is rigorous on its own and your job is not to water it down. If one can't be invoked, follow its `SKILL.md` rather than skipping the phase.
+Phases 3, 4, 5, and 6 each run a co-shipped skill — `slice`, `tdd`, `code-review`, `git-commit` — through the Skill tool. Phase 3 skips `slice` when the slice comes from an existing list, since that list is `slice`'s output already. Phase 4 adds `translate-locales` when the app is localized and the slice added user-facing strings. Phase 5 opens with the `simplifier` agent, and Phase 6 with `lore`. Run them in sequence and keep the handoffs clean; each is rigorous on its own and your job is not to water it down. If one can't be invoked, follow its `SKILL.md` rather than skipping the phase.
 
 ### Keeping the diff lean
 
@@ -69,6 +69,8 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 - **Establish the baseline before writing anything.** Phase 5 cannot tell a regression from the status quo on a suite that was already red, and neither can Phase 4 — `tdd` records why under *Establish a green baseline before the first red*.
 
 - **Don't pre-answer `slice`'s questions.** It is Socratic by design: it leads the user to define the work. Arriving from Phase 2 makes this harder rather than easier — you now know things the user hasn't been told, and the pull is to skip the questions and present a finished slice. Use what you learned to make the questions *specific*, not to answer them; unexamined acceptance criteria become tests that assert your assumptions instead of the user's needs.
+
+- **Don't re-slice a slice that is already in an agreed list.** Building S3 of a list means S3's job story and criteria are already agreed. Running `slice` again re-opens settled decisions and leaves two versions of the criteria to drift apart. Phase 0 reads the entry and checks its status and dependencies; Phase 3 raises only what Phase 2 shows it missed. A real misfit goes through `slice`'s re-slicing path on the remainder, never a fresh list.
 
 - **A slice list agreed in plan mode has not been written.** `slice`'s capture step writes a file, and plan mode blocks the write, so the list survives only in the conversation unless Phase 3 puts the path and content into the plan and the write happens right after `ExitPlanMode`. Phase 4 doesn't start until that file exists.
 
