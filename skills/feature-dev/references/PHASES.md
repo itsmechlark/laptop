@@ -105,6 +105,8 @@ Keep the implementation lean while you build, and measure the diff against the b
 
 **Goal:** catch the bugs, quality issues, and convention violations TDD won't surface; fix them; then satisfy the full Definition of Done.
 
+**Simplify first, from outside this context.** This context wrote the code and reads its first shape as the intended one, which is the bias a cleanup pass has to escape. Before the review, dispatch the `simplifier` agent this payload ships over the slice as uncommitted work. Brief it with the repository's absolute path, the untracked files from `git status --short` minus any slice list Phase 3 filed, and Phase 0's test command. Leave out the reasoning that produced the code (`fan-out`'s *Hand over the evidence, never your conclusion*). It edits this tree in place, so wait for it to return before touching the tree or dispatching the review agents below. Those agents have to read what it left. Re-run the suite rather than trusting its Verification block. Treat its **Bugs found** as Defects findings and its **Left alone** items like the non-blocking findings below. A pass that changes nothing is a normal result. Where the host has no `simplifier`, follow `simplify-code` in place.
+
 TDD proves the slice does what the criteria demanded. It does not prove the code is simple, secure, or idiomatic. **Invoke `code-review` over the slice as uncommitted work.** Commits are deferred to Phase 6, so on a branch Phase 0 just cut the whole slice is in the working tree and `<base>...HEAD` is empty — an empty fixed-point diff is a stop in `code-review`, not a pass. Only when the branch already carries commits of this slice (a resumed or continued run) pass the branch point as its argument — the remote-tracking form of the ref Phase 0 cut from, or the parent branch on a stack — and tell it to pull the uncommitted work in alongside. Either way, untracked new files appear in no diff; make sure `git status --short` is part of the file set, minus any slice list Phase 3 filed in the repository. Pass the acceptance criteria from Phase 3 as the spec.
 
 **Loading the skill is not running it.** The Skill tool returns `code-review`'s instructions, not a review; the review is the work you do next, following them through to their Output block. Phase 5 has not reviewed anything until that block exists in the conversation: the header line naming what was read (`HEAD` plus the dirty tree) and the files covered, the Defects, Standards, and Spec sections, Coverage, and a Verdict. A `git diff` followed by moving on is the failure this paragraph exists to name.
@@ -132,13 +134,15 @@ Then close out **Definition of Done** (AGENTS.md §4), because the fixes were wr
 4. If a non-Defect fix turned out to change behavior — a Standards cleanup that was not a pure refactor — give it the same treatment: back it out, write the test, watch it fail, reapply.
 5. Self-review the diff for debug output, secrets, and out-of-scope churn.
 
-Summarize what changed: what the review fixed — blocking and non-blocking separately — anything it flagged and you deliberately left (with the named reason), and which checks you ran. If you could not run one here, say which and why rather than skipping it silently.
+Summarize what changed: what the simplify pass changed, what the review fixed — blocking and non-blocking separately — anything it flagged and you deliberately left (with the named reason), and which checks you ran. If you could not run one here, say which and why rather than skipping it silently.
 
-**Exit:** `code-review`'s full report on screen, with its Verdict and the tree it read; every finding — blocking or not — fixed, shown to be a false positive, or left with a named reason; every escalation put to the user; every check green and named; and — for a UI slice — the browser pass run, declined, or ruled out.
+**Exit:** the simplify pass returned and its result re-verified; `code-review`'s full report on screen, with its Verdict and the tree it read; every finding — blocking or not — fixed, shown to be a false positive, or left with a named reason; every escalation put to the user; every check green and named; and — for a UI slice — the browser pass run, declined, or ruled out.
 
 ## Phase 6: Commit the slice
 
 **Goal:** land the finished, reviewed slice as a clean commit.
+
+**Run `lore` before the commit.** A note, when the slice earns one, is part of the change, so it has to exist before `git-commit` reads the tree. Give the slice as the subject and let lore's deletion test decide. Most slices earn no note, and lore's one-line "nothing to record" is the expected answer, not a skipped step. What the gate looks for is what this run learned that the commit and PR won't hold. That might be a mechanism Phase 2 found in code nobody on this slice wrote, an approach Phase 3 or 4 tried and dropped, or a Phase 5 finding left alone for a reason that outlives this commit. A note in the repository's `lore/` goes to `git-commit` with the rest of the tree. One in `~/.agents/lore/` sits outside the tree and needs no commit.
 
 **Invoke `git-commit`.** Everything in the working tree is *one coherent slice*, so expect a single atomic commit rather than a split — the logic, its schema change, the handler, the UI, and the tests all tell one story. The exception is anything genuinely independent that snuck in: an unrelated cleanup, a drive-by fix from the review, or a slice list Phase 3 filed inside the repository, which records the whole epic rather than this slice. Don't pre-split it yourself; `git-commit` makes that call.
 
@@ -146,7 +150,7 @@ Feed it the slice's "ships when" line so the message explains *why* the slice ex
 
 `git-commit` stops at creating commits. It does not push and does not open a PR.
 
-**Exit:** the slice committed, working tree clean.
+**Exit:** lore's gate answered, with a note at a named path or a stated reason there is none; the slice committed, working tree clean.
 
 ## Phase 7: Hand it back
 
@@ -158,6 +162,7 @@ Mark the todos complete and give a short summary:
 - **Acceptance criteria** — confirm each is met and covered by a test.
 - **Verification** — the checks you ran and their results; name anything you could not run here. For a UI slice, say where the browser pass landed: what you drove and what you saw, or that it was declined or unavailable and which criteria rest on tests alone.
 - **The commit** — subject line and SHA, and the branch it's on.
+- **Lore** — the note's path, or the one line saying the slice taught nothing the commit doesn't hold.
 - **Key decisions** — anything notable from slicing, testing, or review, including findings deliberately left and the production-line count against the ~300 budget (restate the justification if it ran over).
 - **Status** — the spec, slice list, or plan this built from moves to `done` when the slice ships. This workflow stops before the merge, so flip it once the slice lands — for an epic's shared list or index spec, only when the *last* slice does — and name the pending flip here if the merge is still open. When the slice lands, also tick its criteria `- [x]` in the slice list, since that file is the record of what was verified. A planning artifact left at `accepted` after its work shipped is the rot `lore` guards against.
 - **Next steps** — the branch is unpushed with no PR open; say so. If this was one slice of a larger epic, name the slices still waiting and the slice list file that holds them, and that the clean path is to merge this one before cutting the next off the default branch. Where the next slice **depends** on this unmerged one, that is a stack rather than a fresh worktree — `git-worktree`'s *Choosing the base* makes the call and `gh-stack` manages the layers. `pull-request` covers the title and description when the user is ready, and its SPLITTING.md covers the stack.
