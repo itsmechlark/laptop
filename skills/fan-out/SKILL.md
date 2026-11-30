@@ -50,14 +50,14 @@ Template, the mandatory constraints, quality checklist, and the prompt failure m
 
 **Issue every agent call in a single response.** Calls made together run in parallel; one call per response runs them in series and buys nothing.
 
-Choose each agent's type by role from whatever the host offers — a general-purpose agent for fix-and-investigate work, a read-only explorer for search and investigation, a review-oriented one for reading code rather than changing it. This payload ships role agents for the common cases: `implementer` builds one specified task test-first inside a worktree you prepared, `explainer` maps code read-only, and `reviewer` and `bug-hunter` read a diff. When the roster is unfamiliar, general-purpose is the safe default; an agent that inherits your conversation is almost never what fan-out wants, since a clean slate is the point.
+Choose each agent's type by role from whatever the host offers — a general-purpose agent for fix-and-investigate work, a read-only explorer for search and investigation, a review-oriented one for reading code rather than changing it. This payload ships role agents for the common cases: `implementer` builds one specified task test-first inside a worktree you prepared, `slice-builder` builds one slice from an accepted slice list in the same kind of worktree and has it reviewed and fixed before it commits, `explainer` maps code read-only, and `reviewer` and `bug-hunter` read a diff. When the roster is unfamiliar, general-purpose is the safe default; an agent that inherits your conversation is almost never what fan-out wants, since a clean slate is the point.
 
 Agents that only **read** files share one checkout safely. The moment an agent *runs* something — the test suite, a build, a formatter, a generator — it writes to the tree (`tmp/`, `log/`, coverage output), binds ports, and touches the dev database, so two of those collide with no source edit between them. Isolate them exactly like agents that **edit files**, which always need a worktree each even when the files differ: [WORKTREES.md](references/WORKTREES.md).
 
 ### 4. Integrate and verify
 
 1. **Read every result**, against the partition list from step 1. Synthesize across them and resolve contradictions before acting on any single one.
-2. **Merge the editing agents' branches** — see [WORKTREES.md](references/WORKTREES.md).
+2. **Merge the editing agents' branches** — see [WORKTREES.md](references/WORKTREES.md). Branches from `slice-builder` are the exception: each slice ships as its own pull request off the default branch, so leave them unmerged. Each was reviewed and verified inside its agent; check its report's Verification and Review sections instead of running steps 3 and 4 over a combined state that doesn't exist.
 3. **Verify the combined state**, not each agent's slice: the full test suite, linter, and type-checks (AGENTS.md §4, *Definition of Done*).
 4. **Run `code-review` over the combined diff.** Cross-agent problems — duplicated helpers, contradictory assumptions, a shared contract two agents changed differently — are invisible to each agent alone.
 

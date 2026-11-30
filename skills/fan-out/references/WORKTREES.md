@@ -33,6 +33,12 @@ from the default branch will bring unrelated divergence back with its merge.
 Name each branch to `git-commit`'s convention with the fan-out's own type —
 `feat-fan-out-agent-1` — so an agent's commit step doesn't stop on the name.
 
+**Slices built by `slice-builder` are the exception.** Each ships as its own
+pull request, so cut its worktree from the freshly fetched default branch
+rather than your current one, and name the branch for the slice
+(`feat-<list-slug>-s2`). Leave those branches unmerged afterward: the merge
+below doesn't apply to them.
+
 ```sh
 base_branch="$(git branch --show-current)"
 

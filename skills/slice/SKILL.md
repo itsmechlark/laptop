@@ -162,7 +162,9 @@ This step files nothing and specs nothing. Putting the list on a tracker is an o
 
 Once the sequence is settled, `tdd` turns one slice's acceptance criteria into a red-green-refactor cycle — one slice at a time, in the order you just justified.
 
-`fan-out` can put a slice per agent, but only across slices that all read `Depends on: none` **and** touch disjoint files. Two ways this bites: parallelizing a slice that builds on one still unshipped turns a sequencing decision into a merge conflict, and parallelizing two slices that edit the same files does the same even when neither depends on the other — the **Shares files with:** note is what catches the second case before dispatch.
+`fan-out` can put a slice per agent, but only across slices waiting on nothing unshipped — `Depends on: none`, or naming only slices already landed with every criterion ticked — **and** touching disjoint files. Two ways this bites: parallelizing a slice that builds on one still unshipped turns a sequencing decision into a merge conflict, and parallelizing two slices that edit the same files does the same even when neither depends on the other — the **Shares files with:** note is what catches the second case before dispatch.
+
+Once the list is `accepted`, the `slice-builder` agent builds one such slice per worktree: it explores, builds test-first, has fresh agents review the work, fixes the findings, and commits without pushing. Cut each worktree from the freshly fetched default branch, on a branch named for its slice, and treat each branch as its own pull request. Unlike `fan-out`'s usual partitions, slices are not merged into one branch. Their status flips and criteria ticks stay with you, once each slice lands.
 
 For the whole chain rather than the build alone — explore, sharpen, build test-first, review, commit — that's `feature-dev`, which calls this skill as its shaping phase. Read and follow its `SKILL.md`, or tell the user to invoke it themselves.
 
