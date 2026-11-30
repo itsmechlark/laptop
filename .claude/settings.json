@@ -944,6 +944,7 @@
   "effortLevel": "medium",
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
+  "enableWorkflows": true,
   "pluginConfigs": {
     "keepalive@agent-router-tools": {
       "options": {
