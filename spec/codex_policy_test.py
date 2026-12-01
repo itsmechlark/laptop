@@ -413,11 +413,11 @@ class ClaudeHooksCase(unittest.TestCase):
             timeout=30,
         )
 
-    def decision(self, hooks, tool_input):
+    def decision(self, hooks, tool_input, **payload):
         for command in hooks:
             if "bash-log.txt" in command:
                 continue
-            stdout = self.run_hook(command, {"tool_input": tool_input}).stdout
+            stdout = self.run_hook(command, {"tool_input": tool_input, **payload}).stdout
             if stdout.strip():
                 return json.loads(stdout)["hookSpecificOutput"]["permissionDecision"]
         return None
@@ -458,6 +458,17 @@ class ClaudeWorktreeGuardTest(ClaudeHooksCase):
         for tool_input in ({"prompt": "x"}, {"prompt": "x", "isolation": "remote"}):
             with self.subTest(tool_input=tool_input):
                 self.assertIsNone(self.decision(self.agent_hooks, tool_input))
+
+    def test_agent_named_dispatch_is_denied_only_from_inside_an_agent(self):
+        named = {"prompt": "x", "name": "reviewer-guest-search"}
+        self.assertEqual(
+            self.decision(self.agent_hooks, named, agent_id="agent-abc123"), "deny"
+        )
+        self.assertIsNone(self.decision(self.agent_hooks, named))
+        self.assertIsNone(self.decision(self.agent_hooks, named, agent_id=""))
+        self.assertIsNone(
+            self.decision(self.agent_hooks, {"prompt": "x"}, agent_id="agent-abc123")
+        )
 
 
 @unittest.skipUnless(shutil.which("git"), "git is required for the install gate")
