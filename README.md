@@ -514,7 +514,8 @@ It does the same for the agents, rendering Codex's TOML (and parsing it) and
 Cursor's Markdown copy, and it checks each agent
 definition: a preloaded skill that is missing or flagged, a body that never
 names the `SKILL.md` it preloads, a read-only agent that Cursor would let write,
-or a field that grants capability on Claude Code alone.
+a field that grants capability on Claude Code alone, or an `isolation` field
+that would create a worktree outside `git-worktree`.
 
 The command-policy tests require Python 3.11 or newer and `jq`. They feed
 synthetic commands to the Codex and Cursor hooks without executing those

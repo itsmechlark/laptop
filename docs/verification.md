@@ -54,9 +54,11 @@ description is missing, a name or description is quoted or a block scalar (the
 generator copies both verbatim), `model` is neither a Claude Code alias nor
 `inherit`, `effort` is not a level Claude Code defines, the file
 sets `hooks`, `mcpServers`, or `permissionMode` (capability only Claude Code
-grants), a preloaded skill is missing or flagged (Claude Code skips it with only
-a debug-log line), the body never names a preloaded skill's `SKILL.md` path
-(Codex and Cursor do not preload), the write tools Claude Code grants — after
+grants), the file sets `isolation` (an `agent-<id>` worktree that skips
+`git-worktree`, and one the `Agent` hook never sees), a preloaded skill is
+missing or flagged (Claude Code skips it with only a debug-log line), the body
+never names a preloaded skill's `SKILL.md` path (Codex and Cursor do not
+preload), the write tools Claude Code grants — after
 `tools` and `disallowedTools`, in either list shape — disagree with `readonly`
 (Claude enforces one, Cursor the other), or the body cannot be a TOML literal
 string. It then renders the Codex TOML with `scripts/gen-codex-agents`
@@ -86,7 +88,7 @@ Six checks self-test against fixtures carrying deliberate violations:
 invocability against `spec/invocability-fixture/SKILL.md` (four kinds),
 reference-reachability and anchors against `spec/orphan-fixture/` (two each),
 the srt shim form against `spec/srt-shim-fixture/srt` (two), agent
-definitions against `spec/agents-fixture/agents/` (fourteen), and `.env`
+definitions against `spec/agents-fixture/agents/` (fifteen), and `.env`
 parity against `spec/env-parity-fixture/` (four). A
 different count fails the run. Don't "fix" those fixtures; their violations are
 the assertion.
@@ -120,7 +122,7 @@ than no fixture: it reports success.
 | `spec/orphan-fixture/skills/alpha/` | An unlinked reference and a fence-only one, beside a legally one-hop file | Must yield exactly 2 detections, or the run fails |
 | `spec/orphan-fixture/skills/alpha/SKILL.md` | A stale intra-file anchor and a stale cross-file one, beside an anchor that resolves | Must yield exactly 2 detections, or the run fails |
 | `spec/srt-shim-fixture/srt` | A bare-positional npx form (srt wraps itself) and no version pin | Must yield exactly 2 detections, or the run fails |
-| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 14 detections, or the run fails |
+| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 15 detections, or the run fails |
 | `spec/env-parity-fixture/` | A `.env` entry dropped from the second list in a Claude-shaped and an `srt`-shaped file, a blanket `.env.*` that denies both templates, and a `.env.fixture` an unguarded glob would expand to | Must yield exactly 4 detections, or the run fails |
 | `spec/trigger-evals/<skill>.json` | `[{"query": …, "should_trigger": …}, …]` | Shape, labels, and target skill — see below |
 
@@ -208,10 +210,11 @@ PATH. With Node installed, a subprocess probe starts the configured pnpm
 lifecycle shell with `-c 'exit 0'`; it does not start an application or access
 credentials.
 
-Claude's worktree hooks in `.claude/settings.json` are covered too: the Bash and
-`EnterWorktree` guards get the same synthetic input, and the `WorktreeCreate`
-hook — the one test that runs `git` — creates real worktrees in a throwaway
-repository under a temporary `HOME`. It skips when `git` is missing.
+Claude's worktree hooks in `.claude/settings.json` are covered too: the Bash,
+`EnterWorktree`, and `Agent` isolation guards get the same synthetic input, and
+the `WorktreeCreate` hook — the one test that runs `git` — creates real
+worktrees in a throwaway repository under a temporary `HOME`. It skips when
+`git` is missing.
 
 These tests cover multiline command boundaries, shell quoting, line
 continuations, download pipelines, parse failures, and safe commands that must

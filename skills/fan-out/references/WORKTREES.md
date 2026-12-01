@@ -21,8 +21,11 @@ one fan-out, and merging the results back.
 
 **Don't reach for the Agent tool's `isolation: "worktree"` option.** It branches
 from the default branch rather than your current one, links no local config or
-dependencies, and names the branch `agent-<id>`, which no reviewer can read and
-`git-commit`'s convention rejects.
+dependencies, and names both the directory and the branch `agent-<id>`, which
+no reviewer can read and `git-commit`'s convention rejects. Renaming the branch
+afterward leaves the directory and the missing config behind. In Claude Code a
+`PreToolUse` hook denies the option outright, and `implementer` and
+`slice-builder` stop rather than build in a worktree it made.
 
 ## Before dispatch: one prepared worktree per agent
 
@@ -89,11 +92,12 @@ can't attribute.
 
 An editing agent needs three instructions beyond its task. Give the **absolute**
 path — an agent has no idea where you created its worktree, and a relative path
-resolves against a directory it isn't in. Name its branch too: a worktree that
-wasn't made from your pre-created branch — the isolation option above, or one
-the `WorktreeCreate` hook reused while it sat on another branch — leaves the
-agent on a name nobody chose, and the agent can only fix what it was told.
-`implementer` and `slice-builder` act on the name as their first step.
+resolves against a directory it isn't in. Name its branch too: a worktree the
+`WorktreeCreate` hook reused while it sat on another branch leaves the agent on
+a name nobody chose, and the agent can only fix what it was told.
+`implementer` and `slice-builder` check both as their first step: they rename a
+branch that doesn't match a correctly named directory, and stop when the
+directory itself isn't named for the branch.
 
 ```
 Your first step: enter the worktree at <absolute-worktree-path>

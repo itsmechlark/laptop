@@ -394,6 +394,12 @@ class ClaudeHooksCase(unittest.TestCase):
             if group.get("matcher") == "EnterWorktree"
             for hook in group["hooks"]
         ]
+        cls.agent_hooks = [
+            hook["command"]
+            for group in hooks["PreToolUse"]
+            if group.get("matcher") == "^(Agent|Task)$"
+            for hook in group["hooks"]
+        ]
         cls.create_hook = hooks["WorktreeCreate"][0]["hooks"][0]["command"]
 
     def run_hook(self, command, payload, home=None):
@@ -444,6 +450,14 @@ class ClaudeWorktreeGuardTest(ClaudeHooksCase):
         self.assertIsNone(self.decision(self.enter_hooks, {"name": "ABC-1-feat-x"}))
         self.assertIsNone(self.decision(self.enter_hooks, {"path": "/abs/repo.worktrees/x"}))
         self.assertEqual(self.decision(self.enter_hooks, {"path": "~/x"}), "deny")
+
+    def test_agent_worktree_isolation_is_redirected_to_a_prepared_worktree(self):
+        self.assertEqual(
+            self.decision(self.agent_hooks, {"prompt": "x", "isolation": "worktree"}), "deny"
+        )
+        for tool_input in ({"prompt": "x"}, {"prompt": "x", "isolation": "remote"}):
+            with self.subTest(tool_input=tool_input):
+                self.assertIsNone(self.decision(self.agent_hooks, tool_input))
 
 
 @unittest.skipUnless(shutil.which("git"), "git is required for the install gate")

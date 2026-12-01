@@ -50,6 +50,7 @@ Use this map to find the counterpart for a change:
 | `srt-settings.json` self-policy guard | `sandbox.filesystem.denyWrite` + `permissions.ask` `Edit(…srt-settings.json)` | `[…filesystem]` `~/.srt-settings.json = "read"` + `:workspace_roots` `srt-settings.json = "read"` | `permissions.deny` `Write(**/srt-settings.json)` |
 | Env-var scrubbing | `env` + `sandbox.credentials.envVars` | `config.toml` `[shell_environment_policy.filters]` | — |
 | Subagent read-only | `agents/*.md` `tools` | — (body only) | `agents/*.md` `readonly` |
+| Subagent worktrees come from `git-worktree`, never a generated `agent-<id>` | `hooks.PreToolUse` on `Agent` denies `isolation: "worktree"`; `check-payload` rejects `isolation` in `agents/*.md` | — (no per-subagent worktree option); `implementer` and `slice-builder` bodies refuse an `agent-<id>` worktree | — (no per-subagent worktree option); same agent-body check |
 | Lifecycle hooks | `hooks.PreToolUse` | `config.toml` `[[hooks.PreToolUse]]` | `hooks.json` `beforeShellExecution` |
 
 ## Cursor's gaps

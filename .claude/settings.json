@@ -541,6 +541,15 @@
             "command": "p=$(jq -r '.tool_input.path // empty'); if printf '%s' \"$p\" | grep -qE '^~'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"EnterWorktree needs an absolute path; a ~-prefixed path does not match git worktree list. Re-run with an absolute path like $HOME/Codespace/<repo>.worktrees/<name>.\"}}'; fi"
           }
         ]
+      },
+      {
+        "matcher": "^(Agent|Task)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "iso=$(jq -r '.tool_input.isolation // empty'); if [ \"$iso\" = worktree ]; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"isolation: \\\"worktree\\\" names the worktree and its branch agent-<id>, cuts it from origin/HEAD, and links no git-ignored local config, so it breaks the git-worktree skill. Prepare the worktree per git-worktree instead: git branch <name> <start-point>, EnterWorktree with name set to it, link local config and install dependencies, ExitWorktree with action keep. Then dispatch without isolation and give the agent the absolute worktree path and the branch name. fan-out references/WORKTREES.md has the steps for several agents.\"}}'; fi"
+          }
+        ]
       }
     ],
     "WorktreeCreate": [

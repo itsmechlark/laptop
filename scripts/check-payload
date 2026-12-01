@@ -1016,6 +1016,13 @@ scan_agents() {
       fi
     done
 
+    # The PreToolUse hook denies isolation passed to the Agent tool, but never
+    # sees one declared here, so this is the only gate on an agent-<id> worktree
+    # that skips git-worktree's naming and config linking.
+    if printf '%s\n' "$fm" | grep -q '^isolation:'; then
+      printf "%s: sets isolation, which creates an agent-<id> worktree outside git-worktree — the caller prepares the worktree instead\n" "$agent"
+    fi
+
     for skill in $(frontmatter_list "$agent" skills); do
       if ! is_skill "$skill"; then
         printf "%s: preloads '%s', which is not a skill\n" "$agent" "$skill"
@@ -1047,7 +1054,7 @@ scan_agents() {
 
 fancy_echo "Self-testing the agent definition check ..."
 
-# Fourteen deliberate violations across three files and a nested directory, at
+# Fifteen deliberate violations across three files and a nested directory, at
 # least one of each kind. If the check stopped firing, a broken definition
 # would pass exactly like a good one — and on Claude Code the commonest break,
 # a skipped preload, is invisible at runtime too.
@@ -1056,10 +1063,10 @@ if [ ! -d "$agents_fixture" ]; then
   fail "$agents_fixture is missing — the agent definition check cannot be self-verified"
 else
   detected=$(scan_agents "$agents_fixture" | wc -l | tr -d ' ')
-  if [ "$detected" -eq 14 ]; then
-    printf "  ok    fixture: all fourteen agent-definition violations detected\n"
+  if [ "$detected" -eq 15 ]; then
+    printf "  ok    fixture: all fifteen agent-definition violations detected\n"
   else
-    fail "agent definition check is broken: fixture yielded $detected of 14 expected detections"
+    fail "agent definition check is broken: fixture yielded $detected of 15 expected detections"
   fi
 fi
 

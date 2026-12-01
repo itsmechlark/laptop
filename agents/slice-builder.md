@@ -1,6 +1,6 @@
 ---
 name: slice-builder
-description: Builds one slice from an accepted slice list inside a worktree the caller prepared — explores where it lands, drives its acceptance criteria test-first, has fresh agents simplify, review, and bug-hunt the uncommitted work, fixes every finding, and only then commits. Use to build slices in parallel whose dependencies are none or already landed and that share no files. Not for shaping or sequencing slices, not for a slice waiting on an unmerged one, and never pushes.
+description: Builds one slice from an accepted slice list inside a worktree the caller prepared with git-worktree, never the Agent tool's worktree isolation — explores where it lands, drives its acceptance criteria test-first, has fresh agents simplify, review, and bug-hunt the uncommitted work, fixes every finding, and only then commits. Use to build slices in parallel whose dependencies are none or already landed and that share no files. Not for shaping or sequencing slices, not for a slice waiting on an unmerged one, and never pushes.
 skills:
   - tdd
   - git-commit
@@ -36,16 +36,28 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   `Depends on:` names still has a criterion not ticked `- [x]`, since only a
   landed slice is ticked; or when its `Shares files with:` names a slice
   building alongside you.
-- **Put the slice on its named branch.** It ships as its own pull request, so
-  the branch name is the one a reviewer sees. When `git branch --show-current`
-  prints anything but the name the caller gave — typically a harness-generated
-  `agent-<id>` — rename it before any edit with a bare `git branch -m <name>`,
-  as `git-commit`'s `references/BRANCH-NAMING.md` describes; the brief
-  authorizes it, so don't stop to ask. With no name given, derive one to that
-  convention from the slice, its ticket key first when it has one. If git
-  answers `Branch renamed to <name>, but HEAD is not updated`, the worktree now
-  sits on a branch that no longer exists: run `git branch -m <name> <old>` to
-  restore it, build on `<old>`, and return the rename as a question.
+- **Check the caller followed `git-worktree`** (read
+  `~/.agents/skills/git-worktree/SKILL.md` if it is not in your context). The
+  slice ships as its own pull request, so its branch name is the one a
+  reviewer sees. The worktree sits at `<repo>.worktrees/<dir>`, where `<dir>`
+  is its branch with `/` written as `-`, and that branch is the one the caller
+  named — or, with no name given, the one checked out.
+  - Directory named for the caller's branch, but `git branch --show-current`
+    prints another — a reused worktree: rename it before any edit with a bare
+    `git branch -m <name>`, as `git-commit`'s `references/BRANCH-NAMING.md`
+    describes; the brief authorizes it, so don't stop to ask. If git answers
+    `Branch renamed to <name>, but HEAD is not updated`, the worktree now sits
+    on a branch that no longer exists: run `git branch -m <name> <old>` to
+    restore it, build on `<old>`, and return the rename as a question.
+  - Directory named anything else, a path outside `<repo>.worktrees/`, or an
+    `agent-<id>` directory from the Agent tool's `isolation: "worktree"` even
+    when its branch carries the same name: stop before any edit and return
+    blocked. A slice is never stacked, so no other directory is legitimate. A
+    worktree cannot be moved from inside it; the caller prepares a new one per
+    `git-worktree`.
+  - Then run its step 3 to link the git-ignored local config. It skips what is
+    already linked; name anything it did link under Verification. Never
+    install dependencies: report them missing.
 - **Baseline first.** Run the suite before touching anything. Red means stop
   and report it; it is not yours to fix.
 - **Explore yourself.** Phase 2 lets the main thread dispatch explorers; you

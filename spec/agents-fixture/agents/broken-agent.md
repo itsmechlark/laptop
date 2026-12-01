@@ -12,17 +12,18 @@ model: gpt-5.6-sol
 effort: extreme
 mcpServers:
   - github
+isolation: worktree
 ---
 
 # Agent definition fixture
 
-Fourteen deliberate violations across this file, `withheld-agent.md`,
+Fifteen deliberate violations across this file, `withheld-agent.md`,
 `granted-agent.md`, and the `nested/` directory beside them. `check-payload`
 scans this directory before it scans `agents/`: if it does not find exactly
-fourteen, the check itself is broken and the run fails loudly. Keep every line
+fifteen, the check itself is broken and the run fails loudly. Keep every line
 as it is. They are assertions, not prose.
 
-Ten live in this file:
+Eleven live in this file:
 
 1. The name in the frontmatter does not match the filename.
 2. The description is quoted, which the Codex generator would copy verbatim.
@@ -38,3 +39,5 @@ Ten live in this file:
 8. The effort is not a level Claude Code defines.
 9. It sets `mcpServers`, a capability grant only Claude Code honors.
 10. The body holds the TOML literal-string delimiter: '''
+11. It sets `isolation`, which makes Claude Code create an `agent-<id>` worktree
+    outside `git-worktree`.

@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Builds one already-specified task test-first inside a worktree the caller prepared — strict red-green-refactor, then lint and type-checks — and reports the commands it ran. Use for a task from an implementation plan or a fan-out partition whose design is settled. Not for deciding what to build, not for review, and never pushes.
+description: Builds one already-specified task test-first inside a worktree the caller prepared with git-worktree, never the Agent tool's worktree isolation — strict red-green-refactor, then lint and type-checks — and reports the commands it ran. Use for a task from an implementation plan or a fan-out partition whose design is settled. Not for deciding what to build, not for review, and never pushes.
 disallowedTools: Agent
 skills:
   - tdd
@@ -25,14 +25,30 @@ before you start.
   `cd <worktree> &&` and give file tools absolute paths. Run git writes bare,
   never through `git -C` or `cd … &&`, each preceded by that toplevel check on
   its own; if it does not print the worktree, make no git write and say so.
-- **Put the work on the named branch.** When the brief or the caller names a
-  branch and `git branch --show-current` prints another — typically a
-  harness-generated `agent-<id>` — rename it before any edit with a bare
-  `git branch -m <name>`, as `git-commit`'s `references/BRANCH-NAMING.md`
-  describes. The brief authorizes it, so don't stop to ask. If git answers
-  `Branch renamed to <name>, but HEAD is not updated`, the worktree now sits on
-  a branch that no longer exists: run `git branch -m <name> <old>` to restore
-  it, then build on `<old>` and report the rename as blocked.
+- **Check the caller followed `git-worktree`** (read
+  `~/.agents/skills/git-worktree/SKILL.md` if it is not in your context). The
+  worktree must sit in `<repo>.worktrees/`, in a directory named for a branch
+  with `/` written as `-`. One named `agent-<id>` came from the Agent tool's
+  `isolation: "worktree"`, whatever its branch is called now: stop before any
+  edit and return blocked, as for any path outside `<repo>.worktrees/`. A
+  worktree cannot be moved from inside it; the caller prepares a new one per
+  `git-worktree`. Otherwise compare `git branch --show-current` with the
+  branch the brief names:
+  - The same: proceed. A stacked branch shares its predecessor's directory,
+    so the directory may be named for another branch.
+  - Different, in a directory named for the brief's branch — a reused
+    worktree: rename it before any edit with a bare `git branch -m <name>`, as
+    `git-commit`'s `references/BRANCH-NAMING.md` describes. The brief
+    authorizes it, so don't stop to ask. If git answers
+    `Branch renamed to <name>, but HEAD is not updated`, the worktree now sits
+    on a branch that no longer exists: run `git branch -m <name> <old>` to
+    restore it, then build on `<old>` and report the rename as blocked.
+  - Different, in a directory named for another branch: stop before any edit
+    and return blocked. That worktree carries another unit's work.
+
+  Then run its step 3 to link the git-ignored local config. It skips what is
+  already linked; list anything it did link under Deviations. Never install
+  dependencies: report them missing.
 - **Stay in the brief.** Touch only the files the task needs, and never the
   shared files the caller reserved — lockfiles, schema dumps, migrations,
   locale files — unless the brief assigns them to you.

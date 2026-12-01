@@ -75,7 +75,7 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 
 - **Keep the base commit still.** Base agent branches on your current branch, not the default branch — from the default branch they drag unrelated divergence into the merge. And don't rebase, amend, or force-push that base while agents are out: their branches then point at a commit that no longer exists, and every merge becomes a conflict you can't attribute.
 
-- **Don't use the Agent tool's own `isolation: "worktree"` option.** It branches from the default branch instead of yours, skips the config linking in `git-worktree`, and names each branch `agent-<id>`; create the worktrees with that skill instead, and name every agent's branch in its prompt.
+- **Don't use the Agent tool's own `isolation: "worktree"` option.** It branches from the default branch instead of yours, skips the config linking in `git-worktree`, and names each worktree and branch `agent-<id>`. A `PreToolUse` hook in Claude Code denies it, and `implementer` and `slice-builder` refuse to build in such a worktree. Create the worktrees with `git-worktree` before dispatch, and give every agent its worktree's absolute path and branch in its prompt.
 
 - **An agent that doesn't commit strands its work.** Its changes sit in a worktree nobody merges. The prompt must say to commit on its branch before finishing.
 
