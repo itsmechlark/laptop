@@ -51,6 +51,7 @@ Use this map to find the counterpart for a change:
 | Env-var scrubbing | `env` + `sandbox.credentials.envVars` | `config.toml` `[shell_environment_policy.filters]` | — |
 | Subagent read-only | `agents/*.md` `tools` | — (body only) | `agents/*.md` `readonly` |
 | Subagent worktrees come from `git-worktree`, never a generated `agent-<id>` | `hooks.PreToolUse` on `Agent` denies `isolation: "worktree"`; `check-payload` rejects `isolation` in `agents/*.md` | — (no per-subagent worktree option); `implementer` and `slice-builder` bodies refuse an `agent-<id>` worktree | — (no per-subagent worktree option); same agent-body check |
+| Harness-created worktrees link git-ignored local config (`git-worktree` step 3) | `hooks.WorktreeCreate` links it on create and on reuse, never replacing a real file | — (no worktree-creation hook); `implementer` and `slice-builder` run step 3 themselves | — (no worktree-creation hook); same agent-body step |
 | Lifecycle hooks | `hooks.PreToolUse` | `config.toml` `[[hooks.PreToolUse]]` | `hooks.json` `beforeShellExecution` |
 
 ## Cursor's gaps

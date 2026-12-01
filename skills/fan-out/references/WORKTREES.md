@@ -61,7 +61,7 @@ git branch --show-current                       # note it: <base-branch>
 git branch feat-fan-out-agent-1 <base-branch>
 git branch feat-fan-out-agent-2 <base-branch>
 # then, per agent: EnterWorktree with name = feat-fan-out-agent-N
-#                  link config + install deps (git-worktree steps 3–4)
+#                  install deps (git-worktree step 4; the hook did step 3)
 #                  ExitWorktree with action = "keep"
 ```
 

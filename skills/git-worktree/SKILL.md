@@ -87,7 +87,7 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
 
    **Name `<start-point>` explicitly whenever the branch you're leaving has unmerged commits.** [Choosing the base](#choosing-the-base) settles which branch it is — and whether this work belongs in a worktree at all. Omitted, it falls back to the current branch, and that default is right only when nothing in flight matters.
 
-   A native worktree tool works too, and under a sandbox that keeps `.git/worktrees` read-only it is the only way to create one — see "git in a worktree" in `~/.agents/references/SANDBOX.md`. In Claude Code, `EnterWorktree` with `name` set to the branch creates it through the `WorktreeCreate` hook at `$HOME/Codespace/<repo>.worktrees/<name>` — checking out the branch if it exists, else cutting it from `origin/HEAD` — and enters an isolated session; `path` enters one that already exists.
+   A native worktree tool works too, and under a sandbox that keeps `.git/worktrees` read-only it is the only way to create one — see "git in a worktree" in `~/.agents/references/SANDBOX.md`. In Claude Code, `EnterWorktree` with `name` set to the branch creates it through the `WorktreeCreate` hook at `$HOME/Codespace/<repo>.worktrees/<name>` — checking out the branch if it exists, else cutting it from `origin/HEAD` — links step 3's git-ignored local config, and enters an isolated session; `path` enters one that already exists.
 
    **Run a bare `git fetch` first.** The hook cuts a new branch from the local `origin/HEAD` ref and does not fetch, so a stale clone bases new work on whatever the remote looked like at the last fetch.
 

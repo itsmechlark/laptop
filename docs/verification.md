@@ -213,8 +213,9 @@ credentials.
 Claude's worktree hooks in `.claude/settings.json` are covered too: the Bash,
 `EnterWorktree`, and `Agent` isolation guards get the same synthetic input, and
 the `WorktreeCreate` hook — the one test that runs `git` — creates real
-worktrees in a throwaway repository under a temporary `HOME`. It skips when
-`git` is missing.
+worktrees in a throwaway repository under a temporary `HOME`, then checks which
+git-ignored files it linked and that it never replaced a real one. It skips
+when `git` is missing.
 
 These tests cover multiline command boundaries, shell quoting, line
 continuations, download pipelines, parse failures, and safe commands that must

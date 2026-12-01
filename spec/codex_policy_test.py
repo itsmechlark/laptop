@@ -828,6 +828,62 @@ class ClaudeWorktreeCreateHookTest(ClaudeHooksCase):
         self.assertEqual(again.stdout.strip(), first)
         self.assertIn("on a detached HEAD, not feat-a", again.stderr)
 
+    def test_links_git_ignored_local_config_from_the_main_checkout(self):
+        files = {
+            ".gitignore": ".env.local\n.claude/settings.local.json\npkg/.env\n"
+            "node_modules/\nnotes.txt\n",
+            "AGENTS.md": "# Repo\n\n## Worktree setup\n\n- `notes.txt`\n- `../escape`\n\n## Next\n",
+            ".env.local": "e\n",
+            ".claude/settings.local.json": "{}\n",
+            "pkg/.env": "p\n",
+            "node_modules/dep.js": "d\n",
+            "notes.txt": "n\n",
+        }
+        for rel, text in files.items():
+            Path(self.repo, rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(self.repo, rel).write_text(text)
+        subprocess.run(["git", "-C", str(self.repo), "add", ".gitignore", "AGENTS.md"], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t",
+             "commit", "-q", "-m", "config"],
+            check=True,
+        )
+
+        result = self.create("feat-linked")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = Path(result.stdout.strip().splitlines()[-1])
+        for rel in (".env.local", ".claude/settings.local.json", "pkg/.env", "notes.txt"):
+            with self.subTest(rel=rel):
+                self.assertTrue(path.joinpath(rel).is_symlink())
+                self.assertEqual(os.readlink(path / rel), str(self.repo / rel))
+        self.assertFalse(path.joinpath("node_modules").exists())
+        self.assertFalse(Path(self.home, "Codespace", "repo.worktrees", "escape").exists())
+        status = subprocess.run(
+            ["git", "-C", str(path), "status", "--porcelain"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        self.assertEqual(status, "")
+
+    def test_links_again_on_reuse_without_clobbering_real_files(self):
+        Path(self.repo, ".gitignore").write_text(".env.local\n")
+        Path(self.repo, ".env.local").write_text("main\n")
+        subprocess.run(["git", "-C", str(self.repo), "add", ".gitignore"], check=True)
+        subprocess.run(
+            ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t",
+             "commit", "-q", "-m", "ignore"],
+            check=True,
+        )
+        first = Path(self.create("feat-a").stdout.strip())
+        first.joinpath(".env.local").unlink()
+        self.assertEqual(self.create("feat-a").returncode, 0)
+        self.assertTrue(first.joinpath(".env.local").is_symlink())
+        first.joinpath(".env.local").unlink()
+        first.joinpath(".env.local").write_text("own\n")
+        again = self.create("feat-a")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertFalse(first.joinpath(".env.local").is_symlink())
+        self.assertEqual(first.joinpath(".env.local").read_text(), "own\n")
+
     def test_rejects_unsafe_names_and_non_repositories(self):
         for name in ("", "-x", "../evil", "a b"):
             with self.subTest(name=name):
