@@ -71,7 +71,13 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   `<worktree>`. Your working directory can reset between shell calls; run git
   as `git -C <worktree> …` and start other commands with `cd <worktree> &&`."
   Give the scope as commands pinned to it — `git -C <worktree> status --short`
-  and `git -C <worktree> diff HEAD` — and never your reasoning.
+  and `git -C <worktree> diff HEAD` — and never your reasoning. Other
+  slice builders dispatch the same three agents beside you, so where the host
+  lets a dispatch carry a name and label, tie both to your slice: name
+  `<role>-<slug>`, with `<slug>` your branch's last segment, and a label of
+  role then a short slice title — `reviewer-guest-search`, `Review slice:
+  guest search`. A second review round appends `-2`, so each round's report
+  stays traceable to its round.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.

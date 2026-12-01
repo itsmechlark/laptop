@@ -100,10 +100,15 @@ All three are in [WORKTREES.md](WORKTREES.md).
 Three unrelated test files failing, dispatched in one response:
 
 ```
-Agent("Fix the 3 timing failures in agent-tool-abort.test.ts: <pasted output>")
-Agent("Fix batch-completion-behavior.test.ts — tools not executing: <pasted output>")
-Agent("Fix tool-approval-race-conditions.test.ts — execution count is 0: <pasted output>")
+Agent(name: "abort-timing", description: "Fix abort timing tests",
+      prompt: "Fix the 3 timing failures in agent-tool-abort.test.ts: <pasted output>")
+Agent(name: "batch-completion", description: "Fix batch completion tests",
+      prompt: "Fix batch-completion-behavior.test.ts — tools not executing: <pasted output>")
+Agent(name: "approval-race", description: "Fix approval race tests",
+      prompt: "Fix tool-approval-race-conditions.test.ts — execution count is 0: <pasted output>")
 ```
 
 All three run concurrently because they were issued together. Split across three
-responses, they run one after another for no benefit.
+responses, they run one after another for no benefit. Each carries a name and
+label from its domain, so the three rows the host lists can be told apart and
+each result traced to its test file.

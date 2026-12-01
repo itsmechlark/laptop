@@ -38,7 +38,7 @@ Every domain must be:
 
 Two problems sharing state, a dependency, or a file belong to one agent, not two.
 
-**Write the partition down** — domain, agent, and what it owes you. That list is what you integrate against; results arrive at different times, so a domain nobody reported on is otherwise invisible.
+**Write the partition down** — domain, agent type, the agent's name (step 3), and what it owes you. That list is what you integrate against; results arrive at different times, so a domain nobody reported on is otherwise invisible.
 
 ### 2. Write self-contained prompts
 
@@ -51,6 +51,13 @@ Template, the mandatory constraints, quality checklist, and the prompt failure m
 **Issue every agent call in a single response.** Calls made together run in parallel; one call per response runs them in series and buys nothing.
 
 Choose each agent's type by role from whatever the host offers — a general-purpose agent for fix-and-investigate work, a read-only explorer for search and investigation, a review-oriented one for reading code rather than changing it. This payload ships role agents for the common cases: `implementer` builds one specified task test-first inside a worktree you prepared, `slice-builder` builds one slice from an accepted slice list in the same kind of worktree and has it reviewed and fixed before it commits, `explainer` maps code read-only, and `reviewer` and `bug-hunter` read a diff. When the roster is unfamiliar, general-purpose is the safe default; an agent that inherits your conversation is almost never what fan-out wants, since a clean slate is the point.
+
+**Name every agent after its domain, not its role.** Several agents of one type are otherwise listed by the type alone — five rows of `slice-builder` — and nobody can tell which is stuck, which finished, or which result belongs to which domain. Where the host lets a dispatch carry a name and a short label (Claude Code's Agent tool takes `name` and `description`), set both:
+
+- **name** — a short slug built from the domain: the last segment of the agent's branch when it has one (`feat/PROJ-12-guest-search` → `PROJ-12-guest-search`), else a few words from the goal (`abort-timing`). It must differ from every agent still running, not just this fan-out's — two branches ending alike (`feat/guest-search`, `fix/guest-search`) take the type as a suffix. It is the address for any follow-up message, so record it in the partition list. Claude Code accepts letters, digits, `-` and `_`, starting with a letter or digit, up to 64 characters.
+- **label** — three to five words, role then domain: `Build slice: guest search`, `Fix abort timing tests`. Shorten a long slice title rather than overrun it.
+
+An agent that dispatches its own reviewers inherits the same problem one level down; `slice-builder` names them after its slice.
 
 Agents that only **read** files share one checkout safely. The moment an agent *runs* something — the test suite, a build, a formatter, a generator — it writes to the tree (`tmp/`, `log/`, coverage output), binds ports, and touches the dev database, so two of those collide with no source edit between them. Isolate them exactly like agents that **edit files**, which always need a worktree each even when the files differ: [WORKTREES.md](references/WORKTREES.md).
 
