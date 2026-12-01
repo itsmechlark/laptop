@@ -1,7 +1,7 @@
 ---
 name: review-responder
 description: Works through the review feedback on a pull request — collects the threads, verifies each comment against the code, sorts them into accept, push back, or clarify, and drafts the in-thread replies. Never posts, resolves, pushes, or edits. Use when feedback arrives on a PR and the triage should stay out of the main conversation.
-tools: Read, Grep, Glob, Bash
+tools: Read, Bash
 skills:
   - review-response
   - gh-cli

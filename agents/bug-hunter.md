@@ -1,7 +1,7 @@
 ---
 name: bug-hunter
 description: Fresh-context adversarial defect hunt over a change — injection, IDOR, races, SSRF, path traversal, silent failures, resource exhaustion — proving each finding reachable before reporting it. Returns evidence, never a patch or a merge verdict. Use alongside reviewer when a change touches untrusted input, file paths, auth, tenancy, money, concurrency, retries, service-to-service calls, or config.
-tools: Read, Grep, Glob, Bash
+tools: Read, Bash
 skills:
   - find-bugs
 model: inherit

@@ -1,7 +1,7 @@
 ---
 name: explainer
 description: Maps unfamiliar code before a change — where a feature would land, how a flow runs through it, what already exists to reuse, how the repository tests it, and, when asked, where a new seam belongs. Returns conclusions with file:line references instead of file dumps. Use before planning or building in code nobody in the conversation has read.
-tools: Read, Grep, Glob, Bash
+tools: Read, Bash
 skills:
   - explain
   - codebase-design

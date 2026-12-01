@@ -1,7 +1,7 @@
 ---
 name: spec-writer
 description: Writes up an already-agreed design as an engineering spec or a task-by-task implementation plan, and records any glossary term or decision the design settled. Synthesizes what was decided; never interviews and never invents a decision. Use after a design is approved, when the write-up should not crowd the main conversation.
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Bash, Write, Edit
 skills:
   - draft-spec
   - draft-plan
