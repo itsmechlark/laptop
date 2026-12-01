@@ -563,6 +563,7 @@
       }
     ]
   },
+  "enableWorkflows": true,
   "enabledPlugins": {
     "atlassian@claude-plugins-official": true,
     "github@claude-plugins-official": true,
@@ -578,32 +579,37 @@
       "source": {
         "source": "github",
         "repo": "semaphoreio/sem-ai"
-      }
+      },
+      "autoUpdate": true
     },
     "mcp-apps": {
       "source": {
         "source": "github",
         "repo": "modelcontextprotocol/ext-apps"
-      }
+      },
+      "autoUpdate": true
     },
     "pulumi-agent-skills": {
       "source": {
         "source": "github",
         "repo": "pulumi/agent-skills"
-      }
+      },
+      "autoUpdate": true
     },
     "cloudflare": {
       "source": {
         "source": "github",
         "repo": "cloudflare/skills"
-      }
+      },
+      "autoUpdate": true
     },
     "agent-router-tools": {
       "source": {
         "source": "github",
         "repo": "itsmechlark/agent-router",
         "ref": "main"
-      }
+      },
+      "autoUpdate": true
     },
     "cypress": {
       "source": {
@@ -953,7 +959,6 @@
   "effortLevel": "medium",
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
-  "enableWorkflows": true,
   "pluginConfigs": {
     "keepalive@agent-router-tools": {
       "options": {
