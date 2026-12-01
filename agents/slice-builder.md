@@ -79,11 +79,12 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   Give the scope as commands pinned to it — `git -C <worktree> status --short`
   and `git -C <worktree> diff HEAD` — and never your reasoning. Other
   slice builders dispatch the same three agents beside you, so where the host
-  lets a dispatch carry a name and label, tie both to your slice: name
-  `<role>-<slug>`, with `<slug>` your branch's last segment, and a label of
-  role then a short slice title — `reviewer-guest-search`, `Review slice:
-  guest search`. A second review round appends `-2`, so each round's report
-  stays traceable to its round.
+  lets a dispatch carry a label, tie it to your slice: role then a short slice
+  title — `Review slice: guest search` — with a second review round appending
+  `(round 2)`, so each round's report stays traceable to its round. Never give
+  one a name: in Claude Code with agent teams on, a named dispatch can launch
+  as a teammate, which reports to the session's lead instead of to you, and
+  you wait for a report that never comes.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.

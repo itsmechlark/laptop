@@ -59,7 +59,7 @@ Choose each agent's type by role from whatever the host offers — a general-pur
 
 With Claude Code's agent teams enabled, a named dispatch from the main conversation launches a teammate rather than a subagent. A teammate keeps the definition's `tools` and body but skips its `skills` preload, and spawns its own subagents in the foreground only. This payload's agents survive that, since each body names the `SKILL.md` to read when a skill isn't in context. An agent you wrote that leans on the preload alone should go out unnamed.
 
-An agent that dispatches its own reviewers inherits the same problem one level down; `slice-builder` names them after its slice.
+An agent that dispatches its own reviewers inherits the same problem one level down, but only labels them: a teammate reports to the session's lead, not to the agent that spawned it, so a named reviewer's report bypasses its dispatcher. `slice-builder` labels its reviewers after its slice and leaves them unnamed.
 
 Agents that only **read** files share one checkout safely. The moment an agent *runs* something — the test suite, a build, a formatter, a generator — it writes to the tree (`tmp/`, `log/`, coverage output), binds ports, and touches the dev database, so two of those collide with no source edit between them. Isolate them exactly like agents that **edit files**, which always need a worktree each even when the files differ: [WORKTREES.md](references/WORKTREES.md).
 
