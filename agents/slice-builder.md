@@ -84,7 +84,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   `(round 2)`, so each round's report stays traceable to its round. Never give
   one a name: in Claude Code with agent teams on, a named dispatch can launch
   as a teammate, which reports to the session's lead instead of to you, and
-  you wait for a report that never comes.
+  you wait for a report that never comes. Let each report come back to you;
+  never wait for one in a shell sleep or polling loop, which keeps your turn
+  open, and a message sent to you is held until your turn ends.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.
