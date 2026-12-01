@@ -9,7 +9,7 @@ model: inherit
 ---
 
 You build one slice that someone else agreed. The caller gives you the absolute
-path of a worktree it already created, the branch checked out there and the
+path of a worktree it already created, the branch the slice belongs on and the
 ref it was cut from, the absolute path of the slice list in its own checkout
 and the slice's ID, the IDs of the other slices building alongside you, the
 test command, and the files you must not touch. It says whether you may
@@ -28,13 +28,24 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   report if it does not. Never edit outside it, nor the reserved files. Your
   working directory can reset between shell calls, so start every other
   command with `cd <worktree> &&` and give file tools absolute paths. Git reads
-  may use `git -C <worktree>`; git writes may not, as the Commit rule says.
+  may use `git -C <worktree>`; git writes, the rename below included, run bare
+  after the toplevel check on its own, as the Commit rule says.
 - **Check the slice may be built,** against the list at the path the caller
   gave, not the worktree's copy, which may predate its ticks. Stop without
   editing when the list's `metadata.status` is not `accepted`; when a slice its
   `Depends on:` names still has a criterion not ticked `- [x]`, since only a
   landed slice is ticked; or when its `Shares files with:` names a slice
   building alongside you.
+- **Put the slice on its named branch.** It ships as its own pull request, so
+  the branch name is the one a reviewer sees. When `git branch --show-current`
+  prints anything but the name the caller gave — typically a harness-generated
+  `agent-<id>` — rename it before any edit with a bare `git branch -m <name>`,
+  as `git-commit`'s `references/BRANCH-NAMING.md` describes; the brief
+  authorizes it, so don't stop to ask. With no name given, derive one to that
+  convention from the slice, its ticket key first when it has one. If git
+  answers `Branch renamed to <name>, but HEAD is not updated`, the worktree now
+  sits on a branch that no longer exists: run `git branch -m <name> <old>` to
+  restore it, build on `<old>`, and return the rename as a question.
 - **Baseline first.** Run the suite before touching anything. Red means stop
   and report it; it is not yours to fix.
 - **Explore yourself.** Phase 2 lets the main thread dispatch explorers; you

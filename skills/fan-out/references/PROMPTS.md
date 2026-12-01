@@ -65,10 +65,10 @@ When done, return:
 - Any concerns or open questions
 ```
 
-For an agent that edits files, two more instructions are mandatory — entering
-its worktree first, and committing before it finishes once a location check
-confirms the commit will land in that worktree. Both are in
-[WORKTREES.md](WORKTREES.md).
+For an agent that edits files, three more instructions are mandatory — entering
+its worktree first, the branch name it must be on, and committing before it
+finishes once a location check confirms the commit will land in that worktree.
+All three are in [WORKTREES.md](WORKTREES.md).
 
 ## Quality checklist
 

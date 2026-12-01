@@ -20,8 +20,9 @@ follows is only the part it doesn't cover: running several worktrees at once for
 one fan-out, and merging the results back.
 
 **Don't reach for the Agent tool's `isolation: "worktree"` option.** It branches
-from the default branch rather than your current one, and links no local config
-or dependencies.
+from the default branch rather than your current one, links no local config or
+dependencies, and names the branch `agent-<id>`, which no reviewer can read and
+`git-commit`'s convention rejects.
 
 ## Before dispatch: one prepared worktree per agent
 
@@ -35,9 +36,10 @@ Name each branch to `git-commit`'s convention with the fan-out's own type —
 
 **Slices built by `slice-builder` are the exception.** Each ships as its own
 pull request, so cut its worktree from the freshly fetched default branch
-rather than your current one, and name the branch for the slice
-(`feat-<list-slug>-s2`). Leave those branches unmerged afterward: the merge
-below doesn't apply to them.
+rather than your current one, and name the branch for the slice to the same
+convention — `<ticket-key>-feat-<slice-slug>` when the slice has a ticket,
+`feat-<list-slug>-s2` when it doesn't. Leave those branches unmerged afterward:
+the merge below doesn't apply to them.
 
 ```sh
 base_branch="$(git branch --show-current)"
@@ -83,15 +85,22 @@ force-pushing the branch they forked from leaves their branches pointing at a
 commit that no longer exists, and every merge below turns into a conflict you
 can't attribute.
 
-## In the prompt: enter the worktree, then commit
+## In the prompt: enter the worktree, check the branch, then commit
 
-An editing agent needs two instructions beyond its task. Give the **absolute**
+An editing agent needs three instructions beyond its task. Give the **absolute**
 path — an agent has no idea where you created its worktree, and a relative path
-resolves against a directory it isn't in.
+resolves against a directory it isn't in. Name its branch too: a worktree that
+wasn't made from your pre-created branch — the isolation option above, or one
+the `WorktreeCreate` hook reused while it sat on another branch — leaves the
+agent on a name nobody chose, and the agent can only fix what it was told.
+`implementer` and `slice-builder` act on the name as their first step.
 
 ```
 Your first step: enter the worktree at <absolute-worktree-path>
 (use the host's worktree tool if it has one, with that absolute path).
+Its branch must be <branch-name>. If `git branch --show-current` prints
+anything else, rename it before any edit with a bare
+`git branch -m <branch-name>`.
 Its dependencies and local config are already installed — don't reinstall them.
 
 Then: [task description with full context]
