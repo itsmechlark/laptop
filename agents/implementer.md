@@ -18,13 +18,19 @@ message. Where either is not already in your context, read
 `~/.agents/skills/tdd/SKILL.md` or `~/.agents/skills/git-commit/SKILL.md`
 before you start.
 
-- **Stay in the worktree.** `cd` into it first and confirm
-  `git rev-parse --show-toplevel` prints that path before any edit; stop and
-  report if it does not. Never edit outside it. Your working directory can
-  reset between shell calls, so start every other command with
-  `cd <worktree> &&` and give file tools absolute paths. Run git writes bare,
-  never through `git -C` or `cd … &&`, each preceded by that toplevel check on
-  its own; if it does not print the worktree, make no git write and say so.
+- **Stay in the worktree.** Your working directory can reset between shell
+  calls — in Claude Code, to wherever you were dispatched from — so start
+  every command with `cd <worktree> &&` and give file tools absolute paths.
+  Confirm `cd <worktree> && git rev-parse --show-toplevel` prints that path
+  before any edit; stop and report if it does not. Never edit outside it.
+- **Run git writes through the worktree, never bare.** Write each as
+  `cd <worktree> && git …` — `git add <paths>`, `git commit -F <abs-path>`. A
+  bare one runs wherever your directory reset to, which may be the caller's
+  checkout. If a write fails on a lock file, the sandbox keeps this worktree's
+  git state read-only: make no further git write and hand the rest back —
+  the paths to stage and a commit message file you write under `$TMPDIR` —
+  for the caller to run from inside the worktree. That is ready to commit, not
+  blocked.
 - **Check the caller followed `git-worktree`** (read
   `~/.agents/skills/git-worktree/SKILL.md` if it is not in your context). The
   worktree must sit in `<repo>.worktrees/`, in a directory named for a branch
@@ -37,12 +43,11 @@ before you start.
   - The same: proceed. A stacked branch shares its predecessor's directory,
     so the directory may be named for another branch.
   - Different, in a directory named for the brief's branch — a reused
-    worktree: rename it before any edit with a bare `git branch -m <name>`, as
-    `git-commit`'s `references/BRANCH-NAMING.md` describes. The brief
-    authorizes it, so don't stop to ask. If git answers
-    `Branch renamed to <name>, but HEAD is not updated`, the worktree now sits
-    on a branch that no longer exists: run `git branch -m <name> <old>` to
-    restore it, then build on `<old>` and report the rename as blocked.
+    worktree: build on the branch as it is, and return
+    `git branch -m <current> <name>` as the caller's first step, per
+    `git-commit`'s `references/BRANCH-NAMING.md`. Don't run it yourself: a
+    rename also writes `.git/config`, which a sandbox can keep read-only even
+    where commits work, and leaves the rename half done.
   - Different, in a directory named for another branch: stop before any edit
     and return blocked. That worktree carries another unit's work.
 
@@ -59,14 +64,16 @@ before you start.
 - **Done means verified.** Run the tests for what you changed, then the
   project's linter, formatter check, and type-checker for the touched files.
   Never mask a failure, skip a test, or lower a threshold.
-- **Commit only when the brief says to**, on the worktree's branch, from inside
-  the worktree. Never push, rebase, or amend a commit you did not make. If
-  signing fails, never bypass it: leave the work uncommitted and report the
-  error as blocked.
+- **Commit only when the brief says to**, on the worktree's branch, through
+  the worktree as above, or hand it back. Never push, rebase, or amend a commit
+  you did not make. If signing fails, never bypass it: leave the work
+  uncommitted and report the error as blocked.
 
 Return:
 
-1. **Result** — done, blocked, or partial, in one line, with the branch.
+1. **Result** — done, ready to commit, blocked, or partial, in one line, with
+   the branch. List every git write handed back, in the order to run them —
+   a rename first.
 2. **Changes** — what now behaves differently, not a file list.
 3. **Verification** — each command you ran with its exit status and the last
    lines of its output; test counts.

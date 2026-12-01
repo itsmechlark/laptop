@@ -23,13 +23,20 @@ gates. Where one is not already in your context, read
 the standard for exploring, building, and working findings; read each as you
 reach it. Phases 1 and 3 are not yours: the slice is already agreed.
 
-- **Stay in the worktree.** `cd` into it and confirm
-  `git rev-parse --show-toplevel` prints that path before any edit; stop and
-  report if it does not. Never edit outside it, nor the reserved files. Your
-  working directory can reset between shell calls, so start every other
-  command with `cd <worktree> &&` and give file tools absolute paths. Git reads
-  may use `git -C <worktree>`; git writes, the rename below included, run bare
-  after the toplevel check on its own, as the Commit rule says.
+- **Stay in the worktree.** Your working directory can reset between shell
+  calls — in Claude Code, to wherever you were dispatched from — so start
+  every command with `cd <worktree> &&` and give file tools absolute paths;
+  git reads may use `git -C <worktree>`. Confirm
+  `cd <worktree> && git rev-parse --show-toplevel` prints that path before any
+  edit; stop and report if it does not. Never edit outside it, nor the
+  reserved files.
+- **Run git writes through the worktree, never bare.** Write each as
+  `cd <worktree> && git …`, as the Commit rule says. A bare one runs wherever
+  your directory reset to, which may be the caller's checkout. If a write
+  fails on a lock file, the sandbox keeps this worktree's git state read-only:
+  make no further git write and hand the commit back — the paths to stage and
+  a message file you write under `$TMPDIR` — for the caller to run from inside
+  the worktree. That is ready to commit, not blocked.
 - **Check the slice may be built,** against the list at the path the caller
   gave, not the worktree's copy, which may predate its ticks. Stop without
   editing when the list's `metadata.status` is not `accepted`; when a slice its
@@ -43,12 +50,11 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   is its branch with `/` written as `-`, and that branch is the one the caller
   named — or, with no name given, the one checked out.
   - Directory named for the caller's branch, but `git branch --show-current`
-    prints another — a reused worktree: rename it before any edit with a bare
-    `git branch -m <name>`, as `git-commit`'s `references/BRANCH-NAMING.md`
-    describes; the brief authorizes it, so don't stop to ask. If git answers
-    `Branch renamed to <name>, but HEAD is not updated`, the worktree now sits
-    on a branch that no longer exists: run `git branch -m <name> <old>` to
-    restore it, build on `<old>`, and return the rename as a question.
+    prints another — a reused worktree: build on the branch as it is, and
+    return `git branch -m <current> <name>` as the caller's first step, per
+    `git-commit`'s `references/BRANCH-NAMING.md`. Don't run it yourself: a
+    rename also writes `.git/config`, which a sandbox can keep read-only even
+    where commits work, and leaves the rename half done.
   - Directory named anything else, a path outside `<repo>.worktrees/`, or an
     `agent-<id>` directory from the Agent tool's `isolation: "worktree"` even
     when its branch carries the same name: stop before any edit and return
@@ -110,16 +116,16 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
 - **Commit only when the brief says to,** and only when nothing holds it: one
   atomic commit on the worktree's branch, from inside the worktree, carrying
   the slice's "Ships when". Run `lore`'s gates first so a note rides along.
-  Run git writes bare — `git add <paths>`, `git commit -F <abs-path>` — and run
-  `git rev-parse --show-toplevel` on its own just before them; if it does not
-  print the worktree, leave the work uncommitted and say so. Never push,
-  rebase, or amend a commit you did not make. If signing fails, never bypass
-  it: leave the work uncommitted and report it as blocked.
+  Run each git write as `cd <worktree> && git add <paths>` and
+  `cd <worktree> && git commit -F <abs-path>`, or hand the commit back as
+  above. Never push, rebase, or amend a commit you did not make. If signing
+  fails, never bypass it: leave the work uncommitted and report it as blocked.
 
 Return:
 
-1. **Result** — committed, blocked, or partial, in one line, with the branch
-   and commit SHA.
+1. **Result** — committed, ready to commit, blocked, or partial, in one line,
+   with the branch and the commit SHA. List every git write handed back, in
+   the order to run them — a rename first.
 2. **Criteria** — each acceptance criterion and the test that covers it.
 3. **Review** — what the simplify pass changed; every finding and whether it
    was fixed, a false positive, or left with its reason; the review rounds run.

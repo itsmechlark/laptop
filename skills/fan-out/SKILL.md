@@ -98,7 +98,7 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 
 - **An agent failed or came back inconclusive** — investigate that domain yourself. Re-dispatching the same prompt repeats the same failure; you now know more about the problem than the prompt did.
 
-- **An agent reports success but there's nothing to merge** — it never committed. Before removing anything, `cd` into its worktree and commit there with bare git commands; `git -C <worktree-path> commit` fails on a lock file under a sandbox.
+- **An agent reports success but there's nothing to merge** — it never committed. Before removing anything, `cd` into its worktree in its own call and commit there with bare git commands; `git -C <worktree-path> commit` fails on a lock file in a worktree the sandbox keeps read-only.
 
 - **A worktree won't remove** — you're inside it, so `cd` back to the main checkout first. If `git worktree remove` then fails with `Operation not permitted`, the sandbox keeps `.git/worktrees` read-only: hand the user the command.
 

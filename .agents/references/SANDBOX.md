@@ -128,6 +128,16 @@ working tree is unaffected too, because its per-worktree files live under `.git/
 directly — which is why a wrapped write command that works in the main checkout
 fails the first time it runs in a worktree.
 
+A worktree the session created through the harness's own mechanism is writable
+to that session and to the agents it dispatches, so there a wrapped
+`cd <worktree> && git commit …` or `git -C <worktree> …` works (verified under
+Claude Code v2.1.330). That wrapped form is the one a subagent needs: its
+working directory resets between calls, so a bare git write runs — outside the
+sandbox — in whatever checkout it was dispatched from. `.git/config` stays
+read-only even there, so `git branch -m` renames the ref and the worktree's
+`HEAD`, then fails with `fatal: branch is renamed, but update of config-file
+failed`. Run a rename bare, from a session that keeps its working directory.
+
 Get the command out of the sandbox by the harness's escape route (above): on an
 exclusion-list harness, the git subcommand must be on the list and the command
 must be bare (no pipe — see the pipe trap). A subcommand that isn't on the list
@@ -360,7 +370,7 @@ agent follows whichever row matches how it runs shell commands.
 | Escape route | `sandbox.excludedCommands` in `.claude/settings.json` (matched per whole call) | `approval_policy = "on-request"`: approve the prompt and the command runs escalated | none needed |
 | Excluded commands — never pipe, redirect, or wrap these | `acli *`; `gh *`; `git add *`, `git apply --cached *`, `git branch -M *`, `git branch -m *`, `git cherry-pick *`, `git checkout *`, `git commit *`, `git fetch *`, `git ls-remote *`, `git merge *`, `git mv *`, `git pull *`, `git push *`, `git rebase *`, `git reset *`, `git restore *`, `git revert *`, `git rm *`, `git stash *`, `git switch *`, `git worktree *`; `pulumi *`, `op plugin run -- pulumi *`; `srt *`, `npx @anthropic-ai/sandbox-runtime *`, `npx -y @anthropic-ai/sandbox-runtime *`; `trivy *`; `pnpm install *`, `pnpm i *`, `pnpm add *`, `pnpm remove *`, `pnpm rm *`, `pnpm uninstall *`, `pnpm un *`, `pnpm update *`, `pnpm up *`, `pnpm upgrade *`, `pnpm dedupe *`, `pnpm rebuild *`, `pnpm rb *`, `pnpm prune *`, `pnpm install-test *`, `pnpm it *`; `npm install *`, `npm i *`, `npm add *`, `npm ci *`, `npm clean-install *`, `npm uninstall *`, `npm remove *`, `npm rm *`, `npm r *`, `npm un *`, `npm unlink *`, `npm update *`, `npm up *`, `npm upgrade *`, `npm dedupe *`, `npm ddp *`, `npm rebuild *`, `npm rb *`, `npm prune *`, `npm install-test *`, `npm it *`, `npm install-ci-test *`, `npm cit *`; `maestro *`, `pnpm exec expo *`, `eas *` | none; escalation covers the whole command, so a pipe does not defeat it | none; nothing is sandboxed |
 | Exclusion matching (verified) | a bare subcommand with no arguments matches (`git fetch` under `git fetch *`); `git -C`, `--no-pager`, `-c`, and most `VAR=` prefixes miss, though `GIT_TERMINAL_PROMPT=0` is stripped first. An excluded call skips the shell's own startup errors, a quick tell for which side it ran on | n/a | n/a |
-| Working directory between calls | kept in the main session; reset for subagents, so a subagent can't `cd` then run a bare command | untested | untested |
+| Working directory between calls | kept in the main session; reset for subagents and teammates to the directory they were dispatched from, so one can't `cd` then run a bare command anywhere else. Nor can it enter a worktree: `EnterWorktree` refuses a session not already inside one, and `ExitWorktree` refuses every subagent. It writes git in a worktree the session created as `cd <worktree> && git …` (all verified under v2.1.330) | untested | untested |
 | Install-family approval | a `PreToolUse` hook allows pnpm/npm `install` or `ci` with no package names, `remove`, and `prune` in every permission mode when every install input is committed (npm `install`/`ci` also need `--ignore-scripts`; a `packageManager` pin below pnpm 10 prompts); `add`, `update`, `dedupe`, `rebuild`, and install-test always prompt | every form prompts | every form prompts |
 | Maestro approval | a `PreToolUse` hook allows `maestro test` (and the Maestro MCP `run` tool) when every flow it would run, sub-flows included, uses only device commands; scripts, `openLink`, `addMedia`, JavaScript, continuous mode, output outside the project, and other subcommands prompt | every form prompts | every form prompts |
 | Background-job facility | `run_in_background` re-invokes the agent on exit | none | none |

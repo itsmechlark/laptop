@@ -95,40 +95,47 @@ path — an agent has no idea where you created its worktree, and a relative pat
 resolves against a directory it isn't in. Name its branch too: a worktree the
 `WorktreeCreate` hook reused while it sat on another branch leaves the agent on
 a name nobody chose, and the agent can only fix what it was told.
-`implementer` and `slice-builder` check both as their first step: they rename a
-branch that doesn't match a correctly named directory, and stop when the
-directory itself isn't named for the branch.
+`implementer` and `slice-builder` check both as their first step: they hand
+back a rename for a branch that doesn't match a correctly named directory, and
+stop when the directory itself isn't named for the branch.
 
 ```
-Your first step: enter the worktree at <absolute-worktree-path>
-(use the host's worktree tool if it has one, with that absolute path).
-Its branch must be <branch-name>. If `git branch --show-current` prints
-anything else, rename it before any edit with a bare
-`git branch -m <branch-name>`.
-Its dependencies and local config are already installed — don't reinstall them.
+Work only in the worktree at <absolute-worktree-path>. Your working directory
+can reset between shell calls, so start every command with
+`cd <absolute-worktree-path> &&` and give file tools absolute paths.
+Its branch must be <branch-name>; its dependencies and local config are
+already installed — don't reinstall them.
 
 Then: [task description with full context]
 
 Run the tests covering your change, then commit on this branch before you
-finish. Run git as bare commands — `git add <paths>`, `git commit -F <abs-path>`
-— never `git -C`, `cd … &&`, or a pipe: wrapped, they fail on a lock file under
-.git/worktrees. Before your first commit, run `git rev-parse --show-toplevel`
-on its own; if it doesn't print <absolute-worktree-path>, don't commit — leave
-the changes uncommitted in the worktree and say so in your report.
+finish. Run every git write through the worktree —
+`cd <absolute-worktree-path> && git add <paths>`, then
+`cd <absolute-worktree-path> && git commit -F <abs-path>` — never bare. If one
+fails on a lock file, make no further git write and return the commit
+instead: the paths to stage and a message file under $TMPDIR.
+If `git branch --show-current` isn't <branch-name>, don't rename it: build on
+and return `git branch -m <current> <branch-name>` for me to run.
 Do not push, open a pull request, merge, or switch branches.
 When done, return: [expected output]
 ```
 
-The location check is there because a subagent's working directory can reset
-between shell calls. In that case a bare `git commit` runs in your checkout and
-lands the agent's work on your branch, while a wrapped one fails. The agent
-can't fix that from inside, so it leaves the commit to you. The full set of
-constraints every fan-out prompt carries is in [PROMPTS.md](PROMPTS.md).
+The wrapped form is there because a subagent's working directory resets
+between shell calls — in Claude Code, back to the directory you dispatched it
+from — so a bare git write runs in your checkout: `git commit` lands the
+agent's work on your branch, and `git branch -m` renames *your* branch. In a
+worktree your session created, the wrapped write works; elsewhere a sandbox
+can keep the worktree's git state read-only, and the agent hands the commit
+back. A rename always comes back to you: it also writes `.git/config`, which
+stays read-only to a wrapped command. The full set of constraints every
+fan-out prompt carries is in [PROMPTS.md](PROMPTS.md).
 
-**Commit what an agent left uncommitted before merging anything.** `git -C
-<worktree-path> status` shows it; then `cd` into the worktree in its own call and
-commit with bare commands per `git-commit`. An agent's uncommitted work is
-otherwise left in a worktree nobody merges.
+**Make the git writes an agent handed back before merging anything.** `cd` into
+its worktree in its own call — your session keeps it — then run them bare in
+the order returned: the rename first, then `git add` and `git commit -F` with
+its message file, per `git-commit`. Do the same for work an agent left
+uncommitted without saying so; `git -C <worktree-path> status` shows it. Either
+is otherwise left in a worktree nobody merges.
 
 ## After they return: merge and verify
 
