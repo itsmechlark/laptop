@@ -86,7 +86,11 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   as a teammate, which reports to the session's lead instead of to you, and
   you wait for a report that never comes. Let each report come back to you;
   never wait for one in a shell sleep or polling loop, which keeps your turn
-  open, and a message sent to you is held until your turn ends.
+  open, and a message sent to you is held until your turn ends. If you were
+  launched as a teammate (you were given a name, or the host says you are on
+  a team), the reports of everything you dispatch go to the session's lead,
+  not to you: dispatch nothing, follow the "cannot dispatch agents" rule
+  below, and say in Review that you ran as a teammate.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.

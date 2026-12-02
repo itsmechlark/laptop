@@ -100,15 +100,18 @@ All three are in [WORKTREES.md](WORKTREES.md).
 Three unrelated test files failing, dispatched in one response:
 
 ```
-Agent(name: "abort-timing", description: "Fix abort timing tests",
+Agent(description: "Fix abort timing tests", subagent_type: "general-purpose",
       prompt: "Fix the 3 timing failures in agent-tool-abort.test.ts: <pasted output>")
-Agent(name: "batch-completion", description: "Fix batch completion tests",
+Agent(description: "Fix batch completion tests", subagent_type: "general-purpose",
       prompt: "Fix batch-completion-behavior.test.ts — tools not executing: <pasted output>")
-Agent(name: "approval-race", description: "Fix approval race tests",
+Agent(description: "Fix approval race tests", subagent_type: "general-purpose",
       prompt: "Fix tool-approval-race-conditions.test.ts — execution count is 0: <pasted output>")
 ```
 
 All three run concurrently because they were issued together. Split across three
-responses, they run one after another for no benefit. Each carries a name and
-label from its domain, so the three rows the host lists can be told apart and
-each result traced to its test file.
+responses, they run one after another for no benefit. Each carries a label from
+its domain, so the three rows the host lists can be told apart and each result
+traced to its test file. None carries a name: `general-purpose` can dispatch
+agents of its own, and named it would launch as a teammate whose dispatches
+report to the lead. An `implementer` or `reviewer` here would take a name too
+(`abort-timing`).
