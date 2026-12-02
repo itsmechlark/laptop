@@ -290,15 +290,18 @@ dir: [ADR 0023].
 Subagents (`agents/`)
 ---------------------
 
-Nine role subagents wrap the skills for work that is better done in a fresh
+Ten role subagents wrap the skills for work that is better done in a fresh
 context: `reviewer` and `bug-hunter` read a diff they did not write,
 `cold-reader` reads a document it did not draft, `implementer` builds one
 planned task test-first in a worktree, `slice-builder` builds one agreed slice
 per worktree and fixes what its own fresh reviewers find before it commits,
 `simplifier` cleans up code it did not write without changing behavior,
-`spec-writer` writes up an agreed design, `explainer` maps unfamiliar code, and
-`review-responder` drafts replies to PR feedback without posting them. Anything
-that asks you a question or needs your approval stays in the main conversation.
+`spec-writer` writes up an agreed design, `explainer` maps unfamiliar code,
+`review-responder` drafts replies to PR feedback without posting them, and
+`dependency-auditor` judges one Dependabot pull request for the
+`dependency-updates` skill, which merges nothing until you confirm the batch
+([ADR 0029]). Anything that asks you a question or needs your approval stays in
+the main conversation.
 
 `mac` links `agents/` to `~/.claude/agents` and renders a copy for each other
 client: Markdown for Cursor (`scripts/gen-cursor-agents`, linked to
@@ -309,15 +312,16 @@ details, and why there is no orchestrator agent, are in [ADR 0024]. Why
 [ADR 0026]. Why `slice-builder` may start its own reviewers when no other
 agent does is in [ADR 0028].
 
-On Claude Code, `explainer`, `cold-reader`, `review-responder`, and
-`spec-writer` run on Sonnet rather than your session's model. Cursor keeps your
-session's model for all of them, and Codex only takes the lower effort level
-`explainer` sets ([ADR 0025]).
+On Claude Code, `explainer`, `cold-reader`, `review-responder`, `spec-writer`,
+and `dependency-auditor` run on Sonnet rather than your session's model. Cursor
+keeps your session's model for all of them, and Codex only takes the lower
+effort level `explainer` sets ([ADR 0025]).
 
 [ADR 0024]: docs/adr/0024-subagents-wrap-skills-for-fresh-context-work.md
 [ADR 0025]: docs/adr/0025-per-agent-models-are-claude-only.md
 [ADR 0026]: docs/adr/0026-simplifier-edits-the-callers-tree.md
 [ADR 0028]: docs/adr/0028-slice-builder-reviews-its-own-slice-before-committing.md
+[ADR 0029]: docs/adr/0029-dependency-updates-merge-after-batch-confirmation.md
 
 Sandbox troubleshooting (`~/.agents/references/SANDBOX.md`)
 ----------------------------------------------------------
