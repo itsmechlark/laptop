@@ -552,6 +552,10 @@
           {
             "type": "command",
             "command": "if jq -e '(.agent_id // \"\") != \"\" and (.tool_input.name // \"\") != \"\"' >/dev/null; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"A named dispatch from inside an agent launches an agent-team teammate, which reports to the session lead instead of to you, so its result never comes back. Dispatch it again without name, keeping description as its label.\"}}'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if jq -e '(.tool_input.name // \"\") != \"\" and ((.tool_input.subagent_type // \"\") | IN(\"\", \"general-purpose\", \"claude\", \"fork\", \"slice-builder\"))' >/dev/null; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This agent type can dispatch agents of its own. Named, it launches as an agent-team teammate, and everything a teammate dispatches reports to the session lead, so those reports never reach it. Dispatch it again without name, keeping description as its label, and address follow-ups by the agent ID the dispatch returns.\"}}'; fi"
           }
         ]
       }

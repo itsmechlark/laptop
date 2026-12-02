@@ -460,7 +460,7 @@ class ClaudeWorktreeGuardTest(ClaudeHooksCase):
                 self.assertIsNone(self.decision(self.agent_hooks, tool_input))
 
     def test_agent_named_dispatch_is_denied_only_from_inside_an_agent(self):
-        named = {"prompt": "x", "name": "reviewer-guest-search"}
+        named = {"prompt": "x", "subagent_type": "reviewer", "name": "reviewer-guest-search"}
         self.assertEqual(
             self.decision(self.agent_hooks, named, agent_id="agent-abc123"), "deny"
         )
@@ -469,6 +469,33 @@ class ClaudeWorktreeGuardTest(ClaudeHooksCase):
         self.assertIsNone(
             self.decision(self.agent_hooks, {"prompt": "x"}, agent_id="agent-abc123")
         )
+
+    def test_agent_that_can_dispatch_is_denied_a_name_from_the_main_conversation(self):
+        for dispatcher in ({"subagent_type": t} for t in (
+            "slice-builder", "general-purpose", "claude", "fork", ""
+        )):
+            spec = {"prompt": "x", **dispatcher}
+            with self.subTest(dispatcher=dispatcher):
+                self.assertEqual(
+                    self.decision(self.agent_hooks, {**spec, "name": "guest-search"}),
+                    "deny",
+                )
+                self.assertIsNone(self.decision(self.agent_hooks, spec))
+                self.assertIsNone(self.decision(self.agent_hooks, {**spec, "name": ""}))
+        self.assertEqual(
+            self.decision(self.agent_hooks, {"prompt": "x", "name": "guest-search"}),
+            "deny",
+        )
+
+    def test_agent_that_cannot_dispatch_may_be_named_from_the_main_conversation(self):
+        for agent_type in ("reviewer", "implementer", "cold-reader", "Explore"):
+            with self.subTest(agent_type=agent_type):
+                self.assertIsNone(
+                    self.decision(
+                        self.agent_hooks,
+                        {"prompt": "x", "subagent_type": agent_type, "name": "guest-search"},
+                    )
+                )
 
 
 @unittest.skipUnless(shutil.which("git"), "git is required for the install gate")
