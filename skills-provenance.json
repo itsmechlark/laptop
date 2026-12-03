@@ -466,6 +466,15 @@
           "url": "https://conventionalcomments.org/",
           "relationship": "inspired-by",
           "note": "Source of the issue:/question:/suggestion:/nit:/praise: prefixes PR-REVIEW.md asks a posted comment to carry. Labels only; the same source backs the receiving side in review-response."
+        },
+        {
+          "origin": "github/awesome-copilot",
+          "type": "github",
+          "url": "https://github.com/github/awesome-copilot",
+          "path": "skills/security-review",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Prompted the Defects axis's open redirect and XXE entries and its weak-crypto bullet on 2026-12-03. Ideas only; the full bug classes went into find-bugs, which records this source as adapted and which this axis hands deep hunts to."
         }
       ]
     },
@@ -494,6 +503,17 @@
           "path": "find-bugs/SKILL.md",
           "relationship": "inspired-by",
           "note": "No license declared upstream as of 2026-08-13 — no LICENSE file, none stated in the README, none reported by the GitHub API. Ideas only; no text reused. Do not promote to `adapted` unless a license appears."
+        },
+        {
+          "origin": "github/awesome-copilot",
+          "type": "github",
+          "url": "https://github.com/github/awesome-copilot",
+          "path": "skills/security-review",
+          "relationship": "adapted",
+          "license": "MIT",
+          "ref": "248b8a4c2574212218cf6b219c9d8c6eca1eefca",
+          "reviewed": "2026-12-03",
+          "note": "Folded into the step 3 hunt table on 2026-12-03, bug classes only, written fresh into the existing rows, with redirects, XML parsing, and image builds added to the step 2 surfaces those rows hang off: LDAP/XPath and second-order injection; identifiers no placeholder can bind, which need an allowlist; prototype pollution, open redirect, over-exposing serializers, JWT verification flaws, session fixation, missing rate limits and account enumeration on auth endpoints, XXE, disabled certificate verification, broken algorithms and fast password hashes, fixed IVs and salts, secrets baked into image layers, and forwarded headers trusted with no known proxy; plus checking dependency CVEs with the ecosystem's audit tool. DELIBERATE DIVERGENCE: upstream scans a whole codebase where this hunts a change, and its process was not taken — not the before/after patches (this skill reports and never repairs), not vulnerable-packages.md (a static CVE table is stale on arrival; the audit tool is the source), not the secret regexes and entropy rules (gitleaks covers them at closeout), not the INFO and LOW tiers for missing headers or outdated-but-unaffected packages (defense-in-depth wishes this skill declines to report), not the per-finding confidence rating (a finding is proven or goes under 'could not verify'), and not language-patterns.md (checklist matching that step 2 warns against, overlapping rules/). Reconcile by porting new bug classes into the matching table row, and its surface into step 2 when no listed surface covers it; do not restore any of the above."
         }
       ]
     },

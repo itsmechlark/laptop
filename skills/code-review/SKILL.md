@@ -56,8 +56,9 @@ Real bugs. A genuine defect is blocking on its own merit — none are softened b
 - Injection: SQL / command / XSS
 - Broken authentication or authorization
 - Secrets or credentials in code or logs
-- SSRF, path traversal, insecure deserialization
+- SSRF, open redirect, path traversal, insecure deserialization, XXE
 - Untrusted input (user, API, file, env) used unvalidated at a boundary
+- Weak crypto or token handling: a fast hash for passwords, MD5 or SHA-1 for anything security-bearing, a token from a non-cryptographic random source, TLS certificate verification switched off, a JWT accepted without verifying its signature and algorithm
 
 **Performance**
 - N+1 queries
@@ -276,3 +277,4 @@ Read these as needed, not upfront.
 - [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review) - code-review, MIT
 - [getsentry/skills](https://github.com/getsentry/skills/tree/main/skills/code-review) - code-review
 - [Conventional Comments](https://conventionalcomments.org/)
+- [github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/security-review) - security-review, MIT
