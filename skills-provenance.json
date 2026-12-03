@@ -440,8 +440,8 @@
           "path": "skills/requesting-code-review",
           "relationship": "adapted",
           "license": "MIT",
-          "ref": "44c9b2d6e889982ac18c27d05a19fefe335194e1",
-          "reviewed": "2026-08-10"
+          "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+          "reviewed": "2026-12-03"
         },
         {
           "origin": "mattpocock/skills",
@@ -450,8 +450,8 @@
           "path": "skills/engineering/code-review",
           "relationship": "adapted",
           "license": "MIT",
-          "ref": "84fdeffd12f2ee307994d1eb6feb48173b6e0502",
-          "reviewed": "2026-08-10"
+          "ref": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+          "reviewed": "2026-12-03"
         },
         {
           "origin": "getsentry/skills",
