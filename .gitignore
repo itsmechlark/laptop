@@ -6,6 +6,7 @@ artifacts
 .claude/.cc-writes
 .claude/projects
 .claude/settings.*.json
+.claude/skills
 .agents/**/.claude
 skills/**/.claude
 .agents/**/.system

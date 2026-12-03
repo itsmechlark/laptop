@@ -56,6 +56,7 @@ rules/                  # path-scoped language standards, auto-loaded by glob
 agents/                 # subagents → ~/.agents/agents → ~/.claude/agents
 skills/                 # published skills → ~/.agents/skills; first-party dirs + symlinks into .agents/skills
 .claude/settings.json   # Claude Code settings (permissions, sandbox, hooks, plugins)
+.claude/skills          # → ../.agents/skills, git-ignored; lets Claude Code load project-only skills here
 .codex/                 # Codex config — mirrors .claude/settings.json
   config.toml.template  # permissions, sandbox, env scrub, hooks — mac renders git-ignored config.toml
   rules/default.rules   # prefix rules — mirror of the Claude deny/ask lists

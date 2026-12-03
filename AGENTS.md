@@ -39,7 +39,7 @@ The full tree, every link `mac` creates, and the generated copies are in
 | `mac` | The provisioner; `README.md` documents it for people |
 | `.agents/AGENTS.md`, `rules/`, `skills/`, `agents/`, `.agents/references/` | Agent configuration `mac` installs on every machine: linked, except the generated copies Codex and Cursor read |
 | `.claude/settings.json`, `.codex/`, `.cursor/` | One policy in three client schemas — see [parity](#agent-client-configuration-parity) |
-| `.agents/skills/` | Vendored skill bodies, plus project-only skills never linked from `skills/` |
+| `.agents/skills/` | Vendored skill bodies, plus project-only skills never linked from `skills/`; `.claude/skills` links here |
 | `.agents/local/` | Git-ignored overlay of internal skills and rules, linked in by `mac` |
 | `scripts/`, `spec/` | Verification code and the fixtures it reads |
 
@@ -127,7 +127,9 @@ The full tree, every link `mac` creates, and the generated copies are in
   derived skill or rule changes together with its provenance record and its
   `## Attribution` section ([`docs/provenance.md`](docs/provenance.md)).
 - Project-only skills (such as `update-provenance`) live in `.agents/skills/`
-  and are never linked from `skills/`, so they don't ship.
+  and are never linked from `skills/`, so they don't ship. Claude Code finds
+  them in this repo through `.claude/skills`, a git-ignored symlink a fresh
+  checkout lacks: `ln -s ../.agents/skills .claude/skills`.
 - In `.agents/references/SANDBOX.md`, describe each failure by its symptom and
   fix it in plain shell. Client-specific facts go in its "Harness mechanics"
   table, one column per client. A heading names a client only when the

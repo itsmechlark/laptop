@@ -5,6 +5,7 @@
     "useGitignore": true,
     "ignorePaths": [
         ".agents/skills",
+        ".claude/skills",
         ".git/**",
         "artifacts/**",
         "node_modules/**"
