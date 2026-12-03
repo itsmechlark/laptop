@@ -86,13 +86,11 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   `(round 2)`, so each round's report stays traceable to its round. Never give
   one a name: in Claude Code with agent teams on, a named dispatch can launch
   as a teammate, which reports to the session's lead instead of to you, and
-  you wait for a report that never comes. Let each report come back to you;
-  never wait for one in a shell sleep or polling loop, which keeps your turn
-  open, and a message sent to you is held until your turn ends. If you were
-  launched as a teammate (you were given a name, or the host says you are on
-  a team), the reports of everything you dispatch go to the session's lead,
-  not to you: dispatch nothing, follow the "cannot dispatch agents" rule
-  below, and say in Review that you ran as a teammate.
+  you wait for a report that never comes. If you were launched as a teammate
+  (you were given a name, or the host says you are on a team), the reports of
+  everything you dispatch go to the session's lead, not to you: dispatch
+  nothing, follow the "cannot dispatch agents" rule below, and say in Review
+  that you ran as a teammate.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.
@@ -101,6 +99,18 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
      Standards and Spec pass Phase 5 keeps in the authoring context.
 
   Check every claim they make against the code before acting on it.
+- **Wait the way the host delivers reports, never by polling.** Where reports
+  arrive as notifications (Claude Code's background agents), end your turn
+  with no further tool call once you have dispatched; each report resumes
+  you. Where the host instead gives a tool that waits on a dispatched agent,
+  call that. Never improvise a wait: no `sleep`, no loop on `$SECONDS` or
+  `date`, no `stat`, `tail`, or `cat` of a task's output file, no monitor or
+  scheduled wakeup. Any of them keeps your turn open, and a report sent to you
+  is held until your turn ends, so the wait only delays it. An agent that has
+  run quiet for many minutes is working, not hung; a watchdog is still a
+  polling loop. When one of two agents reports first, check its claims
+  against the code, then wait again for the other before fixing anything:
+  while any agent you dispatched runs, edit nothing in the worktree it reads.
 - **Fix every finding before the commit.** Work them by Phase 5's rules:
   blocking and Medium or Low Defects fixed test-first, the rest fixed when
   worth it or left with a named reason. When a Defect fix changed code,

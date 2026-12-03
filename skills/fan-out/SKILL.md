@@ -90,7 +90,7 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 
 - **An agent that doesn't commit strands its work.** Its changes sit in a worktree nobody merges. The prompt must say to commit on its branch before finishing.
 
-- **Don't synthesize before every result is in.** A partial synthesis reads exactly like a complete one, to you as much as to the user. Wait for the last agent, or say explicitly which domain is still outstanding.
+- **Don't synthesize before every result is in.** A partial synthesis reads exactly like a complete one, to you as much as to the user. Wait for the last agent, or say explicitly which domain is still outstanding. Wait the way the host delivers results — end your turn where each report arrives as a notification, call the host's wait tool where it has one — never in a `sleep`, polling, or output-file watchdog loop, which holds your turn open and delays the very report it waits for.
 
 - **Diminishing returns past ~5 agents.** Every agent is one more result to read, integrate, and verify. A fan-out that keeps growing is usually partitioned too finely.
 
