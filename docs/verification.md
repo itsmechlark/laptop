@@ -52,7 +52,8 @@ when `agents/` holds anything but flat `.md` files (Claude Code scans
 subdirectories; the generator does not), a name differs from its filename, the
 description is missing, a name or description is quoted or a block scalar (the
 generator copies both verbatim), `model` is neither a Claude Code alias nor
-`inherit`, `effort` is not a level Claude Code defines, the file
+`inherit`, `effort` is not a level Claude Code defines,
+`experimental.cacheTtl` is not `5m` or `1h`, the file
 sets `hooks`, `mcpServers`, or `permissionMode` (capability only Claude Code
 grants), the file sets `isolation` (an `agent-<id>` worktree that skips
 `git-worktree`, and one the `Agent` hook never sees), a preloaded skill is
@@ -67,6 +68,11 @@ into a temp dir and parses each file with Python's `tomllib`; without Python
 `scripts/gen-cursor-agents` and fails if a rendered `model` is not `inherit`,
 an `effort` survives, or `readonly` differs from the source
 ([ADR 0025](adr/0025-per-agent-models-are-claude-only.md)).
+
+Claude Code's `autoCompactWindow` in `.claude/settings.json` must be absent,
+`"auto"`, or a whole number of at least 100,000. Claude Code drops any other
+value without a warning and compacts at the model's full window instead
+([ADR 0030](adr/0030-compact-at-500k-and-cache-long-waiting-agents-for-an-hour.md)).
 
 The vendored-edit rule is the single check that looks past `skills/`, and only
 at *which paths a commit touches* — never at a body's content. A vendored skill
@@ -88,7 +94,7 @@ Six checks self-test against fixtures carrying deliberate violations:
 invocability against `spec/invocability-fixture/SKILL.md` (four kinds),
 reference-reachability and anchors against `spec/orphan-fixture/` (two each),
 the srt shim form against `spec/srt-shim-fixture/srt` (two), agent
-definitions against `spec/agents-fixture/agents/` (fifteen), and `.env`
+definitions against `spec/agents-fixture/agents/` (sixteen), and `.env`
 parity against `spec/env-parity-fixture/` (four). A
 different count fails the run. Don't "fix" those fixtures; their violations are
 the assertion.
@@ -122,7 +128,7 @@ than no fixture: it reports success.
 | `spec/orphan-fixture/skills/alpha/` | An unlinked reference and a fence-only one, beside a legally one-hop file | Must yield exactly 2 detections, or the run fails |
 | `spec/orphan-fixture/skills/alpha/SKILL.md` | A stale intra-file anchor and a stale cross-file one, beside an anchor that resolves | Must yield exactly 2 detections, or the run fails |
 | `spec/srt-shim-fixture/srt` | A bare-positional npx form (srt wraps itself) and no version pin | Must yield exactly 2 detections, or the run fails |
-| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 15 detections, or the run fails |
+| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 16 detections, or the run fails |
 | `spec/env-parity-fixture/` | A `.env` entry dropped from the second list in a Claude-shaped and an `srt`-shaped file, a blanket `.env.*` that denies both templates, and a `.env.fixture` an unguarded glob would expand to | Must yield exactly 4 detections, or the run fails |
 | `spec/trigger-evals/<skill>.json` | `[{"query": …, "should_trigger": …}, …]` | Shape, labels, and target skill — see below |
 

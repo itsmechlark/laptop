@@ -1008,6 +1008,19 @@ scan_agents() {
       *) printf "%s: effort '%s' is not one of low, medium, high, xhigh, max\n" "$agent" "$effort" ;;
     esac
 
+    # experimental.cacheTtl is the agent's own prompt-cache TTL on Claude Code.
+    # Its schema takes any string, so a typo passes Claude Code's validation
+    # without giving the agent the TTL it asks for (ADR 0030).
+    cache_ttl=$(printf '%s\n' "$fm" | awk '
+      /^experimental:/ { in_block = 1; next }
+      in_block && /^[^[:space:]]/ { exit }
+      in_block && /^[[:space:]]+cacheTtl:/ { sub(/^[[:space:]]+cacheTtl:[[:space:]]*/, ""); print; exit }
+    ' | sed 's/^["'\'']//; s/["'\'']$//')
+    case "$cache_ttl" in
+      "" | 5m | 1h) ;;
+      *) printf "%s: experimental.cacheTtl '%s' is not 5m or 1h\n" "$agent" "$cache_ttl" ;;
+    esac
+
     # Commands run by hooks, MCP servers started per agent, a permission mode:
     # each grants capability on Claude Code alone, from a file no other
     # client's policy mirrors.
@@ -1055,7 +1068,7 @@ scan_agents() {
 
 fancy_echo "Self-testing the agent definition check ..."
 
-# Fifteen deliberate violations across three files and a nested directory, at
+# Sixteen deliberate violations across three files and a nested directory, at
 # least one of each kind. If the check stopped firing, a broken definition
 # would pass exactly like a good one — and on Claude Code the commonest break,
 # a skipped preload, is invisible at runtime too.
@@ -1064,10 +1077,10 @@ if [ ! -d "$agents_fixture" ]; then
   fail "$agents_fixture is missing — the agent definition check cannot be self-verified"
 else
   detected=$(scan_agents "$agents_fixture" | wc -l | tr -d ' ')
-  if [ "$detected" -eq 15 ]; then
-    printf "  ok    fixture: all fifteen agent-definition violations detected\n"
+  if [ "$detected" -eq 16 ]; then
+    printf "  ok    fixture: all sixteen agent-definition violations detected\n"
   else
-    fail "agent definition check is broken: fixture yielded $detected of 15 expected detections"
+    fail "agent definition check is broken: fixture yielded $detected of 16 expected detections"
   fi
 fi
 
@@ -1463,6 +1476,18 @@ if [ -n "$env_report" ]; then
     printf "  FAIL  %s\n" "$line"
   done
   failures=$((failures + $(printf '%s\n' "$env_report" | wc -l | tr -d ' ')))
+fi
+
+# ------------------------------------------------- Claude Code tuning values
+
+fancy_echo "Checking Claude Code's auto-compact window ..."
+
+# An invalid autoCompactWindow is dropped without a warning and the model's
+# default window applies, up to 1M tokens, undoing the cap (ADR 0030).
+if ! jq -e '(has("autoCompactWindow") | not) or .autoCompactWindow == "auto"
+    or (.autoCompactWindow | type == "number" and . >= 100000 and . == floor)' \
+    "$claude" >/dev/null 2>&1; then
+  fail "$claude: autoCompactWindow must be \"auto\" or a whole number of at least 100000 — Claude Code silently drops any other value"
 fi
 
 # ------------------------------------------------------------------ summary

@@ -13,17 +13,19 @@ effort: extreme
 mcpServers:
   - github
 isolation: worktree
+experimental:
+  cacheTtl: 2h
 ---
 
 # Agent definition fixture
 
-Fifteen deliberate violations across this file, `withheld-agent.md`,
+Sixteen deliberate violations across this file, `withheld-agent.md`,
 `granted-agent.md`, and the `nested/` directory beside them. `check-payload`
 scans this directory before it scans `agents/`: if it does not find exactly
-fifteen, the check itself is broken and the run fails loudly. Keep every line
+sixteen, the check itself is broken and the run fails loudly. Keep every line
 as it is. They are assertions, not prose.
 
-Eleven live in this file:
+Twelve live in this file:
 
 1. The name in the frontmatter does not match the filename.
 2. The description is quoted, which the Codex generator would copy verbatim.
@@ -41,3 +43,5 @@ Eleven live in this file:
 10. The body holds the TOML literal-string delimiter: '''
 11. It sets `isolation`, which makes Claude Code create an `agent-<id>` worktree
     outside `git-worktree`.
+12. Its `experimental.cacheTtl` is `2h`, not one of the `5m` or `1h` Claude
+    Code accepts.
