@@ -592,11 +592,12 @@ scan_invocability() {
     # above both assume the target exists, so a name that resolves to nothing
     # passed them silently. Only names written as "`X` skill" or "skill `X`"
     # are read as handoffs — a bare backticked word is far too often a filename
-    # or an identifier.
+    # or an identifier, even on a line that names a skill elsewhere.
+    handoff="${tick}[a-z0-9-]+${tick}[[:space:]]+skills?\b|\bskills?[[:space:]]+${tick}[a-z0-9-]+${tick}"
     without_fences "$md" |
-      grep -nE "${tick}[a-z0-9-]+${tick}[[:space:]]+skills?\b|\bskills?[[:space:]]+${tick}[a-z0-9-]+${tick}" |
+      grep -nE "$handoff" |
       while IFS= read -r hit; do
-        for token in $(printf '%s' "$hit" |
+        for token in $(printf '%s' "$hit" | grep -oE "$handoff" |
           grep -oE "${tick}[a-z0-9-]+${tick}" | tr -d "$tick"); do
           if is_skill "$token"; then
             continue

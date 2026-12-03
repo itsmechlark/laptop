@@ -32,3 +32,9 @@ Violation 4 — naming a skill that does not exist at all. `no-such-skill` is
 reserved for this line; don't make it real.
 
 Hand the rollout plan to the `no-such-skill` skill.
+
+Not a violation — a real skill and an agent on one line. Only the name beside
+"skill" is a handoff; `bug-hunter` here must not be read as one, or the count
+above stops being four:
+
+Hand the fix to the `tdd` skill and the review to the `bug-hunter` agent.
