@@ -19,8 +19,10 @@ the same commit.** A machine that has run `mac` runs all three clients off these
 files. The same extends to any future agentic client added here. When a policy
 has no equivalent in a client, note the gap in the commit message.
 
-Model choice, reasoning effort, `enabledPlugins`, and Claude Code's dynamic
-workflows (`enableWorkflows`) are per-client tuning, not shared policy. Workflow
+Model choice, reasoning effort, `enabledPlugins`, the auto-compact window and
+prompt-cache TTLs ([ADR 0030](adr/0030-compact-at-500k-and-cache-long-waiting-agents-for-an-hour.md)),
+and Claude Code's dynamic workflows (`enableWorkflows`) are per-client tuning,
+not shared policy. Workflow
 agents run under the session's permissions and sandbox, so enabling them grants
 nothing those don't.
 

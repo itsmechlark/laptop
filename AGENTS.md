@@ -71,8 +71,8 @@ The full tree, every link `mac` creates, and the generated copies are in
   commit. Find each counterpart in
   [`docs/client-parity.md`](docs/client-parity.md) and update its row there.
 - When a client has no equivalent, note the gap in the commit message. Model
-  choice, reasoning effort, and `enabledPlugins` are per-client tuning, not
-  policy.
+  choice, reasoning effort, `enabledPlugins`, the auto-compact window, and
+  prompt-cache TTLs are per-client tuning, not policy.
 - The client configs are a security boundary. Widening one is deliberate:
   justify it in the commit message.
 - `.env` variants are denied by name (plus `.env.*.*`) because globs cannot

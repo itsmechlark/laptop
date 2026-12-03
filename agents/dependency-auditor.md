@@ -7,6 +7,8 @@ skills:
 model: sonnet
 effort: medium
 readonly: true
+experimental:
+  cacheTtl: 1h
 ---
 
 You audit one dependency bump you did not make. The caller gives you the pull

@@ -6,6 +6,8 @@ skills:
   - git-commit
   - lore
 model: inherit
+experimental:
+  cacheTtl: 1h
 ---
 
 You build one slice that someone else agreed. The caller gives you the absolute
