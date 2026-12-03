@@ -478,8 +478,8 @@
           "path": "skills/find-bugs/SKILL.md",
           "relationship": "adapted",
           "license": "Apache-2.0",
-          "ref": "24fdb833b9e67670a027e3b482189100a69ff7f9",
-          "reviewed": "2026-08-13"
+          "ref": "a582c51ee29d0f35e6ac321340796f77d43da733",
+          "reviewed": "2026-12-03"
         },
         {
           "origin": "OWASP Top 10",
