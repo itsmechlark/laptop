@@ -101,14 +101,17 @@ Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<keba
 
 Fill the frontmatter, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
 
-Four rules decide the prose:
+Five rules decide the prose:
 
 - **Never narrate the diff.** No file-by-file walk, no changed-files list, no test counts. All three are in the PR.
 - **Every claim about code carries `path:line`.** It is what makes the note checkable a year later, when the line has moved and the claim has to be re-verified.
 - **Present tense for what is true, past tense for what was done.** A note written in the future tense is a plan wearing an implementation's clothes.
 - **500 words, and that is a ceiling rather than a target.** Past it the note is a subsystem manual, which has a different lifetime and needs a home that gets updated in place — say so and stop rather than growing it.
+- **Hold the prose to AGENTS.md §8 (*Writing for a human reader*).** When it reads wrong and §8 doesn't name the tell, look it up in the `sharpen-prose` skill's [PATTERNS.md](../sharpen-prose/references/PATTERNS.md) — the pattern list only, not that skill's edit workflow.
 
-### 5. Stop
+### 5. Reread, then stop
+
+Reread the draft once, as the next maintainer would, with no ticket, PR, or spec open beside it. Cut filler and add no claim. Leave the frontmatter, every `path:line` anchor, and the constraint behind each rejected alternative as written. Check that no slice ID, spec name, ADR number, or `~/.agents` path survived that step 2 ruled out. The reread runs on the draft only, because a merged note's body is frozen.
 
 Do not commit it. The note is part of the change and gets staged with everything else, by `git-commit`, when the user asks.
 
