@@ -59,7 +59,29 @@ A note passes the gate when it holds at least one of these four. Worked examples
 
 In order. Gate 1 is a directory check; gate 2 is a question you answer out loud before writing. If gate 2 produces only "it summarizes the change", stop.
 
-### 2. Pick the kind and check for a predecessor
+### 2. Find what the note can point at
+
+A note may cite a spec, slice list, or ADR only if whoever reads it can open that file from where the note lives. A repo's `lore/` is read by teammates, so it points only at siblings tracked in that repo. `~/.agents/lore/` is read by the maintainer, so it may point at anything under the same `metadata.repo`. The full table is in [KINDS.md](references/KINDS.md#what-the-note-can-point-at).
+
+Find the siblings by `topic`, in the repo and in the global roots:
+
+```sh
+top=$(git rev-parse --show-toplevel)
+repo=$(basename "$(git remote get-url origin 2>/dev/null || echo "$top")" .git)
+grep -rl 'topic: <topic>' "$top/docs" 2>/dev/null
+grep -rl "repo: $repo\$" ~/.agents/specs ~/.agents/plans ~/.agents/slices ~/.agents/adr 2>/dev/null |
+  while read -r f; do grep -l 'topic: <topic>' "$f"; done
+```
+
+Then check every hit the way a teammate's clone would see it. Run it from inside the repository:
+
+```sh
+git -C "$(git rev-parse --show-toplevel)" ls-files --error-unmatch -- docs/specs/<file>.md >/dev/null 2>&1 && echo tracked
+```
+
+A file that exists is not enough; an uncommitted or ignored one is absent from a teammate's clone. When a sibling fails the check and the note is in the repo's `lore/`, the note carries no slice ID, spec name, ADR number, or `~/.agents` path, and the template's `part-of` and `adrs` lines are deleted. `tickets`, `prs`, and `topic` stay, and the sibling's `topic` is the one to copy so the maintainer's own grep still joins them. A full URL the team can open, such as a Confluence page or an ADR in another repository, may appear in the body as a plain link, but never as a bare ID.
+
+### 3. Pick the kind and check for a predecessor
 
 Five kinds, one per note — `plan`, `implementation`, `investigation`, `decision`, `operation`. What each is for, and where a harden pass lands: [KINDS.md](references/KINDS.md).
 
@@ -73,7 +95,7 @@ A match means the earlier note gets `metadata.status: superseded` and this one l
 
 The link is deliberately one-directional: the successor names the predecessor, and the predecessor is found again through `topic`. Don't invent a `superseded-by:` field to close the loop — it would mean editing a merged note every time a successor lands, which is the thing the frozen-body rule exists to prevent.
 
-### 3. Write it
+### 4. Write it
 
 Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`.
 
@@ -86,7 +108,7 @@ Four rules decide the prose:
 - **Present tense for what is true, past tense for what was done.** A note written in the future tense is a plan wearing an implementation's clothes.
 - **500 words, and that is a ceiling rather than a target.** Past it the note is a subsystem manual, which has a different lifetime and needs a home that gets updated in place — say so and stop rather than growing it.
 
-### 4. Stop
+### 5. Stop
 
 Do not commit it. The note is part of the change and gets staged with everything else, by `git-commit`, when the user asks.
 
@@ -106,6 +128,8 @@ Do not commit it. The note is part of the change and gets staged with everything
 
 - **Don't reach for lore when the finding has a stronger home.** A decision that is hard to reverse, surprising, and the result of a real trade-off is an ADR — all three, or it is lore. A convention that should govern every future edit of a file type is a path-scoped rule, via `agent-rules`.
 
+- **A subject handed to you may carry a private label.** A caller such as `feature-dev` passes "the slice" as the subject, and that can arrive as `S2` or a spec name from a list in `~/.agents/slices/`. When step 2 says the target is out of reach, write what the label stood for, in words: the behavior the slice delivers, the constraint the spec set. The note has to read correctly with every private artifact deleted.
+
 - **Take the timestamp from `date`.** Both the filename prefix and the sort order depend on it, and a wrong one puts the note in the wrong place in the arc forever.
 
 ## Troubleshooting
@@ -114,6 +138,7 @@ Do not commit it. The note is part of the change and gets staged with everything
 | --- | --- |
 | A command or workflow says to write lore, but gate 2 fails | The gate wins. Say in one line what the note would have restated and where that already lives, then skip it. |
 | The repo has no `lore/` | Write to `~/.agents/lore/` with `metadata.repo`, and say that's where it went. Don't create the repo directory and don't substitute `docs/` — whether the repo gets one is the team's call, not this note's. |
+| The repo has `lore/`, but its specs, slice lists, or ADRs live in `~/.agents`, another repo, or a tracker | Cite none of them by ID, name, number, or local path, and delete `part-of` and `adrs`. A full URL the team can open is fine in the body. Keep `tickets`, `prs`, and `topic`. Say in one line which siblings you left out and why. |
 | The finding is worth 3,000 words | Then it isn't a note. Say so — a subsystem reference has a different lifetime and needs a home that gets updated in place, which a dated file never gets. |
 | Two notes for one piece of work, hours apart | One supersedes the other. Pick the one that turned out to be true, flip the other, and link them by `topic`. |
 | Unsure whether it's lore or an ADR | Apply the three ADR tests (hard to reverse, surprising, real trade-off). All three hold → ADR via `domain-modeling`. Any missing → lore. |

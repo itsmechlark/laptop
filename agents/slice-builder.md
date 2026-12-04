@@ -134,7 +134,8 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   lower a threshold.
 - **Commit only when the brief says to,** and only when nothing holds it: one
   atomic commit on the worktree's branch, from inside the worktree, carrying
-  the slice's "Ships when". Run `lore`'s gates first so a note rides along.
+  the slice's "Ships when". Run `lore`'s gates first so a note rides along, naming the slice by what it
+  delivers rather than by its ID.
   Run each git write as `cd <worktree> && git add <paths>` and
   `cd <worktree> && git commit -F <abs-path>`, or hand the commit back as
   above. Never push, rebase, or amend a commit you did not make. If signing

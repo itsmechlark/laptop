@@ -8,6 +8,8 @@ metadata:
   tickets: []
   prs: []
   supersedes: []
+  part-of: <slice/<list-name>#<id> or spec/<name> — only when that file is tracked in this repo, or the note is in ~/.agents/lore/; delete this line otherwise>
+  adrs: []   # numbers from this repo's docs/adr/ — delete this line when ADRs live elsewhere
   repo: <the repository's name — only in ~/.agents/lore/; delete this line in a repo's own lore/>
 ---
 

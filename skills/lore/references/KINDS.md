@@ -38,6 +38,8 @@ metadata:
   tickets: [PROJ-482]
   prs: [1174]
   supersedes: []
+  part-of: slice/rate-limiting#S2   # only when that file is tracked in this repo — see "What the note can point at"
+  adrs: [12]                        # only when docs/adr/ is this repo's
   repo: billing-api     # only in ~/.agents/lore/ — see "Where the note goes"
 ---
 ```
@@ -48,16 +50,18 @@ metadata:
 | `description` | Required, and short: one line, under 120 characters, no wrapping. It says when a reader should open the note, which is a different job from the title that says what it records |
 | `metadata.kind` | One of the five above |
 | `metadata.status` | `current` (still describes the code) · `historical` (was true at its date, the code has moved) · `superseded` (a later note replaces it) |
-| `metadata.topic` | Kebab-case join key. **The most important field** — it is what clusters plan → implementation → harden for one piece of work, which filenames only do by accident. Shared with the spec, plan, and ADRs for the same work |
+| `metadata.topic` | Kebab-case join key. **The most important field** — it is what clusters plan → implementation → harden for one piece of work, which filenames only do by accident. When a spec, plan, or ADR for the same work exists anywhere on this machine, copy its `topic` so the maintainer's own grep joins them. A teammate can follow that thread only through siblings tracked in the repo |
 | `metadata.tickets` | Ticket keys, so the note is reachable from the tracker |
 | `metadata.prs` | PR numbers. Load-bearing: this is the *pointer* to where the change narrative lives, which is how the note avoids restating it |
 | `metadata.supersedes` | Filenames this note replaces. Empty list when none |
+| `metadata.part-of` | The nearest parent, type-qualified as the spec template writes it: `slice/<list-name>#<id>` or `spec/<name>`. One value. **Present only when the reader can open that file** — see "What the note can point at". Omit the line otherwise |
+| `metadata.adrs` | Numbers of the ADRs the note rests on or produced, from this repository's `docs/adr/`. **Present only when `docs/adr/` is tracked in this repo.** An ADR kept in another repo, a wiki, or `~/.agents/adr/` has no number a teammate can resolve; omit the line. In `~/.agents/lore/` a number resolves through `~/.agents/adr/<repo>-NNNN-*.md` |
 | `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/lore/`, omitted in a repo's own `lore/`. Take it from the remote's basename, else the toplevel directory's, so a worktree or a renamed clone doesn't change it |
 
 `status` is the only one of these you may edit after merge, and `historical` is
 the reader's call — both below. Everything under `metadata` is this note's own;
 only `topic` is shared, and it is copied from the spec or plan rather than
-invented here.
+invented here. With no spec or plan on the machine, `topic` is chosen here.
 
 ### The lore directory's existing convention wins
 
@@ -132,6 +136,40 @@ what separates them — `topic` is only unique within one project, and two
 codebases with a `billing` topic would otherwise collide. When the directory is
 missing, `mac` has not run on this machine: say so in one line and offer the
 note in the conversation rather than creating it.
+
+## What the note can point at
+
+A pointer is allowed only if whoever reads the note can open its target from
+where the note lives. `part-of`, `adrs`, a slice ID, a spec name, an ADR number
+in the body, and a path under `~/.agents/` are all pointers.
+
+| The note lives in | The sibling lives in | Allowed |
+| --- | --- | --- |
+| the repo's `lore/` | the same repo, tracked (`docs/specs/`, `docs/slices/`, `docs/adr/`) | `part-of`, `adrs`, ADR numbers in the body |
+| the repo's `lore/` | `~/.agents/*`, another repo, a tracker alone, or an uncommitted or git-ignored file | No slice ID, spec name, ADR number, or local path, in the frontmatter or the body. `part-of` and `adrs` are deleted. A full URL the team can open may appear in the body as a plain link |
+| `~/.agents/lore/` | anywhere on this machine, under the same `metadata.repo` | All of them |
+
+`tickets`, `prs`, and `topic` are always allowed. The tracker and GitHub are
+reachable, and `topic` is a bare word rather than a pointer.
+
+A note moved from `~/.agents/lore/` into a repo's `lore/` is a new case: run the
+check again and strip whatever no longer resolves before it is committed.
+
+Check a sibling the way a teammate's clone would:
+
+```sh
+git -C "$(git rev-parse --show-toplevel)" ls-files --error-unmatch -- docs/specs/<file>.md >/dev/null 2>&1 && echo tracked
+```
+
+[SKILL.md](../SKILL.md#2-find-what-the-note-can-point-at) has the query that finds the siblings by `topic`.
+
+A directory that exists is not enough: a spec that is uncommitted or ignored
+fails, because it is absent from the clone.
+
+When the sibling is out of reach, put in words what the label would have said.
+`S2 of the invites list` becomes the behavior the slice delivers; "per the spec"
+becomes the constraint the spec set. The note must read correctly with every
+private artifact deleted.
 
 ## Filename
 
