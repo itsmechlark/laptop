@@ -87,6 +87,15 @@ Two criteria are easy to forget here and expensive to retrofit once tests exist:
 
 Close with a rough **size budget**: given what Phase 2 revealed, does this look buildable in under ~300 lines of production code? If it clearly can't, that is usually a signal the slice is still too big rather than that the budget is wrong — interrogate it now, while re-slicing is cheap. See [LEANNESS.md](LEANNESS.md).
 
+**Then decide how Phase 4 builds it: here, or split across agents.** The default is here. Propose a [split build](#splitting-the-build-across-agents) only when all of these hold, and put the proposal to the user — it spends one agent per part:
+
+- **Re-slicing was ruled out first.** If either part would ship value on its own, it is two slices. Cut them, let `slice-builder` take each one that waits on nothing, and stack the one that depends on the other. A split build is for one slice whose essential complexity spans layers, not for scope that outgrew the budget.
+- **The parts are separate layers, each verifiable on its own** — a backend and a mobile client, a service and its worker — with their own test suites, run without the other part running.
+- **The contract between them can be written down now**: the endpoint, payload, event, or type each part consumes and produces. If it can't, the design isn't settled enough to split.
+- **No source file belongs to two parts.** Shared files — lockfiles, schema dumps, migrations, locale files, docs — go to exactly one part or stay with you. A shared file a part's tests need, such as the migration behind a backend's new column, goes to that part. Its worktree never sees your uncommitted work, so a part that needs a file you kept can't go green.
+
+When the split is agreed, the plan names each part, its files, the contract, and which shared files stay with you, alongside Phase 3's other writes.
+
 **If `slice` surfaces more than one slice, don't force it back to one story.** It takes Phase 1's size call rather than re-opening it, but pushing on the acceptance criteria can still expose scope that call missed — and then it switches to its large-feature path. Let it finish the breakdown, then carry only the first slice in its sequence into Phase 4. The rest are Phase 7's to hand back.
 
 **More than one slice means a slice list file, every time.** That covers a breakdown `slice` produced here, and an epic whose pieces Phase 1 named. Run `slice`'s *Capture the list before it evaporates* step in full: settle the path with the user (its `docs/slices/` or `~/.agents/slices/` rule, its timestamped name), the frontmatter, the job stories verbatim, and its Known Gaps and Deferred sections. A Phase 1 piece that was never cut into a job story goes under Deferred, as that step defines it. Agreeing on the list in conversation does not count as capturing it.
@@ -97,13 +106,15 @@ Close with a rough **size budget**: given what Phase 2 revealed, does this look 
 
 **Plan mode is read-only, so these writes wait for `ExitPlanMode`.** In plan mode, settle the list's path and contents, any criteria added to an existing list or spec, any re-cut of one, and the status flip, and put them in the plan you submit with the exact path and full file content. Then, right after exiting, make those writes **before Phase 4's first test**. A write left until after the build tends to get forgotten, and when it does, the list is lost along with the conversation. On a client without plan mode, write them here.
 
-**Exit:** one job story to build now — a "ships when", verifiable criteria including rollout and migration shape, and a size call — plus, when the work holds more than one slice, the slice list written to a named path with its other slices deferred there. Built from an existing list, the job story is that list's entry, any agreed additions are queued for writing into it, and no new list exists.
+**Exit:** one job story to build now — a "ships when", verifiable criteria including rollout and migration shape, a size call, and the build mode: here, or a split the user agreed — plus, when the work holds more than one slice, the slice list written to a named path with its other slices deferred there. Built from an existing list, the job story is that list's entry, any agreed additions are queued for writing into it, and no new list exists.
 
 ## Phase 4: Build it test-first
 
 **Goal:** implement the slice with strict, outside-in TDD, driven by the acceptance criteria.
 
 **First, check that Phase 3's writes landed.** Any slice list Phase 3 captured should exist at its named path, any criterion it added to an existing list or spec, or re-cut, should be in that file, and any artifact it flipped should read `accepted`. Make whichever write is missing before the first test.
+
+**When Phase 3 agreed a split build, follow [Splitting the build across agents](#splitting-the-build-across-agents) in place of the next three paragraphs** (`tdd`, outside-in, leanness), then rejoin this phase at the locale step. The split carries leanness into each brief and measures the budget itself. Everything from Phase 5 on runs once, over the combined tree.
 
 **Invoke `tdd`** and run its process without shortcuts. Hand it the acceptance criteria as the specification: each criterion is a behavior that needs a failing test before any production code exists.
 
@@ -180,3 +191,41 @@ Mark the todos complete and give a short summary:
 - **Key decisions** — anything notable from slicing, testing, or review, including findings deliberately left and the production-line count against the ~300 budget (restate the justification if it ran over).
 - **Status** — the spec, slice list, or plan this built from moves to `done` when the slice ships. This workflow stops before the merge, so flip it once the slice lands — for an epic's shared list or index spec, only when the *last* slice does — and name the pending flip here if the merge is still open. When the slice lands, also tick its criteria `- [x]` in the slice list, since that file is the record of what was verified. A planning artifact left at `accepted` after its work shipped is the rot `lore` guards against.
 - **Next steps** — the branch is unpushed with no PR open; say so. If this was one slice of a larger epic, name the slices still waiting and the slice list file that holds them, and that the clean path is to merge this one before cutting the next off the default branch. Where the next slice **depends** on this unmerged one, that is a stack rather than a fresh worktree — `git-worktree`'s *Choosing the base* makes the call and `gh-stack` manages the layers. Waiting slices that depend on nothing unshipped and share no files can instead be built in parallel, one `slice-builder` agent each, through `fan-out` — the route `slice`'s *Handing a slice off* describes. `pull-request` covers the title and description when the user is ready, and its SPLITTING.md covers the stack.
+
+## Splitting the build across agents
+
+**Goal:** build one slice whose parts are separate layers, one `implementer` per part working in parallel, and bring the results back into this slice's worktree as uncommitted work, so Phases 5 and 6 run exactly as they would for a slice built here.
+
+Run this only for a split Phase 3 proposed and the user agreed. `fan-out` covers dispatch and isolation in general. What follows is the part specific to splitting one slice.
+
+1. **Write one brief per part** in the task shape from `draft-plan`'s TEMPLATE.md: the goal, the acceptance criteria this part owns, the files and directories it may touch (step 6 checks its diff against them), and an Interfaces section carrying the contract from Phase 3. Every brief gets the same contract, word for word. If two briefs describe it differently, the agents will build to different contracts and both test suites will still pass. Name everything a part must not touch: the other parts' files, the shared files you kept, and the path of the "ships when" test, or give it its contract test where step 4 has none. Paste [LEANNESS.md](LEANNESS.md)'s *While you build* rules. Tell it to commit on its branch, and to report the red run of each test it wrote. Paste the criteria rather than pointing at the slice list, because Phase 3's writes are uncommitted and an agent's worktree won't contain them. The briefs are prompts, not a filed plan, so they need no cold read.
+2. **Prepare one worktree per part** with `git-worktree`, following `fan-out`'s WORKTREES.md. Cut each from this slice's branch rather than the default branch, and name it for the slice branch plus the part (`<slice-branch>-backend`). You are already inside the slice's worktree. Where the sandbox forces WORKTREES.md's `EnterWorktree` route, `ExitWorktree` with `keep` before creating the first part's worktree. When the last part is set up, return with a `cd <slice-worktree-abs-path>` in its own call. Steps 4 to 6 run there.
+3. **Dispatch every `implementer` in one response.** Name each agent after the last segment of its part branch (`proj-12-feat-guest-search-backend`), as `fan-out`'s *Dispatch concurrently* step describes. A bare `backend` collides with the next split's agent. Give it the brief, its worktree's absolute path, and its branch.
+4. **Work only your own files while the agents run.** Start with the slice's outside-in "ships when" test, the one test that crosses the parts: write it now with `tdd` and watch it fail. Stop at red. The code that turns it green belongs to the parts. When no test in the repository can run the parts together, as with a backend and a native app, skip this test. Instead, put a contract test on each side of the boundary into that part's brief, so each side tests its half of the Interfaces section. Then the "ships when" behavior rests on those two tests plus a manual pass. Offer that pass across both parts at Phase 5's step 3, on a device or simulator where a browser can't reach the client, and name the gap in Phase 7. Then work on the shared files you kept. Never edit a file that belongs to a part, and don't draw conclusions from a part until its report arrives. Results come in as notifications, so end your turn to wait rather than polling.
+5. **Read every report before bringing anything in.** Treat each Verification block as a claim to check, not proof. Each part's Questions and Deviations are yours to settle. Put a hard-to-reverse question to the user, and correct a part that strayed from the contract before you use its work. Before step 6, make any git writes a part handed back, following WORKTREES.md's *Make the git writes an agent handed back*: the rename first, then its commit. Do the same for work it left uncommitted without saying so. Otherwise step 6's range comes back empty, or names a branch that doesn't exist yet, and that part's work is silently left out.
+6. **Bring each part in uncommitted**, one patch per part. Step 5 may have left you in a part's worktree, so `cd <slice-worktree-abs-path>` in its own call first. Applied from a part's worktree, the patch lands on that part's own tree and exits 0.
+
+   First check the partition. **Every path the part changed must be on its brief's file list:**
+
+   ```sh
+   git diff --name-only <slice-branch>...<part-branch>
+   ```
+
+   A path outside the list means the partition wasn't clean. Don't count on `git apply` to catch it: a part's edit to a file that is already staged, by you or by an earlier part, applies cleanly with exit 0 when the hunks don't touch. Settle which side owns the file before going on.
+
+   Then write the patch and apply it as two bare commands:
+
+   ```sh
+   git diff --binary <slice-branch>...<part-branch> > "$TMPDIR/<part-branch>.patch"
+   git apply --3way "$TMPDIR/<part-branch>.patch"
+   ```
+
+   This stages the part's whole change, deletions included, beside your own uncommitted work. If `git apply` fails on `index.lock`, the sandbox keeps this worktree's git state read-only, which happens in a worktree this session didn't create. Hand the user the `git apply` line to run inside the worktree. Don't use `git merge`, because it commits and Phase 6 expects one atomic commit of the whole slice. Don't use `git cherry-pick --no-commit` either: when one of a part's commits conflicts, `--continue` refuses the dirty tree, and the part's later commits are silently left out.
+
+   - **git refuses the patch** because the part would overwrite a file you changed and haven't staged, or an untracked one. Nothing from that part lands. Settle which side owns the file, then apply again.
+   - **The patch applies with conflicts.** The rest of the part lands, and the conflicted files carry markers. Resolve them by hand, understanding what both sides intended, then `git add` them.
+7. **Check the combined tree.** The "ships when" test you watched fail must now pass. Where step 4 had no such test, both contract tests must pass and describe the same contract. Then run every part's suite and the full suite yourself, rather than relying on the agents' reports. Rejoin Phase 4 at the locale step. The budget measures every part's lines together, because the slice is one diff. The parts' work is now staged and yours may not be, so from here on a bare `git diff` shows only half the slice. Read it with `git diff HEAD`, and give that to Phase 5's agents as the diff.
+
+Once Phase 6 has committed, remove the part worktrees, following WORKTREES.md's *Cleanup*. The part branches were applied as patches, never merged, so `git branch -d` refuses them, and `git-worktree` keeps `-D` for when the user says to drop a branch. List them in Phase 7 with the `git branch -D` line and let the user decide. A branch still checked out in a worktree can't be deleted, so if the sandbox refuses `git worktree remove`, hand the user both commands together.
+
+**Exit:** every part's report read, its questions settled, and its handed-back writes made; every part's changed paths inside its brief's list; every part applied uncommitted in this slice's worktree; the "ships when" test red before the parts landed and green after, or, where none could span the parts, a contract test on each side and the manual pass offered. Every criterion a part owned must have a test in the combined diff. That part's report must show the test's red run, and the test must pass when you run it. Every part's suite and the full suite must also be green when you run them yourself. That is what Phase 4's "red before it was green" means for criteria the parts built.

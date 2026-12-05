@@ -23,7 +23,7 @@ Feature to build: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 - Not for reviewing a change that already exists — a PR, someone else's diff, a branch you didn't write — that's `code-review`
 - Not for deciding *what* to build while the approach is still open — that's `brainstorming`, whose architectural path hands the approved design back here
 - Not for breaking a whole epic down — that's `slice` on its own; come back with one slice
-- Not for writing a plan someone *else* executes — that's `draft-plan`. This skill builds the slice itself, in this session, which is exactly the case where a plan document is ceremony
+- Not for writing a plan someone *else* executes — that's `draft-plan`. This skill builds the slice itself, in this session, which is exactly the case where a plan document is ceremony. The one exception is a slice split across layers: its parts get `draft-plan`-shaped briefs for `implementer` agents, while this session keeps the "ships when" test, the shared files, review, and the commit
 - Not for work already filed on an issue tracker — `triage` is the entry point for those
 - Not for dependency upgrades, mechanical refactors, or a one-line fix: eight phases cost more than the work
 
@@ -39,7 +39,7 @@ Track the phases with `TaskCreate` and `TaskUpdate`, so the user can see where t
 - [ ] **1. Frame the work** — understand the feature, and rule on one slice vs. an epic, unless the slice came from an existing list — [PHASES.md](references/PHASES.md#phase-1-frame-the-work)
 - [ ] **2. Explore the codebase** — where this lands, what to reuse, how this repo tests — [PHASES.md](references/PHASES.md#phase-2-explore-the-codebase)
 - [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria, plus a slice list file when there is more than one slice; a slice from an existing list keeps its agreed criteria and skips `slice` — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
-- [ ] **4. Build it test-first** — strict red-green-refactor, driven by those criteria, then the slice's new strings into every locale — [PHASES.md](references/PHASES.md#phase-4-build-it-test-first)
+- [ ] **4. Build it test-first** — strict red-green-refactor, driven by those criteria, here or, for a split Phase 3 agreed, one `implementer` per layer — then the slice's new strings into every locale — [PHASES.md](references/PHASES.md#phase-4-build-it-test-first)
 - [ ] **5. Review and fix the diff** — a fresh-context simplify pass, then findings, then the fixes, then the full Definition of Done — [PHASES.md](references/PHASES.md#phase-5-review-and-fix-the-diff)
 - [ ] **6. Commit the slice** — `lore`'s gate for what the commit won't hold, then one atomic commit whose message carries the "ships when" — [PHASES.md](references/PHASES.md#phase-6-commit-the-slice)
 - [ ] **7. Hand it back** — what shipped, what's covered, what's still waiting — [PHASES.md](references/PHASES.md#phase-7-hand-it-back)
@@ -78,6 +78,8 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 
 - **Don't skip Phase 2 because the change looks small.** In a mature codebase the right slice and the right tests both depend on where similar features live. Skipping it produces code that fights the grain and passes anyway.
 
+- **A split build is still one slice.** Splitting across agents is for one slice whose layers can each be checked alone, such as a backend and its client. It is not a way to build two slices at once: if a part would ship value by itself, it is its own slice. Build it with `slice-builder` when it waits on nothing, or stack it on the slice it depends on. Without a contract written into every brief, each part builds to its own guess and both suites still pass. Bring the parts in uncommitted, so review and the commit cover the whole slice once.
+
 - **One slice per pass, even when the next one is obvious.** Building two defeats the point: the diff stops being reviewable, and the commit stops telling one story.
 
 - **This workflow stops at the commit.** It does not push and does not open a PR. Leave the branch ready and let the user decide — `pull-request` covers the title and description when they do.
@@ -98,7 +100,7 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 
 Read each when you reach it, not all upfront.
 
-- [PHASES.md](references/PHASES.md) — every phase in full: its goal, the skill it hands off to, and the exit condition the next phase depends on
+- [PHASES.md](references/PHASES.md) — every phase in full: its goal, the skill it hands off to, and the exit condition the next phase depends on, plus how a split build dispatches and brings back its parts
 - [LEANNESS.md](references/LEANNESS.md) — the ~300-line production budget, how to measure the diff against it, the lean-implementation rules, and the three-way call when it runs over
 
 ## Attribution
