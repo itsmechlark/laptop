@@ -147,7 +147,7 @@ The full tree, every link `mac` creates, and the generated copies are in
 - A new check or fixture a contributor must satisfy is documented in README's
   "Testing your changes" and in `docs/verification.md` in the same commit.
 - A term that leaves the repo leaves `CONTEXT.md` in the same commit. Never
-  rewrite an accepted ADR; supersede it with the next number.
+  rewrite an accepted ADR; supersede it with a new one.
 - `CONTEXT.md` at the root is the repo's glossary; `.agents/CONTEXT.md` is the
   git-ignored machine map. Never put a domain term in the map or a machine path
   in the glossary.

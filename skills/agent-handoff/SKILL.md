@@ -48,7 +48,7 @@ The repository's `docs/handoffs/` when it exists. **When it doesn't, the handoff
 
 ### 3. Write it
 
-`<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory — it is the sort order, so a wrong one files the handoff in the wrong place in the chain forever.
+`<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory — it is the sort order, so a wrong one files the handoff in the wrong place in the chain forever. The slug names the work, never a slice ID or task number.
 
 ```yaml
 ---

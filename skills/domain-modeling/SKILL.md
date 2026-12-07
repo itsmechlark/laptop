@@ -32,7 +32,7 @@ Use these terms exactly — this skill exists because one word meaning two thing
 
 **Local overlay** — a git-ignored `CONTEXT.local.md` (or `CONTEXT-MAP.local.md`) beside the tracked file, holding terms that are the reader's rather than the team's. Same format, lower authority, never committed.
 
-**Decision record (ADR)** — a numbered file under `docs/adr/` recording one decision, why it was made, and what it costs.
+**Decision record (ADR)** — a dated file under `docs/adr/` recording one decision, why it was made, and what it costs.
 
 ## Locate the context first
 
@@ -83,7 +83,7 @@ A relationship that survives a scenario is real; one that doesn't was wishful.
 
 - **Ignore the overlay in `.git/info/exclude`, not `.gitignore`.** Adding `CONTEXT.local.md` to the tracked `.gitignore` commits everyone who pulls the branch to a convention they never asked for, and shows up in review as unexplained churn. `.git/info/exclude` is per-clone and untracked, which is exactly the scope the file has — and it lives in the common git dir, so linked worktrees inherit it. Put it in the tracked `.gitignore` only once the team has adopted the convention.
 
-- **ADRs get no local tier.** `docs/adr/` is a numbered, shared trail; a git-ignored decision record is a contradiction, and spending a number on a file nobody else receives leaves a hole in the sequence. The private tier for a decision is `~/.agents/adr/`, which already exists for exactly this and keeps numbering per-repo so the file can move in later ([ADR-FORMAT.md](references/ADR-FORMAT.md)).
+- **ADRs get no local tier.** `docs/adr/` is a shared trail; a git-ignored decision record is a contradiction, because the team would never receive it. The private tier for a decision is `~/.agents/adr/`, which already exists for exactly this and carries `metadata.repo` so the file can move in later ([ADR-FORMAT.md](references/ADR-FORMAT.md)).
 
 - **Untracked is not private.** The overlay is excluded from commits, not encrypted, and it is read by every agent that opens the repo. Credentials, tokens, and PII stay out of it exactly as they stay out of the tracked file.
 
@@ -112,7 +112,7 @@ Leaving with a sharper glossary and a named next step is a complete outcome.
 Read these as needed for the task in hand, not both upfront.
 
 - [CONTEXT-FORMAT.md](references/CONTEXT-FORMAT.md) — what belongs in `CONTEXT.md`, where it and the context map live, and how to write both
-- [ADR-FORMAT.md](references/ADR-FORMAT.md) — the ADR template, numbering, which `docs/adr/` a decision belongs in, supersession, and what earns one
+- [ADR-FORMAT.md](references/ADR-FORMAT.md) — the ADR template, filename, which `docs/adr/` a decision belongs in, supersession, and what earns one
 
 ## Attribution
 

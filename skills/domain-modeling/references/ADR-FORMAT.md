@@ -1,14 +1,14 @@
 # The ADR format
 
-ADRs live in `docs/adr/`, numbered sequentially: `0001-slug.md`, `0002-slug.md`. Scan the directory for the highest number and increment — and in `~/.agents/adr/`, scan **only the files carrying this repository's prefix**, since that directory holds several projects and the highest number in it usually belongs to someone else.
+ADRs live in `docs/adr/` as `<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory. The slug names the decision, and never carries an ordinal — no ADR number, no slice ID. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` and record it in `metadata.tickets`; the full rule is in lore's `KINDS.md`.
 
-**Creating `docs/adr/` is the repository's call, not this skill's.** Where the directory exists, write there. Where it doesn't, say so and ask — an ADR is the one artifact here written entirely for other people, and one filed outside the repository is a decision the team cannot read, which is not a recorded decision. Offer both: adopting `docs/adr/` in this repo, or `~/.agents/adr/` as your own record until they do. A global ADR carries `metadata.repo` (the repository's name) and is filed as `~/.agents/adr/<repo>-NNNN-slug.md`. The prefix is load-bearing: numbering stays per-repository, so the file can be moved into `docs/adr/` later by dropping the prefix, but one flat directory would otherwise hold two different `0001` — and the number is an address, which the next section says may never be shared.
+A directory that predates this holds numbered files (`0001-slug.md`). Leave them and their numbers as written; they sort ahead of the timestamped ones, so the directory still reads in order. Do not renumber them to match, and do not number the next one to match them. The same holds for `~/.agents/adr/<repo>-NNNN-slug.md` files written under the old convention: leave them, and cite them by link.
 
-**A global ADR stays out of the repo entirely.** It is your own record until the team adopts `docs/adr/`, so it earns no pointer in `AGENTS.md` and no inline citation anywhere in the tree — a repo reference to a file under `~/.agents/adr/` is a link the team cannot follow. The ADR becomes mentionable in the repo only once it moves into `docs/adr/` (drop the prefix, drop `metadata.repo`).
+**Creating `docs/adr/` is the repository's call, not this skill's.** Where the directory exists, write there. Where it doesn't, say so and ask — an ADR is the one artifact here written entirely for other people, and one filed outside the repository is a decision the team cannot read, which is not a recorded decision. Offer both: adopting `docs/adr/` in this repo, or `~/.agents/adr/` as your own record until they do. A global ADR carries `metadata.repo` (the repository's name) and is filed as `~/.agents/adr/<YYYYMMDDHHMMSS>-<kebab-slug>.md`. `metadata.repo` is what separates one project's decisions from another's in that flat directory, and the file moves into `docs/adr/` later unchanged apart from dropping that field.
 
-The number is an address, so two ADRs may never share one. Two branches open at once will each scan the same directory and claim the same next number, and the collision is invisible until both land — after which every `ADR NNNN` citation in the repo points at two files. Renumber on rebase, before merge, fixing the inbound references in the same commit.
+**A global ADR stays out of the repo entirely.** It is your own record until the team adopts `docs/adr/`, so it earns no pointer in `AGENTS.md` and no inline citation anywhere in the tree — a repo reference to a file under `~/.agents/adr/` is a link the team cannot follow. The ADR becomes mentionable in the repo only once it moves into `docs/adr/` (drop `metadata.repo`).
 
-When a duplicate reaches the main branch anyway, the later of the two moves to the next free number rather than a recycled one, taking its references with it. It then sits out of chronological order, which is the price of treating the number as an address rather than a date. Otherwise a merged number is spent: never reuse it, not even for an ADR that turned out wrong.
+Cite an ADR by a link to its file, never by a number. Two branches open at once get two different timestamps, so nothing needs renumbering on rebase, and the sequence has no hole when a draft is dropped.
 
 ## Template
 
@@ -50,13 +50,13 @@ Three keys, the same shape a spec, a plan, and a lore note carry, so one artifac
 
 | Field | Purpose |
 | --- | --- |
-| `name` | The decision's stable slug. Deliberately **not** the filename: the number is an address that a rebase can force you to change, and `name` is what survives renumbering |
+| `name` | The decision's stable slug. Deliberately **not** the filename, which leads with a timestamp nobody cites; `name` is what survives a rename |
 | `description` | Required, and short: one line, under 120 characters, no wrapping. Say when a reader should open this ADR — the title already says what it decided |
 | `metadata.status` | `proposed` · `accepted` · `deprecated` · `superseded` |
 | `metadata.topic` | Kebab-case join key, shared with the spec, plan, and lore notes for the same work |
-| `metadata.supersedes` | The ADR number this one replaces, when it replaces one |
-| `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/adr/`, where one flat directory holds several projects' numbering; omitted in a repo's own `docs/adr/` |
-| `metadata.superseded-by` | The ADR number that replaced this one, added when it happens. Flipping `status` and adding this is the only *decision-bearing* edit an accepted ADR takes — correcting the record is separate, and covered below |
+| `metadata.supersedes` | The filename of the ADR this one replaces, when it replaces one |
+| `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/adr/`, where one flat directory holds several projects' decisions; omitted in a repo's own `docs/adr/` |
+| `metadata.superseded-by` | The filename of the ADR that replaced this one, added when it happens. Flipping `status` and adding this is the only *decision-bearing* edit an accepted ADR takes — correcting the record is separate, and covered below |
 
 **The directory's existing convention wins.** Read `docs/adr/` before writing. Where the ADRs there carry no frontmatter, or a different shape, match them and say so rather than leaving one directory with two conventions and no way to tell which a reader should follow. Adopting the block in a directory that predates it is a deliberate migration — and it is not one you can make, because an accepted ADR is never edited to match a later convention. The block starts at the first ADR written after the change; the ones before it stay as written.
 
@@ -76,9 +76,9 @@ With a single context, one `docs/adr/` at the repo root takes everything. With s
 
 **Never edit an accepted ADR to hold the new decision.** The directory's value is the trail — a reader arrives wanting to know what was believed at the time, and rewriting the file in place deletes exactly that.
 
-Instead: write a new ADR at the next number, record the old number in the new one's `metadata.supersedes`, state in its **Context** which ADR it replaces and what changed since, and mark the old one superseded. Where the old ADR carries frontmatter, that is `status: superseded` plus `superseded-by: NNNN`; where it predates the convention, a one-line note under its title does the same job — adding a block to it would be restructuring a record that is supposed to be frozen. The old file otherwise stays as written, wrong conclusion and all.
+Instead: write a new ADR, record the old filename in the new one's `metadata.supersedes`, state in its **Context** which ADR it replaces and what changed since, and mark the old one superseded. Where the old ADR carries frontmatter, that is `status: superseded` plus `superseded-by: <new filename>`; where it predates the convention, a one-line note under its title does the same job — adding a block to it would be restructuring a record that is supposed to be frozen. The old file otherwise stays as written, wrong conclusion and all.
 
-Correcting a typo, tightening a sentence, or adding a consequence you'd missed is editing the *record*, not the decision — that's fine, and doesn't need a new number.
+Correcting a typo, tightening a sentence, or adding a consequence you'd missed is editing the *record*, not the decision — that's fine, and doesn't need a new ADR.
 
 ## When a decision earns an ADR
 

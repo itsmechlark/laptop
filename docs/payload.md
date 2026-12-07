@@ -14,7 +14,7 @@ docs/verification.md    # what check-payload covers, fixtures, evals, spelling, 
 docs/payload.md         # this file: layout, symlink map, generated outputs, overlay
 docs/client-parity.md   # the policy map across Claude Code, Codex, and Cursor
 docs/provenance.md      # vendored and derived skills and rules
-docs/adr/               # architecture decision records, numbered sequentially
+docs/adr/               # architecture decision records; numbered up to 0032, timestamped after
 skills-lock.json        # provenance + content hashes for vendored skills (tool-owned)
 skills-provenance.json  # source lineage for first-party derived skills (hand-owned)
 rules-provenance.json   # source lineage for derived rules (hand-owned)

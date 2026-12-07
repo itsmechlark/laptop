@@ -79,7 +79,7 @@ Then check every hit the way a teammate's clone would see it. Run it from inside
 git -C "$(git rev-parse --show-toplevel)" ls-files --error-unmatch -- docs/specs/<file>.md >/dev/null 2>&1 && echo tracked
 ```
 
-A file that exists is not enough; an uncommitted or ignored one is absent from a teammate's clone. When a sibling fails the check and the note is in the repo's `lore/`, the note carries no slice ID, spec name, ADR number, or `~/.agents` path, and the template's `part-of` and `adrs` lines are deleted. `tickets`, `prs`, and `topic` stay, and the sibling's `topic` is the one to copy so the maintainer's own grep still joins them. A full URL the team can open, such as a Confluence page or an ADR in another repository, may appear in the body as a plain link, but never as a bare ID.
+A file that exists is not enough; an uncommitted or ignored one is absent from a teammate's clone. When a sibling fails the check and the note is in the repo's `lore/`, the note carries no slice ID, spec name, ADR reference, or `~/.agents` path, and the template's `part-of` and `adrs` lines are deleted. `tickets`, `prs`, and `topic` stay, and the sibling's `topic` is the one to copy so the maintainer's own grep still joins them. A full URL the team can open, such as a Confluence page or an ADR in another repository, may appear in the body as a plain link, but never as a bare ID.
 
 ### 3. Pick the kind and check for a predecessor
 
@@ -97,7 +97,7 @@ The link is deliberately one-directional: the successor names the predecessor, a
 
 ### 4. Write it
 
-Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`.
+Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a slice ID or other ordinal in the slug (`s2`, `slice-1`); `KINDS.md` has the rule.
 
 Fill the frontmatter, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
 
@@ -111,7 +111,7 @@ Five rules decide the prose:
 
 ### 5. Reread, then stop
 
-Reread the draft once, as the next maintainer would, with no ticket, PR, or spec open beside it. Cut filler and add no claim. Leave the frontmatter, every `path:line` anchor, and the constraint behind each rejected alternative as written. Check that no slice ID, spec name, ADR number, or `~/.agents` path survived that step 2 ruled out. The reread runs on the draft only, because a merged note's body is frozen.
+Reread the draft once, as the next maintainer would, with no ticket, PR, or spec open beside it. Cut filler and add no claim. Leave the frontmatter, every `path:line` anchor, and the constraint behind each rejected alternative as written. Check that no slice ID, spec name, ADR reference, or `~/.agents` path survived that step 2 ruled out. The reread runs on the draft only, because a merged note's body is frozen.
 
 Do not commit it. The note is part of the change and gets staged with everything else, by `git-commit`, when the user asks.
 

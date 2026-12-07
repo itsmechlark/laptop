@@ -23,7 +23,7 @@ That is lore. Each clause rules something out:
 | --- | --- | --- | --- |
 | Commit message | Why this atomic change, at diff granularity | `git-commit` | The note becomes a changelog of commits already in `git log` |
 | PR description | What changed, how, testing, risks, rollout | `pull-request` | The note becomes the PR body in a file — the most common failure by volume |
-| ADR | A hard-to-reverse decision the codebase must live with | `domain-modeling` | The decision rots in a dated file nobody looks at, instead of a numbered trail |
+| ADR | A hard-to-reverse decision the codebase must live with | `domain-modeling` | The decision rots in a dated file nobody looks at, instead of a trail the team reads in order |
 | Path-scoped rule | A convention every future edit must follow | `agent-rules` | A lesson that should load automatically instead waits to be found |
 | Handoff | The next session's starting context | `agent-handoff` | The note is full of "remaining work" that is done by the time anyone reads it |
 | Status update | What a person needs to know this week | `standup` | The note reads as progress reporting, which expires in days |

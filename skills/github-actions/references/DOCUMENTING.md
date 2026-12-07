@@ -182,7 +182,7 @@ what CI cannot cover so a human knows it is theirs.>
 
 ### Related
 
-- [ADR 0007 — why the payload job is separate](../../docs/adr/0007-….md)
+- [Why the payload job is separate](../../docs/adr/20261001114038-separate-payload-job.md)
 - <The spec, runbook, or lore note carrying reasoning too long for this page.>
 ````
 

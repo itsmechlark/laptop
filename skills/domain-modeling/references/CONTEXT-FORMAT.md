@@ -66,7 +66,7 @@ That file is per-clone and untracked, which matches the scope of what it hides, 
 
 **A fresh worktree won't have it.** Worktrees check out tracked files only, so the overlay is missing until it is linked back to the main checkout — `git-worktree` does this in its setup step, and the `git check-ignore` gate there is why the exclude entry has to exist first.
 
-**No local ADRs.** A decision that isn't the team's yet goes to `~/.agents/adr/<repo>-NNNN-slug.md` ([ADR-FORMAT.md](ADR-FORMAT.md)) — outside the repo, not git-ignored inside it. `SKILL.md` carries why.
+**No local ADRs.** A decision that isn't the team's yet goes to `~/.agents/adr/<YYYYMMDDHHMMSS>-<kebab-slug>.md` ([ADR-FORMAT.md](ADR-FORMAT.md)) — outside the repo, not git-ignored inside it. `SKILL.md` carries why.
 
 ## Single vs. multiple contexts
 
@@ -77,8 +77,8 @@ That file is per-clone and untracked, which matches the scope of what it hides, 
 ├── CONTEXT.md
 ├── docs/
 │   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
+│       ├── 20261001114038-event-sourced-orders.md
+│       └── 20261014135415-postgres-for-write-model.md
 └── src/
 ```
 

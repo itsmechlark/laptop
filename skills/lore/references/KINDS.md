@@ -39,7 +39,7 @@ metadata:
   prs: [1174]
   supersedes: []
   part-of: slice/rate-limiting#S2   # only when that file is tracked in this repo — see "What the note can point at"
-  adrs: [12]                        # only when docs/adr/ is this repo's
+  adrs: [20261001114038-limiter-after-auth.md]   # only when docs/adr/ is this repo's
   repo: billing-api     # only in ~/.agents/lore/ — see "Where the note goes"
 ---
 ```
@@ -55,7 +55,7 @@ metadata:
 | `metadata.prs` | PR numbers. Load-bearing: this is the *pointer* to where the change narrative lives, which is how the note avoids restating it |
 | `metadata.supersedes` | Filenames this note replaces. Empty list when none |
 | `metadata.part-of` | The nearest parent, type-qualified as the spec template writes it: `slice/<list-name>#<id>` or `spec/<name>`. One value. **Present only when the reader can open that file** — see "What the note can point at". Omit the line otherwise |
-| `metadata.adrs` | Numbers of the ADRs the note rests on or produced, from this repository's `docs/adr/`. **Present only when `docs/adr/` is tracked in this repo.** An ADR kept in another repo, a wiki, or `~/.agents/adr/` has no number a teammate can resolve; omit the line. In `~/.agents/lore/` a number resolves through `~/.agents/adr/<repo>-NNNN-*.md` |
+| `metadata.adrs` | Filenames of the ADRs the note rests on or produced, from this repository's `docs/adr/`. **Present only when `docs/adr/` is tracked in this repo.** An ADR kept in another repo, a wiki, or `~/.agents/adr/` has no path a teammate can resolve; omit the line. In `~/.agents/lore/` a filename resolves in `~/.agents/adr/` |
 | `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/lore/`, omitted in a repo's own `lore/`. Take it from the remote's basename, else the toplevel directory's, so a worktree or a renamed clone doesn't change it |
 
 `status` is the only one of these you may edit after merge, and `historical` is
@@ -140,13 +140,13 @@ note in the conversation rather than creating it.
 ## What the note can point at
 
 A pointer is allowed only if whoever reads the note can open its target from
-where the note lives. `part-of`, `adrs`, a slice ID, a spec name, an ADR number
-in the body, and a path under `~/.agents/` are all pointers.
+where the note lives. `part-of`, `adrs`, a slice ID, a spec name, an ADR
+reference in the body, and a path under `~/.agents/` are all pointers.
 
 | The note lives in | The sibling lives in | Allowed |
 | --- | --- | --- |
-| the repo's `lore/` | the same repo, tracked (`docs/specs/`, `docs/slices/`, `docs/adr/`) | `part-of`, `adrs`, ADR numbers in the body |
-| the repo's `lore/` | `~/.agents/*`, another repo, a tracker alone, or an uncommitted or git-ignored file | No slice ID, spec name, ADR number, or local path, in the frontmatter or the body. `part-of` and `adrs` are deleted. A full URL the team can open may appear in the body as a plain link |
+| the repo's `lore/` | the same repo, tracked (`docs/specs/`, `docs/slices/`, `docs/adr/`) | `part-of`, `adrs`, ADR links in the body |
+| the repo's `lore/` | `~/.agents/*`, another repo, a tracker alone, or an uncommitted or git-ignored file | No slice ID, spec name, ADR reference, or local path, in the frontmatter or the body. `part-of` and `adrs` are deleted. A full URL the team can open may appear in the body as a plain link |
 | `~/.agents/lore/` | anywhere on this machine, under the same `metadata.repo` | All of them |
 
 `tickets`, `prs`, and `topic` are always allowed. The tracker and GitHub are
@@ -188,6 +188,14 @@ sorts and greps with its tracker context:
 `20261008143000-proj-482-teammate-invites.md`,
 `20261008143000-gh-42-rename-saved-reports.md`. The same key belongs in
 `metadata.tickets`. When there is no ticket, the slug is the subject alone.
+
+**The slug never carries an ordinal.** The timestamp is the only ordering a
+filename holds, so a slice ID, a task or plan number, a story number, or an ADR
+number has no place in it: `20261201130100-proj-482-s2-teammate-invites.md` is
+`20261201130100-proj-482-teammate-invites.md`. Name the file for what the work
+delivers. The ticket key says which effort it belongs to, and `metadata.part-of`
+says which slice. This is the one rule for every artifact these skills file: lore
+notes, specs, plans, PRDs, slice lists, ADRs, and handoffs.
 
 ## Finding a note again
 

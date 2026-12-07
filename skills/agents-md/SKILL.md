@@ -116,7 +116,7 @@ Writing rules for every section:
   A workspace file states its scoping prefix once
   (`pnpm --filter @scope/api`) and lists script names under it.
 - Backticked paths are repo-root-relative. Markdown links are file-relative,
-  so they resolve on GitHub: `[ADR 0012](../../docs/adr/0012-slug.md)`.
+  so they resolve on GitHub: `[retry policy](../../docs/adr/20261001114038-retry-policy.md)`.
 - Name the file, never "see the docs".
 - Rationale only where the rule looks wrong without it, in a clause, not a
   paragraph. The full why is an ADR, linked.

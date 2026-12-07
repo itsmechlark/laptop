@@ -76,7 +76,7 @@ for sessions that never touch that flow.
 the decision inside it, if there is one, to an ADR. What stays is the
 instruction the essay was protecting, as one bullet with a link:
 "Charge cards through `chargeWithIdempotencyKey`; never call the gateway client
-directly ([ADR 0031](docs/adr/0031-slug.md))."
+directly ([idempotent charges](docs/adr/20261001114038-idempotent-charges.md))."
 
 ## History and war stories
 
