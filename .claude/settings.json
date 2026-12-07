@@ -963,8 +963,8 @@
     ]
   },
   "promptCacheTtl": "1h",
-  "autoCompactWindow": 500000,
   "effortLevel": "medium",
+  "autoCompactWindow": 500000,
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
   "pluginConfigs": {
