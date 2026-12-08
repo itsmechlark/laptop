@@ -219,8 +219,11 @@ credentials.
 Claude's worktree hooks in `.claude/settings.json` are covered too: the Bash,
 `EnterWorktree`, and `Agent` guards (worktree isolation, a named dispatch
 from inside an agent, and a name on a type that can dispatch agents) get the
-same synthetic input, and
-the `WorktreeCreate` hook — the one test that runs `git` — creates real
+same synthetic input. So does the `Monitor` guard, which keeps its records
+under a temporary `TMPDIR`: a duplicate description, a fourth live monitor
+however it is named, parallel calls racing past the limit, expiry, a lock left
+by a killed hook, and record cleanup. The
+`WorktreeCreate` hook — the one test that runs `git` — creates real
 worktrees in a throwaway repository under a temporary `HOME`, then checks which
 git-ignored files it linked and that it never replaced a real one. It skips
 when `git` is missing.

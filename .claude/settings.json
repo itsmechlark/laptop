@@ -558,6 +558,15 @@
             "command": "if jq -e '(.tool_input.name // \"\") != \"\" and ((.tool_input.subagent_type // \"\") | IN(\"\", \"general-purpose\", \"claude\", \"fork\", \"slice-builder\"))' >/dev/null; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"This agent type can dispatch agents of its own. Named, it launches as an agent-team teammate, and everything a teammate dispatches reports to the session lead, so those reports never reach it. Dispatch it again without name, keeping description as its label, and address follow-ups by the agent ID the dispatch returns.\"}}'; fi"
           }
         ]
+      },
+      {
+        "matcher": "Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "in=$(cat); d=$(printf '%s' \"$in\" | jq -r '.tool_input.description // \"\" | gsub(\"[\\t\\n\\r]\"; \" \")'); [ -n \"$d\" ] || d='(no description)'; max=3; secs=$(printf '%s' \"$in\" | jq -r '[.tool_input.timeout_ms // 300000, 1800000] | min / 1000 | floor + 1'); scope=$(printf '%s' \"$in\" | jq -r '(.session_id // \"\") + \"-\" + (.agent_id // \"\")' | tr -c 'A-Za-z0-9_-' _); dir=\"${TMPDIR:-/tmp}/claude-monitor-guard\"; mkdir -p \"$dir\" || { echo \"monitor guard: cannot create $dir; monitors go unchecked\" >&2; exit 0; }; find \"$dir\" -type f -mtime +1 -delete 2>/dev/null; f=\"$dir/$scope\"; lock=\"$f.lock\"; i=0; until mkdir \"$lock\" 2>/dev/null; do i=$((i + 1)); if [ \"$i\" -ge 50 ]; then echo \"monitor guard: $lock held for 5s; taking it over\" >&2; break; fi; sleep 0.1; done; trap 'rmdir \"$lock\" 2>/dev/null' EXIT; now=$(date +%s); live=$(awk -F '\\t' -v n=\"$now\" 'NF >= 2 && $1 ~ /^[0-9]+$/ && $1 + 0 > n + 0' \"$f\" 2>/dev/null); deny() { printf '%s This check cannot see a monitor exit early or stop through TaskStop. Waiting on a background agent or teammate needs no monitor: its report arrives as a notification when it finishes, so end your turn instead. Renaming a monitor does not get past this check.' \"$1\" | jq -Rs '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:.}}'; exit 0; }; dup=$(printf '%s\\n' \"$live\" | D=\"$d\" awk -F '\\t' '$2 == ENVIRON[\"D\"] { print $1; exit }'); [ -z \"$dup\" ] || deny \"A monitor described \\\"$d\\\" was armed in this session and may run for up to $((dup - now)) more seconds. Leave it running: its events arrive as notifications.\"; count=$(printf '%s' \"$live\" | grep -c .); if [ \"$count\" -ge \"$max\" ]; then list=$(printf '%s\\n' \"$live\" | awk -F '\\t' -v n=\"$now\" '{ printf \"%s\\\"%s\\\" (%ds left)\", s, $2, $1 - n; s = \", \" }'); deny \"This session has armed $count monitors that may still be running, the limit of $max: $list. A slot frees when its monitor's timeout ends.\"; fi; { [ -n \"$live\" ] && printf '%s\\n' \"$live\"; printf '%s\\t%s\\n' \"$((now + secs))\" \"$d\"; } > \"$f.$$\" && mv \"$f.$$\" \"$f\""
+          }
+        ]
       }
     ],
     "WorktreeCreate": [

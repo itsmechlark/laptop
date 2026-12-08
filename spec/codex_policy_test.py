@@ -1,3 +1,4 @@
+import concurrent.futures
 import json
 import os
 from pathlib import Path
@@ -5,6 +6,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import tomllib
 import unittest
 
@@ -400,10 +402,16 @@ class ClaudeHooksCase(unittest.TestCase):
             if group.get("matcher") == "^(Agent|Task)$"
             for hook in group["hooks"]
         ]
+        cls.monitor_hooks = [
+            hook["command"]
+            for group in hooks["PreToolUse"]
+            if group.get("matcher") == "Monitor"
+            for hook in group["hooks"]
+        ]
         cls.create_hook = hooks["WorktreeCreate"][0]["hooks"][0]["command"]
 
-    def run_hook(self, command, payload, home=None):
-        env = {**os.environ, "HOME": home} if home else os.environ
+    def run_hook(self, command, payload, home=None, env=None):
+        env = env or ({**os.environ, "HOME": home} if home else os.environ)
         return subprocess.run(
             ["sh", "-c", command],
             input=json.dumps(payload),
@@ -496,6 +504,90 @@ class ClaudeWorktreeGuardTest(ClaudeHooksCase):
                         {"prompt": "x", "subagent_type": agent_type, "name": "guest-search"},
                     )
                 )
+
+
+class ClaudeMonitorGuardTest(ClaudeHooksCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.env = {**os.environ, "TMPDIR": self.tmp.name}
+
+    def arm(self, description, timeout_ms=900000, session_id="s1", **payload):
+        tool_input = {"command": "true", "description": description, "timeout_ms": timeout_ms}
+        for command in self.monitor_hooks:
+            stdout = self.run_hook(
+                command,
+                {"session_id": session_id, "tool_input": tool_input, **payload},
+                env=self.env,
+            ).stdout
+            if stdout.strip():
+                return json.loads(stdout)["hookSpecificOutput"]["permissionDecision"]
+        return None
+
+    def test_a_second_monitor_with_the_same_description_is_denied_while_the_first_runs(self):
+        self.assertIsNone(self.arm("Wait for F1/F4 reports"))
+        self.assertEqual(self.arm("Wait for F1/F4 reports"), "deny")
+        self.assertEqual(self.arm("Wait for F1/F4 reports"), "deny")
+
+    def test_up_to_three_monitors_with_different_descriptions_run_together(self):
+        self.assertIsNone(self.arm("errors in deploy.log"))
+        self.assertIsNone(self.arm("CI checks on PR 12"))
+        self.assertIsNone(self.arm("new comments on PR 12"))
+
+    def test_a_fourth_live_monitor_is_denied_however_it_is_renamed(self):
+        self.assertIsNone(self.arm("Wait for F1 extra-scope work"))
+        self.assertIsNone(self.arm("Wait for F1 extra-scope work, re-armed"))
+        self.assertIsNone(self.arm("Wait for F1 extra-scope work, re-armed again"))
+        self.assertEqual(self.arm("Wait for F1 final report"), "deny")
+        self.assertEqual(self.arm("Wait for F1 to progress"), "deny")
+
+    def test_parallel_calls_still_admit_only_three(self):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            decisions = list(pool.map(lambda n: self.arm(f"watch {n}"), range(8)))
+        self.assertEqual(decisions.count(None), 3, decisions)
+        self.assertEqual(decisions.count("deny"), 5, decisions)
+
+    def test_a_lock_left_by_a_killed_hook_is_taken_over(self):
+        self.assertIsNone(self.arm("a"))
+        state = Path(self.tmp.name) / "claude-monitor-guard"
+        (record,) = state.iterdir()
+        record.with_name(record.name + ".lock").mkdir()
+        self.assertEqual(self.arm("a"), "deny")
+        self.assertFalse(record.with_name(record.name + ".lock").exists())
+
+    def test_records_untouched_for_over_a_day_are_deleted(self):
+        state = Path(self.tmp.name) / "claude-monitor-guard"
+        state.mkdir()
+        old = state / "old-session-"
+        old.write_text("4102444800\tforgotten\n")
+        two_days_ago = time.time() - 2 * 86400
+        os.utime(old, (two_days_ago, two_days_ago))
+        self.assertIsNone(self.arm("a"))
+        self.assertFalse(old.exists())
+
+    def test_record_lines_it_cannot_read_are_ignored(self):
+        self.assertIsNone(self.arm("a"))
+        state = Path(self.tmp.name) / "claude-monitor-guard"
+        for record in state.iterdir():
+            with record.open("a") as handle:
+                handle.write("1312591610 1765187000\n\nnot-a-number\tb\n4102444800\n")
+        self.assertIsNone(self.arm("b"))
+        self.assertIsNone(self.arm("c"))
+        self.assertEqual(self.arm("d"), "deny")
+
+    def test_an_expired_monitor_frees_its_description_and_its_slot(self):
+        for description in ("a", "b", "c"):
+            self.assertIsNone(self.arm(description, timeout_ms=1000))
+        self.assertEqual(self.arm("d"), "deny")
+        time.sleep(2.1)
+        self.assertIsNone(self.arm("a", timeout_ms=1000))
+        self.assertIsNone(self.arm("d"))
+
+    def test_sessions_and_agents_keep_separate_records(self):
+        self.assertIsNone(self.arm("errors in deploy.log"))
+        self.assertIsNone(self.arm("errors in deploy.log", session_id="s2"))
+        self.assertIsNone(self.arm("errors in deploy.log", agent_id="agent-abc"))
+        self.assertEqual(self.arm("errors in deploy.log", agent_id="agent-abc"), "deny")
 
 
 @unittest.skipUnless(shutil.which("git"), "git is required for the install gate")
