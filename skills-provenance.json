@@ -660,6 +660,15 @@
           "url": "https://github.com/github/awesome-copilot",
           "relationship": "inspired-by",
           "note": "create-agentsmd (skills/create-agentsmd), vendored here until agents-md replaced it: the section inventory and the monorepo guidance."
+        },
+        {
+          "origin": "cursor/plugins",
+          "type": "github",
+          "url": "https://github.com/cursor/plugins",
+          "path": "pstack/skills/correct/SKILL.md",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-13: the order in which to make a repeated mistake impossible (structure, then types, then a lint whose error names the fix, then a test, prose last) became the 'Some rules shouldn't be prose anywhere' paragraph under 'Where things go instead'. Ideas only, written fresh. Not taken: upstream's mandate to build the lints and commit them as part of the pass, and its rule table pairing each rule with its enforcer inside the instruction file; this skill edits instruction files and reports enforcement candidates to the developer, and a table of enforcers is a second source that drifts."
         }
       ]
     },

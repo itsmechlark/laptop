@@ -153,6 +153,17 @@ one; the owning skill knows the global fallback.
 and the skill that writes it, then catalogues the recurring shapes of bloat with
 their tells. Read it before an audit.
 
+**Some rules shouldn't be prose anywhere.** Nothing fails when an agent skips a
+line of instructions. Before moving a rule to a new home, ask in order whether
+it could be enforced instead: by structure (one supported way to do the thing,
+with the old way deleted so nothing imitates it), by a type that rejects the
+bad state, by a lint or CI check whose error names the fix, or by a test.
+Prose is the last resort, for judgment calls. A rule agents have broken more
+than once while it was written down is the strongest candidate. Report such
+rules to the developer, naming the enforcement you'd use, and keep the prose
+until the check lands; building the check is a change of its own, not part of
+an edit to the instructions.
+
 ## Workflow
 
 ### 1. Inventory
@@ -203,8 +214,9 @@ Every check reads; none invokes a build tool to prove a target exists.
 ### 7. Report
 
 A table per file — bytes before and after, chain total against the cap, lines
-— then each relocation and where it landed. List every chain still over a
-budget as a question for the developer, not as a failure. Say plainly which
+— then each relocation and where it landed, then each rule proposed for
+enforcement with the mechanism. List every chain still over a budget as a
+question for the developer, not as a failure. Say plainly which
 checks ran and which did not.
 
 ## Gotchas
@@ -225,3 +237,4 @@ checks ran and which did not.
 - [getsentry/skills](https://github.com/getsentry/skills/tree/main/skills/agents-md) - agents-md, Apache-2.0
 - [AGENTS.md](https://agents.md/)
 - [github/awesome-copilot](https://github.com/github/awesome-copilot) - create-agentsmd
+- [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills/correct) - pstack correct, MIT
