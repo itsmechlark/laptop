@@ -159,7 +159,15 @@ A false positive is not a free miss. On your own diff it costs a minute; on some
 - **On the user's own change**, the probe is the first red step of the fix. Hand it to `tdd` rather than throwing it away.
 - **On someone else's PR**, it goes in a scratch worktree and never on their branch. It never runs a fork's code ([PR-REVIEW.md](references/PR-REVIEW.md#4-running-the-branch)), so a fork's findings stay inferred.
 
-An inferred finding keeps its severity, but says it wasn't reproduced.
+An inferred finding keeps its severity, but says how far its evidence got — and a finding that reads convincingly is no further along than one that doesn't:
+
+1. **Asserted** — you said so. Worth nothing on its own.
+2. **Cited** — a real `file:line`, or the library's own source at the pinned version.
+3. **Traced** — you walked the failure step by step and it reaches, or it can't.
+4. **Run** — a test or script against the real code shows it.
+5. **Reproduced** — the running app shows it.
+
+Name the rung in the finding's Evidence line. A Critical or High below rung 4 says why the probe couldn't reach it. A candidate still at rung 1 is not a finding: it goes under *could not verify*.
 
 **Don't report:** anything a linter or type-checker enforces; style, formatting, or naming the repo doesn't document; defense-in-depth wishes dressed as defects; framework behavior you didn't verify; a risk the repo documents as accepted; a finding already raised and answered on the PR — in its threads, its conversation, or an earlier review's summary. What you couldn't settle goes in the coverage line as *could not verify*, not into the findings table as a hedge.
 
@@ -167,10 +175,12 @@ An inferred finding keeps its severity, but says it wasn't reproduced.
 
 Some changes are correct on every axis yet carry outsized risk: **database schema migrations, API or provider-facing contract changes, a new framework or library dependency, performance-critical code paths, security-sensitive functionality.** When the diff touches one, flag it for deeper review — a second reviewer, or an ADR recording the decision (AGENTS.md §7, *Engineering leverage & judgment*; `domain-modeling` owns the format) — even when nothing else fails. It's a judgment call surfaced alongside the verdict, not a blocking finding on its own.
 
+Most such changes are safe because of one fact — "the backfill only touches rows the old code can no longer read", "every caller of this endpoint already sends the new field". Name that fact for each flagged change, and take it as far up the evidence rungs in **Verify before reporting** as is cheap. Proving it clears most of the risk at once, and is a better use of the budget than listing every case that might break. When it can't be proven here, say so: an unproven safety fact is exactly what the deeper review is for.
+
 ## Running the review
 
 - **Small / single-file diff** — review inline.
-- **Larger diff** — fan out, don't skim: skimming a big diff yields a shallow, falsely-clean review, which is the worst thing this skill can return. Run the axes in parallel so they don't pollute each other's context, one agent per axis, via the `fan-out` skill. Point each agent at `~/.agents/skills/code-review/SKILL.md`, its axis's section, and **Verify before reporting** — the axis rules live there, not in the brief. Give each the diff command and the commit list — the command, not pasted diff text, because the sibling tier and the unchanged-list check in **Verify before reporting** both read files no hunk points at, and an agent holding only the hunks can run neither. The Standards agent needs the repo's convention docs, the matched `rules/*.md`, *and* the path to [SMELLS.md](references/SMELLS.md) — its section only links the baseline, and an agent working through a brief won't follow the link unasked. Where the diff carries agent artifacts, give the Defects and Standards agents the path to [AGENT-ARTIFACTS.md](references/AGENT-ARTIFACTS.md) and the `SKILL.md` path of each specialist it routes to — an agent without the Skill tool can't load them by name. Give the Spec agent the spec path or contents — every ticket that resolved, comments included — and any linked PR's URL, marked as context.
+- **Larger diff** — fan out, don't skim: skimming a big diff yields a shallow, falsely-clean review, which is the worst thing this skill can return. Run the axes in parallel so they don't pollute each other's context, one agent per axis, via the `fan-out` skill. Point each agent at `~/.agents/skills/code-review/SKILL.md`, its axis's section, and **Verify before reporting** — the axis rules live there, not in the brief. Point the Defects agent at **Long-term impact** as well: it names and probes the fact each high-blast-radius path is safe because of, since no other seat reads that section. Give each the diff command and the commit list — the command, not pasted diff text, because the sibling tier and the unchanged-list check in **Verify before reporting** both read files no hunk points at, and an agent holding only the hunks can run neither. The Standards agent needs the repo's convention docs, the matched `rules/*.md`, *and* the path to [SMELLS.md](references/SMELLS.md) — its section only links the baseline, and an agent working through a brief won't follow the link unasked. Where the diff carries agent artifacts, give the Defects and Standards agents the path to [AGENT-ARTIFACTS.md](references/AGENT-ARTIFACTS.md) and the `SKILL.md` path of each specialist it routes to — an agent without the Skill tool can't load them by name. Give the Spec agent the spec path or contents — every ticket that resolved, comments included — and any linked PR's URL, marked as context.
 - **Dispatching** — start each axis agent with a fresh context, never a fork of this conversation: a fork inherits your reading of the change, and the axis then confirms it instead of checking it. Tell each to review its axis itself and dispatch no agents of its own, since a reviewer it spawns duplicates a seat you already filled, at full cost. Where the Defects axis owes a `find-bugs` hunt, dispatch `bug-hunter` for it yourself, alongside the axes, rather than leaving the Defects agent to start one. Send them together and aggregate only once every one has reported; a review that goes out with one still running has silently dropped it.
 - **Composing, first** — two axes landing on the same symbol from *different* angles is corroboration, not repetition: work out the combined consequence and re-rate before collapsing anything. A base-class default flipped on (Defects: an error path that now raises for every subclass that never implemented it) plus the one-line opt-outs it forced in three unrelated callers (Standards: possible Shotgun Surgery, 3 files) is one High finding about the default sitting on the wrong class. Either half alone reads as a nit, and keeping whichever agent shouted louder throws away the reason it blocks. Running the axes in isolation is what keeps them honest and also what splits a finding like this in two; nothing downstream puts it back together. This does not rerank findings across axes: that gotcha governs the verdict, while this is one defect seen twice, reported once at its real weight.
 - **Then aggregating** — keep the axes separate, but **de-duplicate across them before reporting.** A swallowed exception is a reliability defect *and* a breach of AGENTS.md §6; a missing test is a Standards finding that a Defects agent will file as an edge case. Report each once, on the axis that makes the reader do the right thing — Defects when the code is wrong, Standards when it's only unconventional.
@@ -193,7 +203,7 @@ _Critical and High only, one block each; on someone else's PR it becomes the inl
 **#1 — [the two assumptions that disagree]**
 1. [realistic trigger] → … → [the step this diff changed: before / now] → … → [observable failure, and what else stops]
 - When: [conditions that must all hold; when it is most likely]
-- Evidence: [probe and its result, or "inferred from reading, not reproduced"]
+- Evidence: [rung reached — probe and its result, or the line cited and why no probe ran]
 
 ### Standards (conformance)
 | # | File | Line | Finding | Weight |
@@ -213,7 +223,7 @@ _Set aside: [each behavior considered and ruled outside the spec — one line, w
 - [Genuine positives, specific, brief]
 
 ### Long-term impact
-[High-blast-radius changes to flag for deeper review / an ADR — or "none".]
+[High-blast-radius changes to flag for deeper review / an ADR, each with the one fact it is safe because of and its rung, or "unproven" — or "none".]
 
 ### Coverage
 - CI: [checks passing / which failed — those are CI's findings, not restated here]
@@ -278,3 +288,4 @@ Read these as needed, not upfront.
 - [getsentry/skills](https://github.com/getsentry/skills/tree/main/skills/code-review) - code-review
 - [Conventional Comments](https://conventionalcomments.org/)
 - [github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/security-review) - security-review, MIT
+- [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills/blast-radius) - pstack blast-radius, MIT

@@ -475,6 +475,15 @@
           "relationship": "inspired-by",
           "license": "MIT",
           "note": "Prompted the Defects axis's open redirect and XXE entries and its weak-crypto bullet on 2026-12-03. Ideas only; the full bug classes went into find-bugs, which records this source as adapted and which this axis hands deep hunts to."
+        },
+        {
+          "origin": "cursor/plugins",
+          "type": "github",
+          "url": "https://github.com/cursor/plugins",
+          "path": "pstack/skills/blast-radius/SKILL.md",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-13: the five evidence rungs (asserted, cited, traced, run, reproduced) in 'Verify before reporting', and naming the one fact a high-blast-radius change is safe because of under 'Long-term impact'. Ideas only, written fresh. Deliberately not carried into find-bugs, whose record declines a per-finding confidence rating: there a finding is proven or goes under 'could not verify'. Not taken: upstream's multi-model arena for wide changes."
         }
       ]
     },
