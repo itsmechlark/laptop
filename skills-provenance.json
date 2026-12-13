@@ -822,6 +822,15 @@
           "type": "product",
           "relationship": "inspired-by",
           "note": "Folded in so one skill covers the pass on every client: the Reuse, Efficiency, and Altitude lenses, the Conventions lens's rule that a violation counts only when the rule and the breaking line can both be quoted, scoping CLAUDE.md files by directory, and survey-then-apply ordering. Ideas only. Its prompt ships inside the closed-source, unlicensed Claude Code binary; the lens definitions were read from 2.1.323, where the built-in code review shares them, and the SKILL.md lens bullets were written fresh rather than paraphrased line by line. Keep it that way: do not paste the built-in's wording in on a later revision. Not taken: its multi-agent finder/verifier fan-out and JSON finding schema, which belong to a review tool, not a refactor that runs the tests after every step. The built-in itself still ships with Claude Code; this payload cannot uninstall it."
+        },
+        {
+          "origin": "cursor/plugins",
+          "type": "github",
+          "url": "https://github.com/cursor/plugins",
+          "path": "pstack/agents/comment-sicko.md",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-13: the Simplification lens's rule that a comment explaining a surprise in this codebase's own code is a candidate for the rename, extraction, or type that removes the surprise, while one explaining an external constraint stays. Ideas only. Not taken: the agent's persona, its delete-when-unsure default, and its kill-on-sight treatment of lint suppressions, which rules/comments.md lists as standing exceptions."
         }
       ]
     },

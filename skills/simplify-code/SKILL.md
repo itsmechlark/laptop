@@ -63,7 +63,7 @@ Where committed code lacks coverage, add a characterization test now, as its own
 Read every hunk in scope and the function around it, and list candidates before editing anything. Each names the file and line, the simpler form, and what leaving it costs.
 
 - **Reuse** — the target hand-rolls something the codebase already provides. Search the shared and utility modules and the target's neighbors for it; a candidate names the existing function to call.
-- **Simplification** — state that duplicates or could be computed from other state, near-identical blocks that differ in a value or two, nesting that guard clauses would flatten, nested ternaries, dead code and unused parameters, a wrapper with one caller and no added meaning, an option nothing sets, comments that restate the code.
+- **Simplification** — state that duplicates or could be computed from other state, near-identical blocks that differ in a value or two, nesting that guard clauses would flatten, nested ternaries, dead code and unused parameters, a wrapper with one caller and no added meaning, an option nothing sets, comments that restate the code. A comment that explains a surprise in this codebase's own code is a candidate too, but not for deletion alone: the candidate names the rename, extraction, or type that makes the surprise obvious, and the comment goes with it. A comment explaining a constraint the code can't reshape — a vendor quirk, a protocol, a platform bug — stays.
 - **Efficiency** — the same value computed or fetched more than once, a query inside a loop, independent calls made one after another, slow work added to boot or to a path that runs on every request, a long-lived closure that pins a large scope in memory.
 - **Altitude** — a symptom patched with a special case where the shared mechanism underneath is what's wrong. A candidate names the change to that mechanism that would make the special case unnecessary.
 - **Conventions** — a break of a rule found in step 2. It counts only when you can quote both the rule and the offending line; a preference you can't source is not a finding.
@@ -132,3 +132,4 @@ Read as needed, not upfront.
 - [getsentry/skills](https://github.com/getsentry/skills/tree/main/skills/code-simplifier) - code-simplifier, Apache-2.0
 - [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-simplifier/agents/code-simplifier.md) - code-simplifier, Apache-2.0
 - Claude Code built-in `/simplify` skill
+- [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/agents/comment-sicko.md) - pstack comment-sicko agent, MIT
