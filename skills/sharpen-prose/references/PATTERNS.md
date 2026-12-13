@@ -173,3 +173,19 @@ proper noun, a title, or a code identifier says otherwise.
 Keep them sparse. None in short copy; one or two in a longer piece, where the
 interruption is doing something a comma can't. Density is the tell, not the
 character — replacing all of them with colons trades one tic for another.
+
+### 19. Abstract metaphor nouns
+
+Nouns borrowed for their gravity rather than their meaning: *substrate*,
+*wedge*, *nexus*, *flywheel*, *north star*, *ratchet*, *scaffolding*, and
+*primitive*, *vector*, or *surface* used for "part" or "piece". Name the
+concrete thing instead.
+
+```
+Bad:  The cache becomes a primitive for the whole booking surface.
+Good: The availability, waitlist, and deposit pages all read from the cache.
+```
+
+The same words are fine as terms of art. An attack surface, a test harness, a
+language primitive, and an attack vector each mean one specific thing; keep
+them where they do.

@@ -100,3 +100,4 @@ So there are two ways in, and only one of them runs this workflow. A person brin
 ## Attribution
 
 - [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop/tree/main/skills/no-ai-slop) - no-ai-slop, MIT
+- [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills/unslop) - pstack unslop, MIT

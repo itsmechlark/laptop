@@ -63,6 +63,8 @@ checks below would fail a correct edit.
 - [ ] Mid-sentence colons are followed by lower case unless grammar, a proper
       noun, a title, or a code identifier requires otherwise
 - [ ] Em dashes are sparse: none in short copy, one or two in a longer draft
+- [ ] Abstract metaphor nouns are replaced by the concrete thing, except where
+      the word is a term of art
 
 ## Final read
 

@@ -726,6 +726,15 @@
           "ref": "000650b156983f5159695b441477f4e63b25dc85",
           "reviewed": "2026-09-16",
           "note": "INITIAL PIN. Every sentence is ours; what came from upstream is the taxonomy — the banned-word list, the eighteen named patterns, the edit/detect mode split, and the pass/fail gate that eval.md establishes. Classified adapted rather than inspired-by because that word list and pattern set are the part likely to grow upstream, and a ref is the only way to notice. Divergences to preserve on reconcile: the carve-out that voice preservation is inert on a generated draft (upstream assumes a human author throughout), examples rewritten around engineering artifacts instead of blog copy, the taxonomy positioned as the long form behind AGENTS.md §8 rather than a standalone standard, and eval.md recast as references/CHECKLIST.md with a self-directed robotic-rhythm check. Reconcile by porting new words and patterns into references/PATTERNS.md, not by adopting upstream's prose."
+        },
+        {
+          "origin": "cursor/plugins",
+          "type": "github",
+          "url": "https://github.com/cursor/plugins",
+          "path": "pstack/skills/unslop/SKILL.md",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-13: pattern 19 (abstract metaphor nouns) in references/PATTERNS.md, with its CHECKLIST.md line, comes from upstream rule 26. Written fresh with an engineering example, adding the term-of-art carve-out (attack surface, test harness) upstream lacks. Not taken: rule 27 ('cut a sentence that could appear unchanged in another project's docs'), which the skill's existing portability test already covers; and its ban on all em dashes and parentheses, which contradicts pattern 18's density rule. The rest of its list was already covered by patterns 1-18."
         }
       ]
     },
