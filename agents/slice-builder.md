@@ -73,7 +73,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   `reviewer`, and `bug-hunter`.
 - **Build every criterion test-first.** Each one is a test you watched fail.
   That is the slice's criteria and, when its entry has a `Spec:` line, the
-  Acceptance Criteria of that spec, matched by frontmatter `name`. Before
+  Acceptance Criteria of that spec, matched by frontmatter `name`. When the
+  list's intro names an index spec, its inherited decisions bind the slice
+  and its Acceptance Criteria must hold at this merge too. Before
   building, re-resolve each citation under the spec's Evidence against the
   worktree; one that no longer holds blocks the slice, since the spec needs
   amending first. A criterion that can only be settled on a device, a real

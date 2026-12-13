@@ -15,7 +15,7 @@ None of this reaches the PR text. The reviewer can't open a slice list or a spec
 
 - Only `metadata.status: accepted` moves to `done`. A `draft` was never agreed, a `superseded` spec is frozen, and a `done` one needs nothing. Leave those and say which you found.
 - It is met when every user story and implementation decision in the spec is delivered by the diff. Read the spec against the diff; a green suite doesn't answer this. If part is missing, leave it `accepted` and name what remains in the report.
-- A spec that indexes a set reaches `done` only when its last member does.
+- A spec that indexes a set reaches `done`, and has its Acceptance Criteria ticked, only when its last member does.
 - Opening as a draft means the work isn't ready, so the spec stays `accepted`. Say so in the report.
 - Check each of the spec's Acceptance Criteria the diff shows, by the same rule as a slice criterion below. One that needs a device, a real service, or a deployed environment is a release gate, not a criterion: leave it to the slice list's Release Gates.
 - The edits are the `status` line and those ticks, with nothing written under a tick. Any other change to an accepted or `done` spec is an amendment, which `draft-spec` owns.

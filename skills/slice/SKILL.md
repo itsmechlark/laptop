@@ -161,7 +161,21 @@ A sequence agreed in conversation dies with it, and it's the artifact the next t
 
 The file opens with the frontmatter block every artifact in this chain carries, so the specs and plans written under these slices join back to it by `metadata.topic` — the shape, and the two rules bounding it, are in [EXAMPLES.md](references/EXAMPLES.md). Say once, under the title, that where a spec exists for a slice it holds the detail behind that slice's criteria, as acceptance criteria of its own; the entries then carry no per-entry caveat. A list written before these rules is not rewritten to meet them: an edit that touches one of its sections moves that section's content to its home, and leaves the rest.
 
-**The list holds a fixed set of sections**, in this order: the title with an intro of at most three sentences, the slices, `## Sequence` (the rationale, plus the serialization `Shares files with:` forces), an optional `## Traceability` (a table from a numbered brief's sections to the slices, when the slices were cut from one), then `## Release Gates`, `## Known Gaps`, and `## Deferred`. Nothing else goes in. Decisions that span slices, a design every slice builds on, a table of evidence from the code, coordination with other teams' work, a risk register, the ADRs to write, verification commands — those make a design document, and in a list they turn it into a second spec. They go in an index spec, which each slice's spec cites (`draft-spec` writes one; its members carry `part-of: spec/<index-name>`), or in ADRs.
+**The list holds a fixed set of sections**, in this order: the title with an intro of at most three sentences, the slices, `## Sequence`, an optional `## Traceability`, then `## Release Gates`, `## Known Gaps`, and `## Deferred`. `## Sequence` may open with a table of the preferred build order, then gives the dependency edges that bind, the rationale, and the serialization `Shares files with:` forces. `## Traceability` maps a numbered brief's sections, or numbered owner decisions, to the slices that carry them: an ID, a short name, the slice IDs, and never the rule's text. Nothing else goes in. Design the slices share makes a design document, and in a list it turns the list into a second spec. It goes in the list's index spec, which shares the list's name and which the intro names in one sentence: `draft-spec` writes it ([its template](../draft-spec/references/TEMPLATE.md#the-index-spec)), and each slice's spec keeps `part-of: slice/<list-name>#<id>` and cites it. Where each kind of content goes:
+
+| Content | Home |
+| --- | --- |
+| Decisions every slice inherits, numbered owner decisions | Index spec, `### Decisions every slice inherits`; a behavior one slice delivers is in that slice's criteria |
+| A baseline of the code the list was cut from, and what changed since | Index spec `## Evidence`, re-pinned rather than appended to; a slice's own claims go in its spec's Evidence |
+| Coordination with other initiatives, shared files, numbering claimed at merge | Index spec, `### Coordination with other work` |
+| Migration and data policy every slice follows | Index spec, `### Data and migration policy` |
+| How each slice is built and verified | The repository's definition of done; anything list-specific in the index spec's `### Construction and verification` |
+| Implementation discovery and work needing separate authorization | The slice's spec, under Further Notes; the index spec's Further Notes for a slice with no spec yet |
+| A deployed-environment inventory, pilot readiness, a device or real-service check | `## Release Gates` |
+| A risk register | Each slice's `Risk / learning:` line, or a Known Gap once the user accepts it |
+| ADRs to write | `### Documents this changes` in the spec that makes the decision — the index spec's for a decision every slice inherits |
+| Open product decisions | Asked, not written. Once settled, into the slice's criteria or its spec |
+| Planning state, acceptance and approval records | `metadata.status`, the ticks, `Landed:` and the commit history |
 
 **State is structured, never narrated.** `metadata.status`, the ticks, and each slice's `Landed:` line are the whole record of progress. A "current state" paragraph, dated progress notes, and owner decisions recorded in the list all go stale on the next merge, and keeping them in step becomes work of its own. A roadmap or index that mentions the work links the list rather than restating where it stands.
 

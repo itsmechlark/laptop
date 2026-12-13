@@ -57,7 +57,7 @@ The conversation, the repository, the glossary, the ADRs, and the confirmed fram
 
 ### 4. Write the spec
 
-Use the fixed template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which also carries what belongs in each section and the self-check to run before showing the draft. Its Acceptance Criteria are the checklist the build ticks, so a spec under a slice never pushes its detail up into the slice's criteria; the slice keeps the outcomes.
+Use the fixed template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which also carries what belongs in each section and the self-check to run before showing the draft. Its Acceptance Criteria are the checklist the build ticks, so a spec under a slice never pushes its detail up into the slice's criteria; the slice keeps the outcomes. When the subject is the design a slice list's slices share — decisions every slice inherits, the code baseline, coordination with other work, migration policy, how each slice is verified — write the list's index spec instead, with the shape in [TEMPLATE.md](references/TEMPLATE.md#the-index-spec). It takes the list's `name` and `part-of: slice/<list-name>`, and specs for the list's slices still point at their slice and cite the index by name.
 
 Then invoke `cold-read` with the comprehension and reuse lenses. The spec is written for people who weren't in the conversation, and you are the one reader who was: a term the conversation defined, a decision it settled out loud, a "new" capability the code already has — none of them look missing from here. Fix what the read finds, contest what it gets wrong, and put the decisions it surfaces to the user alongside the draft — never into it as if settled.
 

@@ -28,6 +28,11 @@ touches a second file. A slice list that lives on a tracker is not edited; the
 spec's `part-of` is the only link, and the spec keeps its own Release Gates,
 Known Gaps, and Deferred sections.
 
+An index spec edits its local list the same way, with one sentence in the
+list's intro naming the index in place of the `Spec:` line, plus the entries
+above tagged with the IDs of the slices they concern. It never adds a slice
+criterion. Name both edits in the confirmation.
+
 A spec that handles a Known Gaps or Deferred entry recorded in another local
 document — a different slice list, or an earlier spec — edits that document the
 same way: one `Addressed by: spec/<name>` line on the entry, and nothing else.

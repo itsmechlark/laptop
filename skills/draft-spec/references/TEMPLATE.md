@@ -15,12 +15,12 @@ on claims about code a reader should be able to check.
 
 ```markdown
 ---
-name: <the slice, kebab-case>
+name: <what it delivers, kebab-case — an index spec takes its slice list's name>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
   status: draft
   topic: <the join key, same as the PRD and slice list this came from>
-  part-of: <the parent document, type-qualified: slice/<list-name>#<id>, or spec/<index-name> — omit for a standalone spec>
+  part-of: <the parent document, type-qualified: slice/<list-name>#<id>, spec/<index-name>, or slice/<list-name> for an index spec — omit for a standalone spec>
   tickets: []
   adrs: []
   # supersedes: [spec/old-name, prd/old-name]   # omit when not superseding; type-qualified slugs
@@ -54,8 +54,15 @@ API contract, rollout), name each with a `### Sub-section` heading rather than a
 standalone bold line. A sub-section heading is discoverable and renders as
 structure; a standalone bold line is decoration.
 
-When later slices build on what this one ships, end with
-`### Contracts for later slices`: what each may rely on, by name.
+Three sub-sections have fixed names and places, each only when it has content:
+
+- `### Terms used here` comes first: the labels this spec uses that the
+  project's glossary doesn't define yet, one line each.
+- `### Documents this changes` comes after the decision areas: the ADR to
+  write, the glossary terms to add, the generated contracts to regenerate, and
+  the runbooks and guides to correct, named and not drafted.
+- `### Contracts for later slices` comes last, when later slices build on what
+  this one ships: what each may rely on, by name.
 
 ## Alternatives Considered
 
@@ -74,6 +81,9 @@ empty.
 
 When testing spans multiple engines or repos, name each with a `### Engine`
 heading so prior art and cases stay co-located with the boundary they cover.
+Within one engine, split by the level or boundary under test instead
+(`### Unit`, `### Backend integration`, `### Database`, `### Concurrency`,
+`### Migration`), and end with `### Prior art` when it spans them all.
 
 ## Acceptance Criteria
 
@@ -109,6 +119,18 @@ not be pulled into the implementation.
 Assumptions, unresolved questions, dependencies, and rollout notes a future
 implementer needs.
 
+### Implementation discovery
+
+<optional — read-only checks the implementer runs before or while building; each blocks implementation, not acceptance>
+
+1. <what is checked, and which decision its answer settles>
+
+### Needs separate authorization
+
+<optional — prototypes, feasibility tests, deployed-environment inspections and anything else accepting this spec does not authorize>
+
+- <what runs, against what, and what it gates>
+
 ## Evidence
 
 <optional — claims about existing code the decisions rest on, cited by symbol at a pinned commit>
@@ -130,10 +152,13 @@ The two keys answer different questions, and neither stands in for the other.
   specs, plans, lore, ADRs. It is the only key that finds them across types.
 - **`part-of`** is a parent pointer: "which document do I sit under." It is a
   type-qualified slug with one value, the nearest parent. A spec written for one
-  slice of a list points at that slice, `slice/<list-name>#<id>`; a spec that is
-  one member of an index spec points at the index, `spec/<index-name>`; a
-  standalone spec omits it. It never names the whole slice list when a slice is
-  the parent, and it never repeats `topic`.
+  slice of a list points at that slice, `slice/<list-name>#<id>`, even when an
+  index spec sits beside the list; it cites the index by name where it relies
+  on a shared decision. A spec that is one member of an index spec and has no
+  slice behind it points at the index, `spec/<index-name>`. The index spec
+  itself points at the whole list, `slice/<list-name>`, the one case where the
+  list rather than a slice is the parent ([The index spec](#the-index-spec)). A
+  standalone spec omits it. It never repeats `topic`.
 
 A link is a locator and nothing else, in frontmatter and in the body. Say what
 this spec changes about its parent in Problem Statement and Solution, where it
@@ -147,9 +172,9 @@ confirmed, and named in that confirmation ([PUBLISHING.md](PUBLISHING.md)). A
 slice list with no IDs gets them added first, as that edit's only other change;
 never cite the whole list as the parent, and never invent an ID the list does
 not carry. Keep the dependency and merge order
-between members in the index's slice table and the slice list's `Shares files
-with:`, not copied into each child's frontmatter, where it goes stale the first
-time the set is re-cut.
+between members in the slice list's `## Sequence` and `Shares files with:`, not
+copied into each child's frontmatter or the index spec, where it goes stale the
+first time the set is re-cut.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
 `draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
@@ -196,8 +221,9 @@ A spec is born `draft` and becomes `accepted` on confirmation — or when
 `feature-dev` starts building from it; the build marks it `done` once its slice
 lands. Status is the whole state record: a spec carries no acceptance record,
 implementation record, build status, or closeout section. Who accepted it and
-when is in its commit history, and what the build ran is in the pull request. Where the spec is one slice of a set, `done` is that slice shipping, and
-the index spec reaches `done` only when its last member does.
+when is in its commit history, and what the build ran is in the pull request.
+Where the spec is one slice of a set, `done` is that slice shipping, and the
+index spec reaches `done` only when its last member does.
 
 `description` is required and short — one line, under 120 characters, no
 wrapping. It says when someone should open the spec, not what it is titled.
@@ -242,6 +268,16 @@ more precisely than prose can — include only the decision-rich part, and say i
 came from a prototype. A decision that rests on what existing code or an
 installed dependency does names the claim here and cites its source under
 **Evidence**.
+
+`### Terms used here` defines a word once, where the reader first needs it, so
+the decisions below can use it without a clause of explanation. A term the
+project will keep beyond this spec belongs in the glossary (`domain-modeling`),
+and the line here is then deleted in favor of the glossary's.
+
+`### Documents this changes` is the list of documents the build updates beside
+the code: which ADR is written or superseded, which glossary terms arrive,
+which generated contract is regenerated, which runbook or guide is corrected.
+It names them; it never drafts the ADR or the runbook inside the spec.
 
 `### Contracts for later slices` is what a sibling slice's spec may build on:
 the operation, state, or guarantee by name, and the rule that holds it. The
@@ -314,6 +350,15 @@ unresolved. Once the question is settled, the answer moves into Implementation
 Decisions or the stories, and the note is deleted in that same amendment. It
 never becomes a record of what was approved, when, or by whom.
 
+Two kinds of note recur, and each has a fixed sub-section. `### Implementation
+discovery` lists the read-only checks the implementer runs before or while
+building, numbered, each saying which decision its answer settles; they block
+implementation and never acceptance. `### Needs separate authorization` lists
+what accepting the spec does not authorize: a feasibility prototype, a test
+against a disposable database the user has to approve, an inspection of a
+deployed environment. Each says what it gates. A check that can only be settled
+once the work runs for real is a release gate, not either of these.
+
 **Evidence.** Optional, last. The claims about existing code or an installed
 dependency that the decisions rest on — "the adapter runs without
 transactions", "after-hooks run outside any transaction" — each cited by
@@ -326,13 +371,67 @@ claims, not discovery logs: a
 finding that settled a decision moves into the decision, and the discovery run
 itself belongs to the pull request or a `lore` note.
 
+## The index spec
+
+A slice list's fixed shape leaves out the design its slices share: decisions
+every slice inherits, the baseline of the code the list was cut from,
+coordination with other initiatives, the data and migration policy, and how each
+slice is built and verified. That material goes in one index spec beside the
+list, written when the first such decision is settled. It holds only what no
+single slice owns. A slice's own behavior stays in its criteria or its spec, and
+the index never copies either.
+
+It takes the list's `name`, so `spec/<list-name>` and `slice/<list-name>` read
+as a pair, the same `topic`, and `part-of: slice/<list-name>`. The list's intro
+names it in one sentence. Specs written for the list's slices keep
+`part-of: slice/<list-name>#<id>` and cite the index by name.
+
+It uses the template above, in the same order. What changes is what each
+section holds:
+
+| Section | In an index spec |
+| --- | --- |
+| Problem Statement | The initiative's problem as a whole, in the user's terms |
+| Solution | How the slices together solve it, without restating any slice |
+| User Stories | The stories no single slice owns, usually an operator's or an administrator's. A short list is honest |
+| Implementation Decisions | The fixed sub-sections below, each only when it has content. No `### Contracts for later slices`: what one slice exports to the next is in that slice's spec |
+| Alternatives Considered | Options weighed for the initiative as a whole, such as a different cut or a shared mechanism declined |
+| Testing Decisions | The test levels across the list, what the integrating slice adds that no member can show, and shared prior art |
+| Acceptance Criteria | Invariants every member must hold, each checkable at that member's merge. Ticked when the last member lands |
+| Out of Scope | Neighboring initiatives' work, and the architecture the initiative refuses |
+| Release Gates, Known Gaps, Deferred | None while the list is a local file. Their entries go in the list, like any spec whose parent is a local list |
+| Further Notes | `### Implementation discovery` and `### Needs separate authorization` for slices that have no spec yet, each entry opening with the slice's ID in bold. An entry moves into that slice's spec when it is written and leaves here in the same edit |
+| Evidence | The baseline the list was cut from, by symbol at the pinned commit. A later reconciliation re-pins the commit and rewrites the claims; it never appends a "what changed since" section |
+
+Its Implementation Decisions use these sub-sections, in this order, after
+`### Terms used here` and before `### Documents this changes`:
+
+- `### Decisions every slice inherits`: each a rule in one or two sentences that
+  names the slices it binds. When the owner gave the decisions numbered (D1,
+  D2, …), keep the numbers so slices and member specs can cite them. Where a
+  decision is a behavior one slice delivers, that slice's criteria carry it and
+  the entry here only names it.
+- `### Data and migration policy`: what every migration in the list preserves,
+  what it may discard, and when a deployed environment still needs its own
+  authorized migration.
+- `### Coordination with other work`: a table of each shared surface (another
+  initiative's contract, a shared file, numbering claimed at merge) and the rule
+  for it.
+- `### Construction and verification`: how each slice is built and checked,
+  citing the repository's definition of done rather than restating its
+  commands. An exception to it needs the owner, and is written here when made.
+
+The index reaches `done` when its last member does. It changes the way any
+accepted spec does: amended in place, or superseded when the design is
+replaced.
+
 ## Known Gaps and Deferred in a slice's spec
 
-When `part-of` names a slice in a local slice list, the spec has no Release
-Gates, Known Gaps, or Deferred section. Its entries belong to the list, tagged
-with the slice's ID,
-so the work's shortfalls and postponements are read in one place and not
-scattered across every spec written under it. Show them with the draft as the
+When `part-of` names a slice in a local slice list, or names the list itself as
+an index spec's does, the spec has no Release Gates, Known Gaps, or Deferred
+section. Its entries belong to the list, tagged with the ID of each slice they
+concern, so the work's shortfalls and postponements are read in one place and
+not scattered across every spec written under it. Show them with the draft as the
 edit they are — "adds to Known Gaps under S1 in `<path>`" — and file them with
 the spec, in the same confirmed write as the `Spec:` line
 ([PUBLISHING.md](PUBLISHING.md)).
@@ -375,7 +474,8 @@ spec takes it without being superseded.
 
 - [ ] `description` is one line under 120 characters, and `metadata.topic`
       matches the PRD or slice list this came from rather than being reinvented,
-      with `part-of` naming the index spec when this is one slice of a set
+      and `part-of` names the nearest parent: the slice, even when an index
+      spec sits beside its list
 - [ ] `metadata.status` is `draft` while unconfirmed, `accepted` once agreed
 - [ ] Problem and Solution both describe a user-visible outcome, not a task
 - [ ] Every story is in the `As an <actor>, I want a <feature>, so that
@@ -398,15 +498,24 @@ spec takes it without being superseded.
       produced entries — no empty heading, no `None` — and each entry was
       accepted or postponed, not undecided (Further Notes) and not excluded
       (Out of Scope)
-- [ ] A spec with a parent slice in a local list has no Release Gates, Known
-      Gaps, or Deferred section; its entries are shown as an edit to that list
-      instead
+- [ ] A spec whose parent is a slice in a local list, or the list itself, has
+      no Release Gates, Known Gaps, or Deferred section; its entries are shown
+      as an edit to that list instead
 - [ ] No entry is handled by this same spec or its parent slice list; every
       `Addressed by:` is a locator for a different document that exists, with
       nothing after it
 - [ ] Every invented assumption is in Further Notes, labeled — nothing you
       supplied yourself is presented as decided — and Further Notes holds
       nothing already resolved
+- [ ] Sub-sections that recur use their fixed names: `### Terms used here`,
+      `### Documents this changes` and `### Contracts for later slices` under
+      Implementation Decisions, and `### Implementation discovery` and
+      `### Needs separate authorization` under Further Notes — never a bold line
+      or an invented heading for the same content
+- [ ] An index spec takes its list's `name`, carries `part-of:
+      slice/<list-name>`, uses its own fixed Implementation Decisions
+      sub-sections, holds only what no single slice owns, and copies no slice's
+      criteria or member spec's decisions
 - [ ] No section records history: no acceptance or implementation record, no
       dated decision log, no build status, no amendment appended after the
       operative text
