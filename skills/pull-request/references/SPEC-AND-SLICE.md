@@ -17,14 +17,15 @@ None of this reaches the PR text. The reviewer can't open a slice list or a spec
 - It is met when every user story and implementation decision in the spec is delivered by the diff. Read the spec against the diff; a green suite doesn't answer this. If part is missing, leave it `accepted` and name what remains in the report.
 - A spec that indexes a set reaches `done` only when its last member does.
 - Opening as a draft means the work isn't ready, so the spec stays `accepted`. Say so in the report.
-- The edit is the one `status` line. The body is frozen once the spec is `done`.
+- Check each of the spec's Acceptance Criteria the diff shows, by the same rule as a slice criterion below. One that needs a device, a real service, or a deployed environment is a release gate, not a criterion: leave it to the slice list's Release Gates.
+- The edits are the `status` line and those ticks, with nothing written under a tick. Any other change to an accepted or `done` spec is an amendment, which `draft-spec` owns.
 
 ## The slice
 
-- Check a criterion (`- [ ]` to `- [x]`) only when the diff shows it: a test that pins it, or verification you ran and can name. Don't infer it from the spec reaching `done` — the list is the record of what was verified, and the slice skill keeps it that way.
+- Check a criterion (`- [ ]` to `- [x]`) only when the diff shows it: a test that pins it, or verification you ran and can name. Don't infer it from the spec reaching `done` — the slice's criteria and the spec's are separate checklists, each ticked on its own evidence. The evidence itself goes in the PR description, never under the tick.
 - A criterion the diff doesn't satisfy stays unchecked. One the PR deliberately drops from scope is not yours to rewrite; tell the user, since re-cutting belongs to `slice`.
-- When every criterion in the slice is checked, the slice is done: say so plainly. When every slice in the list is done, set the list's `metadata.status: done`.
-- Touch nothing else in the list.
+- When every criterion in the slice is checked, the slice is done: say so plainly. When every slice in the list is done and no release gate remains, set the list's `metadata.status: done`.
+- Touch nothing else in the list. Its `Landed:` line needs the merge commit, which doesn't exist yet: whoever records the merge adds it.
 
 ## Where the edit lands
 

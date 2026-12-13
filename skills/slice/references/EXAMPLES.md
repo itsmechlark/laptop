@@ -1,8 +1,9 @@
 # Worked examples
 
-Four walkthroughs: an epic cut into a sequence, with the gaps and deferrals its
-list records; a small feature sharpened into one job story; a build order caught
-pretending to be a slice list; and two slices that are independent by value but
+Five walkthroughs: an epic cut into a sequence, with the release gates, gaps
+and deferrals its list records; a small feature sharpened into one job story; a
+build order caught pretending to be a slice list; criteria that dropped into a
+spec's detail, pulled back up; and two slices that are independent by value but
 collide at the merge. The domains are stand-ins — what carries across is the
 shape of the cut and the reasoning that produced it.
 
@@ -30,22 +31,27 @@ wrapping, saying when someone should open the list rather than what it is
 titled.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; implementation may
-start) → `done` (every slice has shipped), with `superseded` when a wholesale
-re-cut replaces the list — named in the new list's `metadata.supersedes`, the
+`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
+building any slice, which waits for the user to ask for that slice) → `done`
+(every slice has shipped and every release gate is cleared), with `superseded`
+when a wholesale re-cut replaces the list — named in the new list's `metadata.supersedes`, the
 same one-directional link `lore` and ADRs use.
 
 A list is filed only after the user has agreed the sequence, so it is born
-`accepted`; it reaches `done` when the last slice ships. Re-cutting the
+`accepted`; it reaches `done` when the last slice ships and its last release
+gate is cleared. Re-cutting the
 remainder in place is an edit, not a supersession — a new file is warranted
 only when the whole sequence is re-thought.
 
 **Acceptance criteria are live state, not a template.** Each criterion starts
 as `- [ ]` (unverified). As behavior is confirmed, change it to `- [x]`. A
-slice whose every criterion is checked is done. A spec reaching `status: done`
-does not check the slice's criteria — the slice file is the record of what was
-verified, and it's updated directly when the behavior is confirmed, not inferred
-from a sibling document.
+slice whose every criterion is checked is done, and gains its `Landed:` line. A
+spec reaching `status: done` does not check the slice's criteria — each is
+ticked directly when its behavior is confirmed, not inferred from a sibling
+document. The two checklists stay separate: the slice ticks its own
+outcome-level criteria, and the spec ticks its own detailed ones. Neither is
+copied into the other, and neither carries the evidence under the tick; that
+is the pull request's.
 
 **No slice count.** This skill re-cuts a list whenever one slice ships or
 overruns, and a number in the frontmatter would go stale on the first re-cut
@@ -100,7 +106,8 @@ clicks it, signs up, and lands in the account with the default role.
 
 The `Spec:` line appears once the spec is written — here `invite-by-email` is the
 spec's `name`, and that spec's frontmatter points back with
-`part-of: slice/teammate-invites#S1`.
+`part-of: slice/teammate-invites#S1`. Once the slice merges, its criteria are
+ticked and one more line follows `Spec:`, for example `**Landed:** #42 (9f3c2ab)`.
 
 One thin path through every layer: form, record, email, accept, membership. No
 roles, no list, no resend. It is unquestionably incomplete and it is
@@ -197,12 +204,17 @@ mostly wiring. Domain auto-join is last despite being the most-requested item �
 it is the one slice whose failure mode is a security incident, and it wants the
 other three shipped and quiet first.
 
-### Known Gaps and Deferred
+### Release Gates, Known Gaps and Deferred
 
 Asked what the invite list knowingly ships without, the owner named two things,
-and two sections close the file. The shape:
+and asked what only a live system could prove, one more. Three sections close
+the file. The shape:
 
 ```markdown
+## Release Gates
+
+- **S1** — [a check only a device, a real service, or a deployed environment can settle]
+
 ## Known Gaps
 
 - **S1** — [what a user can still hit, and why it ships anyway]
@@ -218,6 +230,11 @@ An entry about one slice opens with its ID in bold; one about the whole list
 carries none. Filled in for the invite list:
 
 ```markdown
+## Release Gates
+
+- **S1** — The invitation reaches Gmail and Outlook inboxes, not spam, when
+  sent through the production mail provider.
+
 ## Known Gaps
 
 - **S1** — An invitee who signs up under a different address than the one
@@ -232,8 +249,14 @@ carries none. Filled in for the invite list:
   Addressed by: slice/bulk-invites#B1
 ```
 
-The first entry is a gap because the behavior ships and the shortfall is known
-and accepted. It carries `Addressed by:` because a spec of its own, filed under
+The release gate is not a criterion, because S1 merges with delivery proven
+against a stub sender and nobody can tick a real inbox from a test run. It is
+not a gap either: nothing is known to be missing, only not yet observed. S1 is
+done when its criteria are ticked, and the gate stays open until the release
+clears it.
+
+The first Known Gaps entry is a gap because the behavior ships and the
+shortfall is known and accepted. It carries `Addressed by:` because a spec of its own, filed under
 no slice in this list, was written for it afterward, and nothing follows the
 locator. The second is deferred because it is
 wanted and not cut; once someone cut it into a list of its own, the entry
@@ -308,6 +331,34 @@ skeleton.
 The collapse: items 1 through 5 are slice 1 above. Then ask what *else* the
 feature contains beyond the first path, which is where slices 2, 3, and 4 come
 from.
+
+## Criteria at the wrong altitude
+
+S1's criteria as they read after its spec was filed and the build began:
+
+```markdown
+- [x] `POST /invitations` inserts an `invitations` row with a SHA-256 digest of
+      the token, never the token, under a unique index on (account, email)
+      - Proven by `invitations_request_spec.rb` and `invitation_spec.rb`
+- [x] The accept handler locks the invitation `FOR UPDATE` before creating the
+      membership, so two clicks create one member
+- [ ] The invitation email renders in Outlook on Windows
+```
+
+Each line is true, and none belongs here. The first two describe mechanisms the
+spec already decided: when the spec changes, the list is wrong, and someone has
+to notice. The sub-bullet turns a tick into a place to store evidence, and the
+pull request already holds it. The third can't be ticked at merge at all.
+Pulled back to the slice's altitude:
+
+```markdown
+- [x] An invite link works once: a second click, or a click after the invitee
+      joined, shows "already accepted" and creates no second member
+- [x] A leaked database copy holds no usable invite link
+```
+
+The digest, the index, and the lock stay in the spec's own acceptance
+criteria, and the spec ticks them. The Outlook check becomes a release gate.
 
 ## Independent by value, coupled at the merge
 

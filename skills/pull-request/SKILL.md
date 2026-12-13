@@ -80,7 +80,7 @@ Read your own body once before posting:
 
 When the branch implements a spec or a slice, update their records before opening. Skip the step when it implements neither.
 
-- **Spec:** `metadata.status` goes from `accepted` to `done` once the diff delivers everything the spec asks for.
+- **Spec:** check each of its Acceptance Criteria the diff verifiably satisfies, and `metadata.status` goes from `accepted` to `done` once the diff delivers everything the spec asks for.
 - **Slice:** check each acceptance criterion the diff verifiably satisfies. When every criterion is checked the slice is done, and when every slice in the list is done so is the list.
 
 Finding the files, what counts as met or verified, and where each edit lands: [SPEC-AND-SLICE.md](references/SPEC-AND-SLICE.md). These records are the author's bookkeeping: the PR text doesn't report them, so no slice id and no spec status.

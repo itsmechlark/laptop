@@ -17,14 +17,16 @@ Match the destination to what was asked, and nothing more:
 | Publishing, with no tracker integration available | Leave it as Markdown and say publication was not performed. |
 
 When the spec has a parent slice in a local slice list, filing it also edits that
-list: one `Spec: <name>` line on the slice's entry, plus any Known Gaps and
-Deferred entries the conversation produced, appended under the list's sections
-with the slice's ID (a missing section is added at the end of the file), and
-nothing else. Say so in the confirmation — "writes the spec, adds a `Spec:` line
+list: one `Spec: <name>` line on the slice's entry, plus any Release Gates,
+Known Gaps, and Deferred entries the conversation produced, appended under the
+list's sections with the slice's ID (a missing section is added at the end of
+the file), plus at most one outcome-level criterion where the spec changed what
+the slice delivers, and nothing else. The spec's own acceptance criteria stay
+in the spec. Say so in the confirmation — "writes the spec, adds a `Spec:` line
 to slice C1 in `<path>`, and adds one Known Gaps entry under C1" — because it
 touches a second file. A slice list that lives on a tracker is not edited; the
-spec's `part-of` is the only link, and the spec keeps its own Known Gaps and
-Deferred sections.
+spec's `part-of` is the only link, and the spec keeps its own Release Gates,
+Known Gaps, and Deferred sections.
 
 A spec that handles a Known Gaps or Deferred entry recorded in another local
 document — a different slice list, or an earlier spec — edits that document the
@@ -107,6 +109,12 @@ Keep one thing out of it: the decomposition into pull requests. The spec fixes
 the work splits into shippable pull requests is settled later, once the code makes
 the real boundaries visible — deciding it now freezes a guess about the codebase
 into a document people treat as agreed.
+
+An amendment to an accepted spec follows the same timing at a smaller scale. It
+lands as its own commit ahead of the code that depends on it, and in its own
+pull request wherever pull requests are squash-merged. Folded into a feature
+pull request, a design correction reaches the default branch as part of a code
+change, and no reviewer sees it as a decision.
 
 ## What happens after it's approved
 

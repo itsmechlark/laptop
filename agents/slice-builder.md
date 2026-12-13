@@ -72,6 +72,13 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   read the code directly. The only agents you dispatch are `simplifier`,
   `reviewer`, and `bug-hunter`.
 - **Build every criterion test-first.** Each one is a test you watched fail.
+  That is the slice's criteria and, when its entry has a `Spec:` line, the
+  Acceptance Criteria of that spec, matched by frontmatter `name`. Before
+  building, re-resolve each citation under the spec's Evidence against the
+  worktree; one that no longer holds blocks the slice, since the spec needs
+  amending first. A criterion that can only be settled on a device, a real
+  service, or a deployed environment still gets the test a double allows;
+  name the rest under Questions as a release gate.
   In a localized app, `~/.agents/skills/translate-locales/SKILL.md` carries the
   slice's new strings into every locale. Keep to the ~300-line budget.
 - **Review before you commit, from fresh contexts.** An agent you dispatch
@@ -94,7 +101,7 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.
-  2. Then `reviewer`, with the acceptance criteria as the spec, and
+  2. Then `reviewer`, with both sets of acceptance criteria as the spec, and
      `bug-hunter`, together. `reviewer` runs all three axes; that replaces the
      Standards and Spec pass Phase 5 keeps in the authoring context.
 
@@ -127,8 +134,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   that is hard to reverse, an escalation Phase 5 puts to the user (a
   Long-term impact flag, a Needs discussion verdict), and a browser pass do
   not: write each into the commit body and return it, so the user decides on
-  an unpushed branch. Never edit the slice list; the caller flips status and
-  ticks criteria once the slice lands.
+  an unpushed branch. Never edit the slice list or its spec; the caller flips
+  status and ticks both checklists once the slice lands, and a spec the build
+  shows is wrong is amended by the user, not by you.
 - **Done means verified.** Full suite, linter, formatter check, and
   type-checker pass after the last fix. Never mask a failure, skip a test, or
   lower a threshold.

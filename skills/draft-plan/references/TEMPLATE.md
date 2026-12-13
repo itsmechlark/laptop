@@ -22,9 +22,9 @@ already in the plans directory, and where those files carry a different shape or
 none, match them and say so instead of leaving two conventions in one directory.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; implementation may
-start) → `done` (the slice it plans has shipped), with `superseded` for one a
-successor replaces.
+`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
+building, which waits for the user to ask) → `done` (the slice it plans has
+shipped), with `superseded` for one a successor replaces.
 
 When superseding, the successor lists each predecessor in `metadata.supersedes`
 as a type-qualified slug: `plan/old-name`, `spec/old-name`, `prd/old-name`, or
@@ -47,8 +47,9 @@ Supersede rather than edit in place once the artifact is `accepted`, or once
 work has started against it. A plan is born `accepted`, so any replacement
 supersedes rather than overwrites.
 
-A plan is written to be executed, so it is born `accepted`; `feature-dev`, or
-whoever executes it, flips it to `done` when the slice lands.
+A plan is written from a spec already agreed, so it is born `accepted`;
+`feature-dev`, or whoever executes it once the user asks, flips it to `done`
+when the slice lands.
 
 ```markdown
 ---

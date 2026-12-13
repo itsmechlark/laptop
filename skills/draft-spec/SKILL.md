@@ -15,7 +15,7 @@ Subject: `$ARGUMENTS` — when the conversation settled several things, this nam
 - The design is agreed and the user wants it in writing — a spec, an issue body, a ticket description a contractor or agent can pick up
 - An upstream design conversation has produced an approved design that now needs formalizing
 - A decision has to survive a handoff: to someone else, to an unattended agent, or to the user's own future self
-- Not while the change is in flight — a spec written over half-built code documents the guess rather than the decision
+- Not while the change is in flight — a spec written over half-built code documents the guess rather than the decision. Correcting an accepted spec mid-build is different, and is [step 6](#6-keep-it-current-once-accepted)
 - Not to settle what is still open: pressure-testing a plan is `grilling`'s work, and choosing what to build at all is `brainstorming`'s
 - Not for splitting work into shippable pieces (`slice`), working an item that already exists on a tracker (`triage`), or judging code against a spec that already exists (`code-review`, whose third axis is exactly that)
 - Not for the task-by-task breakdown with file paths and steps — that's `draft-plan`, which argues from a finished spec and is written only when the implementer is cold. A spec that has to carry paths to be usable is being asked to do that skill's job
@@ -53,11 +53,11 @@ This is the only confirmation gate before the draft, and it is deliberately chea
 
 ### 3. Synthesize, don't interview
 
-The conversation, the repository, the glossary, the ADRs, and the confirmed frame are the source of truth. Preserve uncertainty honestly: unresolved choices go in **Further Notes**, not into a confident sentence. A limitation the conversation accepted goes in **Known Gaps** and work it postponed goes in **Deferred** — neither is an unresolved choice, and neither is out of scope. When the spec has a parent slice in a local slice list, both belong in that list, not the spec. Keep what the user wants separate from how the code will do it, and on a product-facing tracker keep the narrative in outcome language with implementer detail confined to its own section (AGENTS.md §3, *Jira vs. Pull Requests — audience separation*).
+The conversation, the repository, the glossary, the ADRs, and the confirmed frame are the source of truth. Preserve uncertainty honestly: unresolved choices go in **Further Notes**, not into a confident sentence. A limitation the conversation accepted goes in **Known Gaps** and work it postponed goes in **Deferred** — neither is an unresolved choice, and neither is out of scope. A check only a device, a real service, or a deployed environment can settle is a **Release Gate**. When the spec has a parent slice in a local slice list, all three belong in that list, not the spec. Keep what the user wants separate from how the code will do it, and on a product-facing tracker keep the narrative in outcome language with implementer detail confined to its own section (AGENTS.md §3, *Jira vs. Pull Requests — audience separation*).
 
 ### 4. Write the spec
 
-Use the fixed template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which also carries what belongs in each section and the self-check to run before showing the draft.
+Use the fixed template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which also carries what belongs in each section and the self-check to run before showing the draft. Its Acceptance Criteria are the checklist the build ticks, so a spec under a slice never pushes its detail up into the slice's criteria; the slice keeps the outcomes.
 
 Then invoke `cold-read` with the comprehension and reuse lenses. The spec is written for people who weren't in the conversation, and you are the one reader who was: a term the conversation defined, a decision it settled out loud, a "new" capability the code already has — none of them look missing from here. Fix what the read finds, contest what it gets wrong, and put the decisions it surfaces to the user alongside the draft — never into it as if settled.
 
@@ -67,6 +67,20 @@ The spec is a draft until the user has seen the exact Markdown and confirmed it.
 
 A user who wants the draft challenged rather than confirmed goes to `grilling`, which interviews a document claim by claim — what each one implies, where it is weak, what was weighed against it. Only when they ask for it. This is not the reopened interview [Gotchas](#gotchas) warns about: that one asks requirements questions instead of writing the spec, where this one questions a document that already exists. Running it unprompted turns synthesis back into an interview, just at the end rather than the start.
 
+### 6. Keep it current once accepted
+
+An accepted spec still changes: discovery contradicts an assumption, review finds a hole, the owner settles what Further Notes left open. Supersede it when the design is replaced. Otherwise amend it in place, by rewriting the operative text and dating `metadata.amended`, in a commit of its own that lands ahead of the code relying on it — [TEMPLATE.md](references/TEMPLATE.md#the-frontmatter) has the rule. Show the amendment to the user before writing it, as you showed the draft. What the change displaces goes to its own home, never into the spec:
+
+| What | Where it goes |
+| --- | --- |
+| A correction that is hard to reverse or surprising without context | An ADR (`domain-modeling`), cited from the amended text |
+| What was run, with what result: tests, timings, scans, a compliance report | The pull request |
+| What the build taught about the codebase | A `lore` note |
+| A question discovery opened and hasn't closed | Further Notes, until it is answered |
+| Acceptance, authorization, merge, closeout | `metadata.status` and the commit history |
+
+A spec written before these rules is not rewritten to meet them. An amendment that touches one of its history sections moves that section's content to its home above, and leaves the rest.
+
 ## Gotchas
 
 - **Don't reopen the interview.** The failure mode this skill exists to avoid is answering a request to write things down with a fresh round of requirements questions. If the conversation converged, the questions are already answered; if it didn't, say so (see [Is it settled enough to write?](#is-it-settled-enough-to-write)) instead of drafting around the gap one question at a time.
@@ -75,7 +89,13 @@ A user who wants the draft challenged rather than confirmed goes to `grilling`, 
 
 - **Known Gaps and Deferred hold what was accepted and postponed, not what you noticed.** A gap you spotted in the design is a question for the user, and a deferral you proposed is a scope decision made for them — both read as settled once written. Take them from the conversation; anything else goes to **Further Notes** as an open question. An entry the spec's own stories or decisions cover, or that its parent slice list already holds a slice for, is not a gap or a deferral at all — leave it out, or delete it from the list, rather than linking the spec or the list to itself.
 
-- **No file paths, diffs, or code snippets.** They are stale before the first commit and they turn a spec into a plan the implementer can't argue with. The single exception is a compact type, state machine, reducer, or payload shape when the shape *is* the decision — include only the decision-rich part, and say it came from a prototype. When the implementer genuinely can't argue back — a cold subagent, one arm of a parallel dispatch, a contractor — that trade is worth making, and `draft-plan` makes it deliberately in a separate, disposable document rather than by loosening this rule here.
+- **A spec is the current decision, not the story of how it was reached.** Acceptance records, implementation records, dated owner decisions, discovery results, review rounds, and closeout reports appended to a spec make every later reader dig through history for what still holds — and the spec doubles in size during its own build. Rewrite the operative text and send the history where [step 6](#6-keep-it-current-once-accepted) points.
+
+- **`accepted` is agreement, not authorization.** It records that the design was reviewed and agreed, and nothing more. Building waits for the user to ask for it. Don't restate that in the body either: the lifecycle already says it, and a repeated disclaimer is one more sentence to keep in step.
+
+- **Past about 8,000 words, ask what else is in it.** A spec that long has usually absorbed a second slice, a task plan, or a build journal. Split the slice with `slice`, move the plan to `draft-plan`, and the journal per step 6, before adding more.
+
+- **No file paths, diffs, or code snippets.** They are stale before the first commit and they turn a spec into a plan the implementer can't argue with. Claims about existing code go under **Evidence**, cited by symbol at a pinned commit, so a reader can check them without paths spreading through the decisions. The single exception is a compact type, state machine, reducer, or payload shape when the shape *is* the decision — include only the decision-rich part, and say it came from a prototype. When the implementer genuinely can't argue back — a cold subagent, one arm of a parallel dispatch, a contractor — that trade is worth making, and `draft-plan` makes it deliberately in a separate, disposable document rather than by loosening this rule here.
 
 - **The spec fixes what to build, never how it splits into pull requests.** Decomposition into PRs is settled later, once the code makes the real boundaries visible; deciding it here freezes a guess about the codebase into a document people treat as agreed. When the spec reveals several independently shippable pieces, hand them to `slice` rather than sequencing them inline.
 
@@ -93,7 +113,7 @@ Precise, collaborative, and honest about uncertainty. The goal is a spec that su
 
 Read these as needed for the task in hand, not both upfront.
 
-- [TEMPLATE.md](references/TEMPLATE.md) — the spec template, what each section holds (including the optional Known Gaps and Deferred, and how an entry links to what handles it), and the self-check before showing a draft
+- [TEMPLATE.md](references/TEMPLATE.md) — the spec template, what each section holds (including the Acceptance Criteria the build ticks, the optional Release Gates, Known Gaps, Deferred and Evidence, and how an entry links to what handles it), amending versus superseding, and the self-check before showing a draft
 - [PUBLISHING.md](references/PUBLISHING.md) — where a finished spec goes, tracker handoff, and shipping the spec as its own pull request
 
 ## Attribution

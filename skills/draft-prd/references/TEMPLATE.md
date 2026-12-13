@@ -75,9 +75,9 @@ downstream copies it, and a topic chosen twice is a chain that never joins.
 wrapping. It says when someone should open the PRD, not what it is titled.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; work may start) →
-`done` (the outcome it describes has shipped), with `superseded` for one a
-successor replaces.
+`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
+building, which waits for the user to ask) → `done` (the outcome it describes
+has shipped), with `superseded` for one a successor replaces.
 
 When superseding, the successor lists each predecessor in `metadata.supersedes`
 as a type-qualified slug: `prd/old-name`, `spec/old-name`, `plan/old-name`, or

@@ -2,12 +2,16 @@
 
 Section order is fixed. Every section appears, even when the honest content is
 one line — a missing section reads as an oversight, and a reader can't tell
-"nothing is out of scope" from "nobody thought about scope". The exception is
-**Known Gaps** and **Deferred**, which appear only when the conversation
-produced something for them: a gap written to fill the heading is an invented
-requirement, and an empty heading costs the reader a stop. A spec with a parent
-slice in a local slice list carries neither — its entries go in that list, as set out under
-[Known Gaps and Deferred in a slice's spec](#known-gaps-and-deferred-in-a-slices-spec).
+"nothing is out of scope" from "nobody thought about scope". The exceptions are
+**Release Gates**, **Known Gaps** and **Deferred**, which appear only when the
+conversation produced something for them, or the user confirmed a criterion
+moving to Release Gates: a gap written to fill the heading is
+an invented requirement, and an empty heading costs the reader a stop. A spec
+with a parent slice in a local slice list carries none of the three — its
+entries go in that list, as set out under
+[Known Gaps and Deferred in a slice's spec](#known-gaps-and-deferred-in-a-slices-spec)
+— and **Evidence**, an optional appendix, appears only when the decisions rest
+on claims about code a reader should be able to check.
 
 ```markdown
 ---
@@ -50,6 +54,9 @@ API contract, rollout), name each with a `### Sub-section` heading rather than a
 standalone bold line. A sub-section heading is discoverable and renders as
 structure; a standalone bold line is decoration.
 
+When later slices build on what this one ships, end with
+`### Contracts for later slices`: what each may rely on, by name.
+
 ## Alternatives Considered
 
 - **Name of the option**: why it was declined — cost, technical complexity, or
@@ -68,10 +75,20 @@ empty.
 When testing spans multiple engines or repos, name each with a `### Engine`
 heading so prior art and cases stay co-located with the boundary they cover.
 
+## Acceptance Criteria
+
+- [ ] <a behavior or invariant a reviewer can check at merge, and the build ticks>
+
 ## Out of Scope
 
 What this spec explicitly does not cover, including adjacent slices that must
 not be pulled into the implementation.
+
+## Release Gates
+
+<optional — omit the heading when there are none, and when part-of names a slice in a local list: those entries go in that list>
+
+- <a check only a device, a real service, or a deployed environment can settle>
 
 ## Known Gaps
 
@@ -91,6 +108,12 @@ not be pulled into the implementation.
 
 Assumptions, unresolved questions, dependencies, and rollout notes a future
 implementer needs.
+
+## Evidence
+
+<optional — claims about existing code the decisions rest on, cited by symbol at a pinned commit>
+
+- At `<short SHA>`: <the claim>, per `<package or module>`'s `<symbol>`
 ```
 
 ## The frontmatter
@@ -129,9 +152,9 @@ with:`, not copied into each child's frontmatter, where it goes stale the first
 time the set is re-cut.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; implementation may
-start) → `done` (the work it describes has shipped), with `superseded` for one
-a successor replaces.
+`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
+building, which waits for the user to ask) → `done` (the work it describes has
+shipped), with `superseded` for one a successor replaces.
 
 When superseding, the successor lists each predecessor in `metadata.supersedes`
 as a type-qualified slug: `spec/old-name`, `prd/old-name`, `plan/old-name`, or
@@ -150,13 +173,30 @@ superseded-by: spec/new-name   # type-qualified slug of the successor
 The body is frozen from that point; only the frontmatter changes. The two
 documents update in the same commit.
 
-Supersede rather than edit in place once the artifact is `accepted` or `done`,
-or once work has started against it. While still `draft` with no work underway,
-update in place instead.
+While a spec is `draft`, update it in place. Once it is `accepted` or `done`,
+choose by how much changed:
+
+- **Supersede** when the problem, the solution, or the approach is replaced —
+  a different design, not a corrected one. The successor is a new spec.
+- **Amend in place** when a decision is refined or corrected and the design
+  stands: discovery contradicts an assumption, a review finds a hole, the owner
+  settles an open question. Rewrite the operative text so it reads as if the
+  correction had been there all along, and append the date to
+  `metadata.amended`, a list added reactively like `superseded-by`. Never
+  append an amendment section, a revision log, or "previously this said"; the
+  diff and its commit message carry that. A correction that is hard to reverse
+  and surprising without its context is an ADR, which the amended text cites.
+
+An amendment lands in its own commit, ahead of the code that depends on it, and
+the commit message gives the reason. Where pull requests are squash-merged, it
+goes in its own pull request, so the design change is not folded into a
+feature commit.
 
 A spec is born `draft` and becomes `accepted` on confirmation — or when
 `feature-dev` starts building from it; the build marks it `done` once its slice
-lands. Where the spec is one slice of a set, `done` is that slice shipping, and
+lands. Status is the whole state record: a spec carries no acceptance record,
+implementation record, build status, or closeout section. Who accepted it and
+when is in its commit history, and what the build ran is in the pull request. Where the spec is one slice of a set, `done` is that slice shipping, and
 the index spec reaches `done` only when its last member does.
 
 `description` is required and short — one line, under 120 characters, no
@@ -199,7 +239,14 @@ tracker (AGENTS.md §3, *Jira vs. Pull Requests — audience separation*).
 No file paths, no diffs, no code snippets. A compact prototype-derived state
 machine, reducer, schema, or type shape is allowed when it states the decision
 more precisely than prose can — include only the decision-rich part, and say it
-came from a prototype.
+came from a prototype. A decision that rests on what existing code or an
+installed dependency does names the claim here and cites its source under
+**Evidence**.
+
+`### Contracts for later slices` is what a sibling slice's spec may build on:
+the operation, state, or guarantee by name, and the rule that holds it. The
+later spec cites it rather than restating it, and the slice list carries no
+copy.
 
 **Alternatives Considered.** Only options the conversation actually weighed. An
 invented alternative is padding, and the reader can't tell it from a real one.
@@ -217,10 +264,29 @@ half most often skipped and the half that saves the most time: point at the
 existing test type, helper, or fixture the new tests should look like. When there
 genuinely is no prior art, say that — it is a finding, not a blank.
 
+**Acceptance Criteria.** The checklist the build ticks: each behavior,
+invariant, refusal, and boundary from the decisions above, stated so a reviewer
+can check it at merge. This is where a spec's detail is ticked, so it never has
+to be copied into the parent slice's criteria — the slice keeps the outcomes and
+the spec the mechanisms that deliver them. Each criterion starts `- [ ]` and is
+ticked when the branch delivering it shows a test that pins it, at the same
+point the slice's criteria are ticked, with nothing under the tick: what was
+run and how it came out is the pull request's. Write only what can be verified
+at merge. A check that needs a physical device, a real third-party service, or
+a deployed environment is a release gate; moving one there is shown with the
+draft for the user to confirm, like any gate.
+
 **Out of Scope.** This section is what stops a slice from becoming an epic
 during implementation. It should contain at least one thing the conversation
 raised and deliberately set aside; if nothing comes to mind, the boundary was
 never actually agreed.
+
+**Release Gates.** A check this spec's behavior needs before release that no
+test at merge can settle: delivery through the real mail provider, attestation
+on a physical device, a timing bound on the deployed service, a runbook used in
+each environment. One line each, naming what is observed and where. A gate is
+not a gap — nothing is known to be missing, only not yet observed — and it
+doesn't hold the spec back from `done`.
 
 **Known Gaps.** A limitation the spec knowingly ships with: a case that behaves
 badly or not at all, which a user or operator can still reach, and why that is
@@ -243,12 +309,28 @@ entry, the entry is removed.
 **Further Notes.** Everything that is true but unresolved: assumptions you had
 to invent, open questions, dependencies on other work, rollout sequencing. An
 assumption recorded here is cheap to correct; the same assumption stated
-confidently in the Solution is expensive.
+confidently in the Solution is expensive. A note lives only as long as it is
+unresolved. Once the question is settled, the answer moves into Implementation
+Decisions or the stories, and the note is deleted in that same amendment. It
+never becomes a record of what was approved, when, or by whom.
+
+**Evidence.** Optional, last. The claims about existing code or an installed
+dependency that the decisions rest on — "the adapter runs without
+transactions", "after-hooks run outside any transaction" — each cited by
+module and symbol at a pinned commit or version, never by file path and line,
+which move. The implementer re-resolves each citation before building, and a
+citation that no longer holds sends the spec back for amendment. This is the
+only place a spec cites code as proof — a symbol at a pinned commit; the
+decisions above still name modules and boundaries by what they do. It holds
+claims, not discovery logs: a
+finding that settled a decision moves into the decision, and the discovery run
+itself belongs to the pull request or a `lore` note.
 
 ## Known Gaps and Deferred in a slice's spec
 
-When `part-of` names a slice in a local slice list, the spec has no Known Gaps
-or Deferred section. Its entries belong to the list, tagged with the slice's ID,
+When `part-of` names a slice in a local slice list, the spec has no Release
+Gates, Known Gaps, or Deferred section. Its entries belong to the list, tagged
+with the slice's ID,
 so the work's shortfalls and postponements are read in one place and not
 scattered across every spec written under it. Show them with the draft as the
 edit they are — "adds to Known Gaps under S1 in `<path>`" — and file them with
@@ -256,7 +338,12 @@ the spec, in the same confirmed write as the `Spec:` line
 ([PUBLISHING.md](PUBLISHING.md)).
 
 Where the slice list lives on a tracker it is not edited, so the spec keeps the
-two sections itself and the rest of this file applies to them.
+three sections itself and the rest of this file applies to them.
+
+The spec's Acceptance Criteria are the exception: they stay in the spec,
+whatever its parent. Filing the spec adds to the slice's own criteria only when
+the spec changed what the slice delivers to someone, as one outcome-level
+criterion shown with the draft — never a copy of the spec's checklist.
 
 ## Linking a gap or deferral to what handles it
 
@@ -303,17 +390,30 @@ spec takes it without being superseded.
       with a reason a reviewer could argue with — or says none were weighed
 - [ ] Testing Decisions name observable behavior and identify prior art, or say
       none exists
+- [ ] Acceptance Criteria are all verifiable at merge; a check that needs a
+      device, a real service, or a deployed environment is a release gate
+      instead
 - [ ] Out of Scope names something the conversation actually set aside
-- [ ] Known Gaps and Deferred appear only when the conversation produced
-      entries — no empty heading, no `None` — and each entry was accepted or
-      postponed, not undecided (Further Notes) and not excluded (Out of Scope)
-- [ ] A spec with a parent slice in a local list has neither section; its
-      entries are shown as an edit to that list instead
+- [ ] Release Gates, Known Gaps and Deferred appear only when the conversation
+      produced entries — no empty heading, no `None` — and each entry was
+      accepted or postponed, not undecided (Further Notes) and not excluded
+      (Out of Scope)
+- [ ] A spec with a parent slice in a local list has no Release Gates, Known
+      Gaps, or Deferred section; its entries are shown as an edit to that list
+      instead
 - [ ] No entry is handled by this same spec or its parent slice list; every
       `Addressed by:` is a locator for a different document that exists, with
       nothing after it
 - [ ] Every invented assumption is in Further Notes, labeled — nothing you
-      supplied yourself is presented as decided
+      supplied yourself is presented as decided — and Further Notes holds
+      nothing already resolved
+- [ ] No section records history: no acceptance or implementation record, no
+      dated decision log, no build status, no amendment appended after the
+      operative text
+- [ ] Code is cited as proof only under Evidence, by symbol at a pinned
+      commit or version, and no file path or line appears anywhere
+- [ ] Past about 8,000 words, the spec was checked for a second slice or a
+      plan leaking in, and the answer was no
 - [ ] The project's own vocabulary is used throughout, no synonyms
 - [ ] No decision here contradicts an existing ADR without saying so
 
