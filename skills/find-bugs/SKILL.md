@@ -21,6 +21,7 @@ Base to audit since: `$1` — empty means uncommitted work. Focus or threat mode
 - "Find bugs in this branch", "security audit these changes", "did I introduce a vulnerability?"
 - Not for deciding whether a change should merge, checking it against the repo's conventions, or checking it against its originating spec — that three-axis merge gate is `code-review`
 - Not for fixing what you find: this skill produces evidence, not a verdict and not a patch
+- Not for diagnosing a failure someone has already reported — an error, a flaky test, a regression — that is `root-cause`
 
 ## Workflows
 

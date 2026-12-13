@@ -20,5 +20,6 @@
   {"query": "add a rubocop rule banning let! in new specs", "should_trigger": false},
   {"query": "the acceptance criteria on this ticket are vague, sharpen them before i start", "should_trigger": false},
   {"query": "bump the ruby version in .tool-versions and get the suite green again", "should_trigger": false},
-  {"query": "commit what i've got, the specs pass", "should_trigger": false}
+  {"query": "commit what i've got, the specs pass", "should_trigger": false},
+  {"query": "fix the NoMethodError on the availability endpoint, no idea what is causing it", "should_trigger": false}
 ]

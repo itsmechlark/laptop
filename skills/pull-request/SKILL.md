@@ -191,6 +191,7 @@ Include:
 - existing tests that changed, and why the assertion moved — an assertion changing *is* a behavior change, so justify it here
 - verification CI can't reproduce, with its outcome: a UI flow exercised in the app, a migration run against a prod-like dataset, a manual repro of the original bug
 - a required check you couldn't run in this environment, and why — that's the one fact about a test run worth writing down
+- a performance claim — a speedup, a fixed regression — as one before→after number with its run count, range, and what limits it. Vet the number against `root-cause`'s measuring checklist (`~/.agents/skills/root-cause/references/MEASURING.md`) before it goes in; a number that fails it is reported as inconclusive, not rounded into a claim
 
 Do not include:
 

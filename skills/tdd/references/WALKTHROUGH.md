@@ -146,7 +146,8 @@ bug.
 **When you can't reproduce it,** stop. Don't write a test for the mechanism you
 suspect and call the fix proven — you'd be pinning a guess. Say the repro is
 missing and go get what would produce one: the input, the environment, the
-timing, the record. A fix with no failing test is a change nobody can verify.
+timing, the record. Getting one is `root-cause`'s job — read its workflow
+rather than improvising a diagnosis here. A fix with no failing test is a change nobody can verify.
 
 ## 3. Changing untested legacy code
 

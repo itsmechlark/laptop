@@ -17,13 +17,13 @@ Behavior to drive out: `$ARGUMENTS`. If nothing came with the invocation, ask wh
 ## When to use this skill
 
 - Implementing a new feature or behavior you intend to keep
-- Fixing a bug — a test that reproduces it first, then the fix
+- Fixing a bug — a test that reproduces it first, then the fix. When nobody yet knows why it happens, `root-cause` diagnoses it first and hands its reproduction here
 - Changing existing behavior where a silent regression would be costly
 - Working acceptance criteria from a slice, a spec, or a ticket, one test at a time
 - Any language, framework, or test runner: the workflow is agnostic to all three
 - Not for a throwaway spike you will delete, or a change with no behavior to pin down — a copy tweak, a bumped config value
 - Not for backfilling tests onto code whose behavior isn't changing: that's coverage work, and it has no red to watch
-- Not for debugging a flaky or slow suite, or migrating between test frameworks
+- Not for debugging a flaky or slow suite — that's `root-cause` — or migrating between test frameworks
 - Not for judging a change whose tests already pass — that's `code-review`, or `find-bugs` for an adversarial security pass
 - Not for deciding what to build or how to shape the interface — `slice` cuts the work, `codebase-design` places the seam, and both hand the result here
 - Not for writing the task list — `draft-plan` writes the brief when the implementer will be cold; this drives one task red-green-refactor, with or without a plan behind it

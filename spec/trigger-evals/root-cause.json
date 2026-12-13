@@ -1,0 +1,22 @@
+[
+  {"query": "sentry is full of NoMethodError on the availability endpoint since yesterday's deploy. figure out why", "should_trigger": true},
+  {"query": "this spec fails maybe one run in five and passes locally every time. why", "should_trigger": true},
+  {"query": "the booking confirmation email stopped going out last week and nobody changed the mailer. track it down", "should_trigger": true},
+  {"query": "debug this: the deposit total is off by one cent on some reservations but not others", "should_trigger": true},
+  {"query": "the availability endpoint got about 3x slower after the rails upgrade. find out what changed", "should_trigger": true},
+  {"query": "i've tried two fixes for the duplicate webhook delivery and both failed the same way. what am i missing", "should_trigger": true},
+  {"query": "the sidekiq worker memory keeps climbing until it gets OOM killed overnight. find the root cause", "should_trigger": true},
+  {"query": "it worked last week and now the CSV export hangs forever on large shops. what broke", "should_trigger": true},
+  {"query": "why is this test failing? it only fails when run after the waitlist specs", "should_trigger": true},
+  {"query": "customers say the calendar shows yesterday's bookings in the wrong timezone, can you work out what's going on", "should_trigger": true},
+  {"query": "the deposit rounds half-down and it should round half-up. fix it test-first", "should_trigger": false},
+  {"query": "hunt for security holes in what i just wrote, the webhook receiver is public facing", "should_trigger": false},
+  {"query": "review this branch before i merge it, is it safe?", "should_trigger": false},
+  {"query": "explain how the availability endpoint works end to end, i inherited it", "should_trigger": false},
+  {"query": "clean up the reservation service i just wrote, it has duplicated helpers and nested conditionals", "should_trigger": false},
+  {"query": "the CI run has six unrelated failures across billing, search, and auth. dispatch agents to fix them in parallel", "should_trigger": false},
+  {"query": "fix the NoMethodError on the availability endpoint, no idea what is causing it", "should_trigger": true},
+  {"query": "write a benchmark suite for the availability endpoint we can run in CI", "should_trigger": false},
+  {"query": "app/models/reservation.rb is 800 lines and everything touches it. help me restructure it", "should_trigger": false},
+  {"query": "root cause analysis is done — the diff gate skips the field entirely. file it in lore with the anchors", "should_trigger": false}
+]

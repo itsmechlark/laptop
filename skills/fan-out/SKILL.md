@@ -19,7 +19,7 @@ Work to decompose: `$ARGUMENTS`. Empty means whatever workload the conversation 
 - Parallel research into alternatives, kept independent so they don't converge on one answer
 - Any workload that splits into pieces with no shared state
 - Not for related failures where fixing one may fix the others — investigate together, then fan out only what stays independent
-- Not for exploratory debugging: if you can't name the pieces, you can't partition them
+- Not for exploratory debugging: if you can't name the pieces, you can't partition them. Diagnose first with `root-cause`, then fan out the causes that turn out independent
 - Not for work that needs the whole system state held in one head
 - Not for small work: writing the prompt, integrating the result, and verifying it is a fixed cost per agent, so a handful of five-minute fixes lands sooner done serially
 - Not for a feature that hasn't been broken down yet — `slice` finds the pieces, and slices are normally *sequenced*; fan out only over the ones waiting on nothing unshipped
