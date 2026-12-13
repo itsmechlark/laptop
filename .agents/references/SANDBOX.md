@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, and process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0. Read when a command fails with "operation not permitted", HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -314,6 +314,8 @@ returns instantly, suspect this before suspecting the job.
 | Find PIDs by name (`pgrep NAME`) | `lsof -t -c NAME` (matches the command-name prefix; no `-f`) |
 | What listens on a port | `lsof -nP -iTCP:PORT -sTCP:LISTEN` |
 | Stop it | `kill "$pid"`; never `pkill -f` |
+| Profile a process | A profiler inside the process (`stackprof`, `node --cpu-prof`, `cProfile`), or `cmd & pid=$!; sample "$pid" 5 -file "$TMPDIR/sample.txt"` in one call. Against a PID from an earlier call, `sample` says the process `no longer appears to be running` and still exits 0; `dtrace`, and `rbspy` or `py-spy` on macOS, need `sudo` and don't run at all |
+| Count CPU cores | `getconf _NPROCESSORS_ONLN`; `sysctl -n hw.ncpu` fails with `sysctl fmt -1 1024 1: Operation not permitted` |
 
 Each shell call may be a fresh process, so `$!` can be gone by the next one. To
 wait across calls, save the PID to a file under `$TMPDIR` at start. A PID that
@@ -325,6 +327,21 @@ permitted`. That is zsh trying to lower the job's priority; the job still runs.
 
 Don't add `pgrep` to an exclusion list: `lsof` covers it, and a pipe
 re-sandboxes it anyway.
+
+## Container CLIs: the daemon socket is out of reach
+
+`docker` (and any CLI that talks to a container daemon) fails before doing
+anything:
+
+```
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+```
+
+The socket sits behind the home-directory read denial, and no allowed path
+should fix that: the daemon runs containers that can mount any host directory,
+so reaching it is the same as leaving the sandbox. Verified under Claude Code's
+sandbox; the others are untested. Give the user the exact command to run in
+their own terminal and work from the output they paste back.
 
 ## Simulators, emulators, and Java-based tools
 
