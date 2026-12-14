@@ -13,7 +13,7 @@
   {"query": "my cursor rule for the api folder never fires. the globs line looks right to me", "should_trigger": false},
   {"query": "write a SKILL.md for our staging deploy runbook", "should_trigger": false},
   {"query": "update the README so new contributors know how to run the app locally", "should_trigger": false},
-  {"query": "add 'introduction' to CONTEXT.md, we keep using it three different ways", "should_trigger": false},
+  {"query": "add 'introduction' to GLOSSARY.md, we keep using it three different ways", "should_trigger": false},
   {"query": "record an ADR for why we moved jobs onto cloudflare queues", "should_trigger": false},
   {"query": "write up what we learned debugging the expo native module crash before we lose it", "should_trigger": false},
   {"query": "codex keeps prompting before every git status. fix the config so read-only git is allowed", "should_trigger": false},

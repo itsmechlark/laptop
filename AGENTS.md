@@ -146,15 +146,15 @@ The full tree, every link `mac` creates, and the generated copies are in
   `en-US`.
 - A new check or fixture a contributor must satisfy is documented in README's
   "Testing your changes" and in `docs/verification.md` in the same commit.
-- A term that leaves the repo leaves `CONTEXT.md` in the same commit. Never
+- A term that leaves the repo leaves `GLOSSARY.md` in the same commit. Never
   rewrite an accepted ADR; supersede it with a new one.
-- `CONTEXT.md` at the root is the repo's glossary; `.agents/CONTEXT.md` is the
+- `GLOSSARY.md` at the root is the repo's glossary; `.agents/CONTEXT.md` is the
   git-ignored machine map. Never put a domain term in the map or a machine path
   in the glossary.
 - Conventional Commits. The payload and provisioner (`.agents/`, `.claude/`,
   `.codex/`, `.cursor/`, `rules/`, `skills/`, `agents/`, `mac`, and the three
   provenance and lock files) are production code: a code type, never `docs`.
-  `docs` is for `README.md`, `AGENTS.md`, `SECURITY.md`, `CONTEXT.md`, and
+  `docs` is for `README.md`, `AGENTS.md`, `SECURITY.md`, `GLOSSARY.md`, and
   `docs/`.
 - Scopes: `mac`, `skills`, `agents`, `claude`, `codex`, `cursor`, `srt`, `ci`.
   `check-payload` and `spec/` take a code type under `ci`; a new fixture is
@@ -182,7 +182,7 @@ Both CI jobs enforce these; detail is in
 
 | Need | File |
 | --- | --- |
-| Glossary | `CONTEXT.md` |
+| Glossary | `GLOSSARY.md` |
 | Decisions | `docs/adr/` |
 | Repository tree, symlink map, generated copies, overlay | `docs/payload.md` |
 | Policy counterparts across clients, Cursor's gaps | `docs/client-parity.md` |

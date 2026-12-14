@@ -46,8 +46,8 @@ Scope any script to one workspace with `<scoping syntax>`.
 
 | Need | File |
 | --- | --- |
-| Glossary | `CONTEXT.md` |
-| Bounded contexts | `CONTEXT-MAP.md` |
+| Glossary | `GLOSSARY.md` |
+| Bounded contexts | `GLOSSARY-MAP.md` |
 | Decisions | `docs/adr/` |
 | Product, users, platforms | `PRODUCT.md` |
 | Voice and tone | `BRAND.md` |

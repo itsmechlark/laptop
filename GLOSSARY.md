@@ -4,7 +4,7 @@ Provisions a macOS machine, and ships the maintainer's AI-agent configuration to
 every machine that has run it.
 
 This is the project's glossary. The root context map at `.agents/CONTEXT.md`
-shares the filename and nothing else — see **Root context map** below.
+is a different file — see **Root context map** below.
 
 ## Language
 
@@ -137,9 +137,8 @@ dropped.
 
 **Root context map**:
 `.agents/CONTEXT.md` — a git-ignored, machine-local map of the laptop and its
-repos, reached by the four `CONTEXT.md` links. Shares a filename with this
-glossary and nothing else: no domain term belongs in it, and no machine path
-belongs here.
+repos, reached by the four `CONTEXT.md` links. Not a glossary: no domain term
+belongs in it, and no machine path belongs here.
 
 **Journal**:
 `~/.agents/standup/` — one dated Markdown file per `standup` update, so the next

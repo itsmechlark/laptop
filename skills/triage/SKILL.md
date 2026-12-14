@@ -127,7 +127,7 @@ Bugs and PRs only — an enhancement has nothing to reproduce, so skip to step 4
 
 ### 4. Sharpen — only if underspecified
 
-Invoke `grilling` and `domain-modeling` together, and **actually invoke them**: an interview improvised inside this step is the failure the handoff exists to prevent. Grill the gaps one question at a time — never a wall of questions — while sharpening the domain's terms and writing decisions to `CONTEXT.md` or an ADR inline as they land, rather than burying them in a tracker comment.
+Invoke `grilling` and `domain-modeling` together, and **actually invoke them**: an interview improvised inside this step is the failure the handoff exists to prevent. Grill the gaps one question at a time — never a wall of questions — while sharpening the domain's terms and writing decisions to the glossary or an ADR inline as they land, rather than burying them in a tracker comment.
 
 Aim each question at what would change the implementation: the ambiguous term, the unhandled edge case, the unstated expected behavior, the success criterion. If the request keeps growing, it's an epic — stop and hand it to `slice`. If it isn't an epic but needs a fuller specification than a tracker brief can hold, hand off to `draft-spec`.
 

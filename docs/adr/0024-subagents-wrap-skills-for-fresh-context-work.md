@@ -12,7 +12,7 @@ The `model: inherit` rule and the direct `~/.cursor/agents` link are superseded
 by [ADR 0025](0025-per-agent-models-are-claude-only.md); the rest stands.
 
 Terms used here — *payload*, *flagged skill*, *parity*, *subagent* — are
-defined in the [glossary](../../CONTEXT.md).
+defined in the [glossary](../../GLOSSARY.md).
 
 **Context:** The first-party skills already cover the path from idea to merged
 change — `brainstorming` and `slice` decide the work, `draft-spec` and

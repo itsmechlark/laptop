@@ -157,8 +157,9 @@
           "path": "skills/engineering/domain-modeling",
           "relationship": "adapted",
           "license": "MIT",
-          "ref": "84fdeffd12f2ee307994d1eb6feb48173b6e0502",
-          "reviewed": "2026-08-10"
+          "ref": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+          "reviewed": "2026-12-14",
+          "note": "Deliberate divergences kept on reconcile: ADRs are timestamp-named with metadata frontmatter (status, supersedes, superseded-by) and are superseded, never deleted, where upstream drops Status and deletes the old ADR; em-dashes stay in this model-facing body where upstream removed them; a repo whose glossary predates GLOSSARY.md keeps CONTEXT.md, read and written as named (upstream has no fallback). Upstream's CONTEXT.md to GLOSSARY.md rename was adopted 2026-12-14, superseding ADR 0020."
         },
         {
           "origin": "Eric Evans, Domain-Driven Design",

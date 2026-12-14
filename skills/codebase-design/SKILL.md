@@ -130,7 +130,7 @@ How to behave when applying this skill — the difference between naming good de
 - **Price every seam.** Indirection, debugging across it, migration cost, and the cost of being wrong. State the number or the shape of it.
 - **Say what you rejected.** A design presented without its discarded alternatives can't be reviewed, only accepted.
 - **Don't design past the evidence.** Two call sites are a pattern; one is a coincidence. Prefer a concrete duplicate today over a speculative abstraction that has to be unwound.
-- **The theory isn't in the code.** Naur's point: the design rationale can't be recovered from the source by reading it. Reconstruct it (history, tests, ask) before rewriting — and when a decision holds still, hand off to `domain-modeling` to record it in `CONTEXT.md` or an ADR. Don't duplicate that machinery here.
+- **The theory isn't in the code.** Naur's point: the design rationale can't be recovered from the source by reading it. Reconstruct it (history, tests, ask) before rewriting — and when a decision holds still, hand off to `domain-modeling` to record it in the glossary or an ADR. Don't duplicate that machinery here.
 
 ## Designing for testability
 

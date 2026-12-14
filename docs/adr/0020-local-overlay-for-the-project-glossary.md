@@ -2,8 +2,9 @@
 name: local-overlay-for-the-project-glossary
 description: Why a reader's own domain terms go in a git-ignored CONTEXT.local.md excluded through .git/info/exclude, and why ADRs get no equivalent.
 metadata:
-  status: accepted
+  status: superseded
   topic: domain-modeling
+  superseded-by: 20261214144030-name-the-project-glossary-glossary-md.md
 ---
 
 # A git-ignored local overlay for the project glossary

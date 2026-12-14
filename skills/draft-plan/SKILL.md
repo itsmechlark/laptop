@@ -48,7 +48,7 @@ Every path in a plan is a claim about a codebase, so verify before writing:
 - The spec, in full — it is the argument the plan executes, and it travels with the plan
 - The files the work lands in, so `Modify:` names something real at a line range that exists
 - How this repository tests: the runner, where specs live, what a test file is named
-- The project's `CONTEXT.md` and any relevant ADRs — use the settled vocabulary rather than coining a synonym
+- The project's glossary (`GLOSSARY.md`, or an older `CONTEXT.md`) and any relevant ADRs — use the settled vocabulary rather than coining a synonym
 
 A guessed path sends a cold implementer to a file that isn't there, and they cannot ask which one you meant.
 

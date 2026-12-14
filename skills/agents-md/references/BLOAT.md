@@ -5,8 +5,8 @@
 | Content | Home | Written with |
 | --- | --- | --- |
 | Why a decision was made, alternatives rejected | ADR in `docs/adr/` | `domain-modeling` |
-| What a project word means | `CONTEXT.md` | `domain-modeling` |
-| Which bounded contexts exist, where each glossary lives, how they relate | `CONTEXT-MAP.md` at the root, only where there is more than one context | `domain-modeling` |
+| What a project word means | `GLOSSARY.md` (`CONTEXT.md` in older repos) | `domain-modeling` |
+| Which bounded contexts exist, where each glossary lives, how they relate | `GLOSSARY-MAP.md` at the root, only where there is more than one context | `domain-modeling` |
 | Convention for some paths only | Path-scoped rule | `agent-rules` |
 | Repeatable multi-step workflow | Skill | `agent-skills` |
 | How a feature works, its history, an incident, why a pin is held back | Lore note, or the doc beside the code | `lore` |
@@ -18,7 +18,7 @@
 | Visual system: color and type tokens, spacing, component look | `DESIGN.md` | — |
 | Machine paths, personal preferences | `*.local.md` or `.agents/CONTEXT.md`, git-ignored | — |
 
-`PRODUCT.md`, `BRAND.md`, `DESIGN.md`, and `CONTEXT-MAP.md` sit at the root,
+`PRODUCT.md`, `BRAND.md`, `DESIGN.md`, and `GLOSSARY-MAP.md` sit at the root,
 where the tools that read them look; a root symlink to the copy a docs site
 publishes counts. `AGENTS.md` names each one that exists once, as a row in
 `## References`, and restates none of them.
@@ -50,7 +50,7 @@ of every bounded context with its glossary path.
 `AGENTS.md` goes stale the first time the source is edited.
 
 **Instead:** one `## References` row per file: `BRAND.md` for voice, `DESIGN.md`
-for the visual system, `CONTEXT-MAP.md` for the contexts. Where one file is
+for the visual system, `GLOSSARY-MAP.md` for the contexts. Where one file is
 derived from another (a brand guide PDF into `BRAND.md`), the derivation is
 recorded in the derived file's own header, not here.
 
@@ -62,7 +62,7 @@ every domain or route group in the workspace.
 **Cost:** wrong the day a feature lands, and `ls src/` answers it.
 
 **Instead:** cut it. Where a domain list *is* needed for naming, it is
-`CONTEXT.md`'s job.
+`GLOSSARY.md`'s job.
 
 ## Mechanism essays
 

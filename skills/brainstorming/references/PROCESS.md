@@ -12,14 +12,14 @@ existing codebases" — the rest describes ceremony bounded work is meant to ski
 Track progress (e.g. with tasks) and complete items in order.
 
 1. Explore project context — check files, docs, recent commits, and the
-   project's glossary/`CONTEXT.md` and ADRs
+   project's glossary (`GLOSSARY.md`, or an older `CONTEXT.md`) and ADRs
 2. Ask clarifying questions — one at a time, understand purpose, constraints,
    success criteria
 3. Propose 2–3 approaches — with trade-offs and your recommendation
 4. Present design — in sections scaled to their complexity, get user approval
    after each section
 5. Record the decisions that held still — hand cross-cutting, architectural, or
-   vocabulary decisions to `domain-modeling` for `CONTEXT.md` or an ADR
+   vocabulary decisions to `domain-modeling` for the glossary or an ADR
 6. Write spec — invoke `draft-spec` to formalize the validated design, or write
    to a user-specified location
 7. Self-review the spec — run the [SPEC-REVIEW.md](SPEC-REVIEW.md) checklist
@@ -40,7 +40,7 @@ reaching for the Skill tool, which refuses it. `draft-spec`, `slice`,
 
 - Check the current project state first (files, docs, recent commits).
 - Read the project's own vocabulary and settled decisions before proposing
-  anything: the glossary or `CONTEXT.md`, and any ADRs. Use the terms already in
+  anything: the glossary (`GLOSSARY.md` or `CONTEXT.md`), and any ADRs. Use the terms already in
   use rather than inventing parallel ones, and treat a settled decision as a
   constraint — surface the conflict instead of quietly designing around it.
   `draft-spec` will expect all of this downstream.
@@ -123,7 +123,7 @@ the architectural checklist above:
 - **Record the decisions that held still** — a cross-cutting or architectural
   choice, or a new domain term the design introduced, belongs somewhere more
   durable than the spec that consumes it. Hand those to `domain-modeling` to
-  settle in `CONTEXT.md` or an ADR (context → decision → consequences,
+  settle in the glossary or an ADR (context → decision → consequences,
   including the alternatives you rejected) before the spec is written. Don't
   duplicate that machinery here, and don't write an ADR for a decision that is
   local to this one change.

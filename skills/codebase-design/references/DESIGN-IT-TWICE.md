@@ -39,7 +39,7 @@ What is specific to *this* fan-out, and what `fan-out` can't supply, is the brie
 
 Agent 2 replaces the older "maximize flexibility" brief, which reliably produced a large configurable interface — a shallow module with options, not a flexible one.
 
-Include both [SKILL.md](../SKILL.md) vocabulary and CONTEXT.md vocabulary in the brief so each sub-agent names things consistently with the architecture language and the project's domain language.
+Include both [SKILL.md](../SKILL.md) vocabulary and glossary (`GLOSSARY.md` or `CONTEXT.md`) vocabulary in the brief so each sub-agent names things consistently with the architecture language and the project's domain language.
 
 Each sub-agent outputs:
 

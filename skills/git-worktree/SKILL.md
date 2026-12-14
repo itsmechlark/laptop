@@ -117,7 +117,9 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
    while IFS= read -r entry; do
      case "/${entry%/}" in
        */.env|*/.env.*) ;;                                                          # env files, any package
-       */.claude/settings.local.json|*/CONTEXT.local.md|*/CONTEXT-MAP.local.md) ;;
+       */.claude/settings.local.json) ;;
+       */GLOSSARY.local.md|*/GLOSSARY-MAP.local.md) ;;                              # glossary overlay
+       */CONTEXT.local.md|*/CONTEXT-MAP.local.md) ;;                                # same, older name
        */skills|*/skills/*) ;;                                                      # ignored skills and overlay links
        */.claude|*/.agents|*/.cursor|*/.codex) ;;                                   # agent dir ignored wholesale
        *) continue ;;                                                               # node_modules, _build, caches
@@ -131,7 +133,7 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
 
    A symlink shares one source of truth, so linking is the default for `.env` files too. **Copy** instead when the worktree needs to diverge (e.g. an `.env` with its own port or database).
 
-   `CONTEXT.local.md` and `CONTEXT-MAP.local.md` are the git-ignored glossary overlay `domain-modeling` maintains; a repo with several contexts keeps one per context directory, and the discovery finds each. The `check-ignore` gate means an overlay nobody has excluded yet is silently skipped — if it didn't link, the exclude entry is missing rather than the file.
+   `GLOSSARY.local.md` and `GLOSSARY-MAP.local.md` are the git-ignored glossary overlay `domain-modeling` maintains (`CONTEXT.local.md` and `CONTEXT-MAP.local.md` in a repo whose glossary predates that name); a repo with several contexts keeps one per context directory, and the discovery finds each. The `check-ignore` gate means an overlay nobody has excluded yet is silently skipped — if it didn't link, the exclude entry is missing rather than the file.
 
    **Also link what the repo's instructions list.** If the worktree's `AGENTS.md` (or `CLAUDE.md`) has a `## Worktree setup` section, feed its bullets through the same `link` function, which skips the name allowlist but keeps the existence check, the `check-ignore` gate, and the stay-inside-the-repo guard. That is how a repo shares a local file the name patterns can't recognize. Read the tracked copy in the worktree, since that is the one that ships:
    ```sh

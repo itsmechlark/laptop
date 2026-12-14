@@ -44,7 +44,7 @@ Subject to grill: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 
 Play it back in your own words — the decisions in the order they were made, and what's still open. Then ask whether that's right.
 
-**Write decisions down as they land, once the session is long enough to lose them.** Past a handful of settled branches, the ledger is the only record that a decision was made and why, and it dies with the session. Capture each one where it belongs as it lands — a term in `CONTEXT.md`, a hard-to-reverse trade-off in an ADR (`domain-modeling` owns both formats) — rather than reconstructing the whole session from memory at the end. Short sessions don't need this; a two-question grilling that writes an ADR is ceremony.
+**Write decisions down as they land, once the session is long enough to lose them.** Past a handful of settled branches, the ledger is the only record that a decision was made and why, and it dies with the session. Capture each one where it belongs as it lands — a term in the glossary, a hard-to-reverse trade-off in an ADR (`domain-modeling` owns both formats) — rather than reconstructing the whole session from memory at the end. Short sessions don't need this; a two-question grilling that writes an ADR is ceremony.
 
 Once they confirm, hand off rather than continuing here:
 
@@ -54,7 +54,7 @@ Once they confirm, hand off rather than continuing here:
 | A change that already exists, now with criteria to judge it against | `code-review` |
 | More than one independently shippable piece | `slice` |
 | Something that needs writing up before anyone builds it | `draft-spec` |
-| Terms that had to be pinned down to get here | `domain-modeling` — capture them in `CONTEXT.md` or an ADR before they drift |
+| Terms that had to be pinned down to get here | `domain-modeling` — capture them in the glossary or an ADR before they drift |
 
 ## Gotchas
 

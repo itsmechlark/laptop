@@ -256,7 +256,7 @@ Fill it in, then run `mac` again.
 The file is git-ignored — it holds names, paths, and URLs, never secrets —
 and `mac` symlinks it into `~/.agents`, `~/.claude`, `~/.codex`, and `~/.cursor`
 so all three clients read the same context.
-Per-repo domain glossaries stay in each repo's own `CONTEXT.md`;
+Per-repo domain glossaries stay in each repo's own `GLOSSARY.md`;
 this one stops at the repo boundary.
 
 Internal skills and rules (`.agents/local/`)

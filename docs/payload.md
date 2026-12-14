@@ -9,7 +9,7 @@ it are in [`AGENTS.md`](../AGENTS.md).
 ```
 mac                     # the provisioner (POSIX sh, shellcheck-clean)
 README.md               # human-facing docs — update alongside `mac`
-CONTEXT.md              # this repo's glossary — what its own words mean
+GLOSSARY.md             # this repo's glossary — what its own words mean
 docs/verification.md    # what check-payload covers, fixtures, evals, spelling, CI
 docs/payload.md         # this file: layout, symlink map, generated outputs, overlay
 docs/client-parity.md   # the policy map across Claude Code, Codex, and Cursor

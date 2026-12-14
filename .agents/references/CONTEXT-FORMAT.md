@@ -9,7 +9,7 @@ you've filled it in.
 Scope — this is the ROOT context; it stops at the repo boundary:
   - Belongs here: repo locations, deployment URLs, shared infrastructure,
     org/account handles, and vocabulary identical across every repo.
-  - Belongs in a repo's own CONTEXT.md (the domain-modeling skill): that
+  - Belongs in a repo's own GLOSSARY.md (the domain-modeling skill): that
     project's domain glossary. Link to it from Repos; don't copy its terms up.
   - Never here: secrets, tokens, passwords. Names and URLs only.
 
@@ -40,8 +40,8 @@ glossary is. Link out — don't restate the glossary here._
 
 | Repo | Path | Purpose | Domain glossary |
 | --- | --- | --- | --- |
-| example-api | `~/Codespace/example-api` | Rails booking backend | its `CONTEXT.md` |
-| example-web | `~/Codespace/example-web` | React/TS storefront | its `CONTEXT.md` |
+| example-api | `~/Codespace/example-api` | Rails booking backend | its `GLOSSARY.md` |
+| example-web | `~/Codespace/example-web` | React/TS storefront | its `GLOSSARY.md` |
 
 ## Environments
 
@@ -65,7 +65,7 @@ _Shared infrastructure and where to find it — identifiers, never credentials._
 ## Shared vocabulary
 
 _Only terms that mean the same thing in **every** repo. Anything repo-specific
-belongs in that repo's `CONTEXT.md`._
+belongs in that repo's `GLOSSARY.md`._
 
 **<Term>**:
 <One or two sentences: what it is.>

@@ -23,7 +23,7 @@ from `~/.agents/rules/`. Apply them; do not restate them in the files you write:
   truncation from the tail.
 - `agent-instructions-layout.md` — `AGENTS.md` canonical with a `CLAUDE.md`
   symlink, `.agents/rules/`, the root-versus-workspace split, and pointing at
-  `CONTEXT.md` and `docs/adr/` once.
+  `GLOSSARY.md` and `docs/adr/` once.
 
 ## When to use this skill
 
@@ -145,8 +145,8 @@ full set of rules for monorepos, pins included, is in
 ## Where things go instead
 
 A passage that fails the keep test, or passes but is too long, still holds
-information. Land it in its home before deleting it here: an ADR, `CONTEXT.md`
-or `CONTEXT-MAP.md`, `PRODUCT.md`, `BRAND.md`, `DESIGN.md`, a path-scoped rule,
+information. Land it in its home before deleting it here: an ADR, `GLOSSARY.md`
+or `GLOSSARY-MAP.md`, `PRODUCT.md`, `BRAND.md`, `DESIGN.md`, a path-scoped rule,
 a lore note, a runbook, a `docs/` page, or a comment at the code. Write into a repository directory only where the repository already has
 one; the owning skill knows the global fallback.
 [references/BLOAT.md](references/BLOAT.md) maps each kind of content to its home
@@ -180,7 +180,7 @@ What the files should say comes from the repository, not from the old file:
   `bin/`, `mix.exs` aliases, `turbo.json` or `nx.json`
 - The real gate: what `.github/workflows/` runs is what a change must pass
 - Docs to point at: `README.md`, `CONTRIBUTING.md`, `docs/`, `SECURITY.md`,
-  `CONTEXT.md`, `docs/adr/`, runbooks
+  `GLOSSARY.md` (or an older `CONTEXT.md`), `docs/adr/`, runbooks
 - Rules: `.agents/rules/`, `.claude/rules/`, `.cursor/rules/`, and their globs
 - Generated and vendored paths: lint and format ignore files,
   `.gitattributes` `linguist-generated`, codegen scripts

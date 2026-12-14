@@ -76,7 +76,7 @@ With a single context, one `docs/adr/` at the repo root takes everything. With s
 
 **Never edit an accepted ADR to hold the new decision.** The directory's value is the trail — a reader arrives wanting to know what was believed at the time, and rewriting the file in place deletes exactly that.
 
-Instead: write a new ADR, record the old filename in the new one's `metadata.supersedes`, state in its **Context** which ADR it replaces and what changed since, and mark the old one superseded. Where the old ADR carries frontmatter, that is `status: superseded` plus `superseded-by: <new filename>`; where it predates the convention, a one-line note under its title does the same job — adding a block to it would be restructuring a record that is supposed to be frozen. The old file otherwise stays as written, wrong conclusion and all.
+Instead: write a new ADR, record the old filename in the new one's `metadata.supersedes`, state in its **Context** which ADR it replaces and what changed since, name the old approach under its **Rejected** ("we did this, and dropped it, because…"), and mark the old one superseded. The code says *what* the system does now; the new ADR is where a reader learns why it stopped doing the old thing. Where the old ADR carries frontmatter, that is `status: superseded` plus `superseded-by: <new filename>`; where it predates the convention, a one-line note under its title does the same job — adding a block to it would be restructuring a record that is supposed to be frozen. The old file otherwise stays as written, wrong conclusion and all.
 
 Correcting a typo, tightening a sentence, or adding a consequence you'd missed is editing the *record*, not the decision — that's fine, and doesn't need a new ADR.
 

@@ -11,7 +11,7 @@
   {"query": "we use 'hold' and 'lock' interchangeably across the reservation code and it's confusing everyone. sort out the terminology", "should_trigger": false},
   {"query": "write an ADR for keeping availability in postgres instead of redis", "should_trigger": false},
   {"query": "what do we actually mean by 'party size'? it counts infants in one place and not the other", "should_trigger": false},
-  {"query": "add 'walk-in' and 'no-show' to the glossary in CONTEXT.md — new hires keep mixing them up", "should_trigger": false},
+  {"query": "add 'walk-in' and 'no-show' to the glossary in GLOSSARY.md — new hires keep mixing them up", "should_trigger": false},
   {"query": "the product team says 'booking', the code says 'reservation', the api says 'appointment'. pick one and write it down", "should_trigger": false},
   {"query": "we decided on optimistic locking for seat allocation last week — record why before everyone forgets", "should_trigger": false},
   {"query": "is a 'table' the physical table or the seating assignment? our model treats it as both and it keeps biting us", "should_trigger": false},

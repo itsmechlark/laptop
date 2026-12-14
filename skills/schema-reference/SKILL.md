@@ -34,7 +34,7 @@ The standing conventions are in the `schema-reference` rule, which loads wheneve
 find -L . -name node_modules -prune -o -name 'schema.md' -print
 ```
 
-`find -L` because a pnpm or yarn workspace tree is largely symlinks, and plain `find` walks straight past them. If that comes back empty, check the repo's own `CONTEXT.md` or `AGENTS.md` for a document under a name this doesn't match before concluding there is none.
+`find -L` because a pnpm or yarn workspace tree is largely symlinks, and plain `find` walks straight past them. If that comes back empty, check the repo's own glossary (`GLOSSARY.md` or `CONTEXT.md`) or `AGENTS.md` for a document under a name this doesn't match before concluding there is none.
 
 Where there is none, say so and stop. Do not create one, do not propose one as a side effect of another task, and do not offer to seed it from the schema — a reference generated from the schema restates shape, which is the one thing the schema already says. These documents are worth having only where someone chose to keep one.
 
