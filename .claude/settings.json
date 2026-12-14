@@ -492,7 +492,7 @@
       "~/.claude"
     ]
   },
-  "model": "opusplan",
+  "model": "opusplan[1m]",
   "hooks": {
     "PreToolUse": [
       {
