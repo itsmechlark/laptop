@@ -416,6 +416,15 @@
           "type": "book",
           "relationship": "inspired-by",
           "note": "Added 2026-08-23, recording an influence the 2026-08-23 rewrite introduced without attributing: characterization tests — pinning what untested code does today before changing it — are Feathers' technique and term."
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/implement-with-tdd",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: sizing the work per criterion before the first test, stopping before work leaves the process or touches a secret, faking a value but never a structure, and checking a failure in untouched code against the baseline. Deliberately diverged: upstream stops at a 200-line budget and waits; here ~200 lines is a scale, not a cap, and an oversized change proceeds one criterion at a time in value order."
         }
       ]
     },
