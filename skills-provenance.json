@@ -173,6 +173,15 @@
           "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
           "relationship": "inspired-by",
           "note": "The context/decision/consequences ADR shape, sequential numbering, and supersession over rewriting."
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/domain-model",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: keep the business word verbatim, ask rather than pick between two words for one thing, and list the terms the model introduced before writing them down. Not taken: modeling without reading the code, which conflicts with this skill cross-referencing the code."
         }
       ]
     },

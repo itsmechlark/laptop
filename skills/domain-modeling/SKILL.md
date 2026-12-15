@@ -55,6 +55,8 @@ Open-ended work, so these are criteria rather than an order to follow.
 
 **Sharpen fuzzy language.** When a word is vague or carrying two meanings at once, propose a precise one: *"You're saying 'account' — do you mean the Customer or the User? Those are different things."*
 
+**Keep their words, and mark the ones that are yours.** Record the word the business uses, not one you find clearer: swap "lapse" for "expire" and the person who described the process can no longer check the model against what they say. When two of their words seem to mean one thing, ask rather than quietly picking one — sometimes it's loose speech, sometimes two acts with two consequences. When the model needs a word nobody used, propose it as yours (*"you don't have a name for the stretch between lapse and cancellation — I'm calling it the grace period; what does the business call it?"*). A word the user supplied only because you asked for one is the same case: it proves a name now exists, not that anyone says it. Before writing any of these to the glossary, list them back as *"terms I introduced"* so agreement is explicit — a coined word written down untagged reads as the team's own within a week.
+
 **Stress-test with concrete scenarios.** Invent specific cases that force a decision about where one concept ends and the next begins. Six probes, roughly in order of how often they find something:
 
 - **Identity** — are these two the same one? What makes them the same? (*"Is a 'table' the physical table or the seating assignment?"*)
@@ -120,3 +122,4 @@ Read these as needed for the task in hand, not both upfront.
 - [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) - domain-modeling, MIT
 - Eric Evans, *Domain-Driven Design* — ubiquitous language, bounded context, context map
 - Michael Nygard, [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) — the context/decision/consequences shape
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/domain-model) - domain-model, MIT
