@@ -28,7 +28,7 @@ git diff --stat "$(git merge-base HEAD <base>)" -- ':(exclude)<test-dirs>'
 git ls-files --others --exclude-standard -- ':(exclude)<test-dirs>'
 ```
 
-Substitute the branch the slice came off for `<base>`, and this project's test directories for `<test-dirs>` — `spec/`, `test/`, `__tests__/`, whatever Phase 2 found. Add one more `':(exclude)…'` pathspec per non-source locale file or directory the slice translated into, and one per slice list or spec inside the repository that Phase 3 filed or edited. A `...HEAD` range would read only commits and come back empty here. The first command covers tracked files, committed or not; the second lists the new files no diff shows, whose lines count too. The count includes comments and blank lines, so discount those by eye rather than chasing an exact number.
+Substitute the branch the slice came off for `<base>`, and this project's test directories for `<test-dirs>` — `spec/`, `test/`, `__tests__/`, whatever Phase 2 found. Add one more `':(exclude)…'` pathspec per non-source locale file or directory the slice translated into, and one per slice list or spec inside the repository that Phase 3 filed or edited. A `...HEAD` range would read only commits and come back empty here. The first command covers tracked files, committed or not; the second lists the new files no diff shows, whose lines count too. The count includes comments and blank lines, so discount those by eye rather than chasing an exact number. When Phase 4 committed preparatory moves, put the last of those commits in place of the merge base: the budget governs the feature, and the move was weighed on its own in Phase 3.
 
 ## When it runs over
 
