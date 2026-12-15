@@ -38,7 +38,7 @@ If the user asks you to skip the questions and just produce the slices, draft th
 
 ## Workflows
 
-Run this as a conversation. Wait for the user's answers at each step before moving on.
+Run this as a conversation. Wait for the user's answers at each step before moving on. How to word the questions so each cut is the user's — asking what breaks without a behavior, the cut test, the guardrails, changing the axis, job-story craft — is in [INTERVIEW.md](references/INTERVIEW.md).
 
 ### 1. Understand the work
 
@@ -50,7 +50,7 @@ Once the feature is known, ask conversationally — not as a form:
 
 Listen for: vagueness about the user (the scope isn't understood yet), vagueness about done (it will expand), and whatever they flag as uncertain (that's where the risk lives). If an answer is vague, ask one follow-up before moving on. Don't slice work you don't understand.
 
-**When there's a repository in front of you, spend a few minutes in it first.** What already exists decides which slice is actually the smallest: half of a proposed skeleton is often already built, and an existing seam makes a different cut cheaper. It also shows which files each candidate slice will touch — how you catch two independent-by-value slices that edit the same code before the merge does. Read the feature's neighbors and any glossary (`GLOSSARY.md` or `CONTEXT.md`), and use the project's own words. Check the rejection knowledge bases too — the repo's `.out-of-scope/` and `~/.agents/out-of-scope/` — because a slice of something already declined needs that reasoning answered before it is cut, not after. Skip it when you arrived from a workflow that already mapped the codebase. Either way this is grounding only — what you find makes the questions specific and never answers them (see [Gotchas](#gotchas)).
+**When there's a repository in front of you, spend a few minutes in it first.** What already exists decides which slice is actually the smallest: half of a proposed skeleton is often already built, and an existing seam makes a different cut cheaper. It also shows which files each candidate slice will touch — how you catch two independent-by-value slices that edit the same code before the merge does. Read the feature's neighbors and any glossary (`GLOSSARY.md` or `CONTEXT.md`), and use the project's own words. Check the rejection knowledge bases too — the repo's `.out-of-scope/` and `~/.agents/out-of-scope/` — because a slice of something already declined needs that reasoning answered before it is cut, not after. Then tell the user in three to five lines what you found — what already exists, the closest pattern, what's missing — before the next question: a misreading caught here costs one reply, and one caught after the cut costs the cut. Skip all this when you arrived from a workflow that already mapped the codebase. Either way this is grounding only — what you find makes the questions specific and never answers them (see [Gotchas](#gotchas)).
 
 **Move on when** you can name the person, the moment they're in, and what they'll be able to do that they can't today. Short of that, ask again.
 
@@ -60,13 +60,14 @@ Take one of two paths based on the feature's size, decided by putting the featur
 
 **The small-feature path** — it's already one slice, so sharpen it into a job story:
 
-- "What's the specific situation the user is in when they need this?"
-- "What do they want to do in that moment, and why does it matter?"
+- "Walk me through the last time this came up — what was going on?"
+- "What was the problem in that moment?" If they name a piece of UI, ask what it would get them.
+- "What gets worse if we don't build this?"
 - "How would you know this is done — something you could demonstrate in 30 seconds?"
 - "Is this actually one thing, or are you sneaking two things in?"
 - "Is there a simpler version that still solves the problem?"
 
-Push on the acceptance criteria: happy path, edge cases, error states. If pushing reveals multiple slices, switch to the large-feature path.
+Push on the acceptance criteria: happy path, edge cases, error states. Each behavior earns its criterion only by surviving the cut test — "if we shipped without it, could you still get the outcome?" — and the guardrails survive however thin the slice gets: data that could be lost or corrupted, an authorization boundary, and whatever makes `Ships when:` demonstrable ([INTERVIEW.md](references/INTERVIEW.md#guardrails)). If pushing reveals multiple slices, switch to the large-feature path.
 
 **The large-feature path** — it holds several slices, so guide the user to find them.
 
@@ -78,6 +79,7 @@ Push on it:
 
 - "Could a user actually do something with that, or is it just plumbing?"
 - "If you shipped only that, what feedback could you get from a real user?"
+- For each behavior in it: "If we shipped without that, could you still get any value?" — the cut test, which the skeleton faces first.
 
 Then work outward:
 
@@ -146,7 +148,7 @@ After the list, give a one-paragraph sequencing rationale.
 
 **Then ask what the list knowingly leaves out** — once, after the sequence has settled, in the user's words rather than yours. Two kinds of answer come back, and they are kept apart:
 
-- **Known Gaps** — something a shipped slice can't do that a user can still run into. "What will someone hit in the first week that this doesn't handle?"
+- **Known Gaps** — something a shipped slice can't do that a user can still run into. "What will someone hit in the first week that this doesn't handle?" A guardrail the user chose to defer goes here too.
 - **Deferred** — something the user wants that isn't cut into this list yet. "What did we leave off that you still want, just not now?"
 
 A third kind comes from the criteria rather than the user's wish list: **Release Gates**, the checks that only a device, a real service, or a deployed environment can settle. Ask "which of these can only be proven once it's running for real?" and move what they name out of the criteria.
@@ -239,7 +241,7 @@ The common case is not a blank page. A slice shipped, or a build ran over its sc
 
 - **Don't race to the deliverable format.** The questions in [Shape the slices](#2-shape-the-slices) are where the work happens; a filled-in template with unexamined answers is worth nothing.
 
-- **Never answer your own questions from what you read in the codebase.** Grounding tells you what exists; it tells you nothing about who needs this or what done looks like. Slices derived from the code describe the code, and the acceptance criteria then assert your assumptions instead of the user's needs.
+- **Never answer your own questions from what you read in the codebase.** Grounding tells you what exists; it tells you nothing about who needs this or what done looks like. Slices derived from the code describe the code, and the acceptance criteria then assert your assumptions instead of the user's needs. When the user asks what you'd do, that is different: answer with your pick and the one reason from what you read, then hand the decision back.
 
 - **Deferred is not where slices go to avoid the two tests.** A wanted piece that can ship alone is a slice, sequenced; one nobody wants is deleted, with the reason ([Re-slicing](#re-slicing-after-something-shipped)). Deferred holds only what is wanted and not yet cut, which carries no order and no commitment.
 
@@ -250,6 +252,7 @@ The common case is not a blank page. A slice shipped, or a build ran over its sc
 | Issue | Solution |
 | --- | --- |
 | The user insists the whole feature is one slice | Ask what they'd ship if the deadline halved. If an answer exists, so does a smaller slice. |
+| Every answer is "we need all of it" | It is being cut along the wrong axis. Ask by workflow step, by user, or by input instead, never by layer ([INTERVIEW.md](references/INTERVIEW.md#if-it-wont-cut-change-the-axis)). |
 | Everything genuinely depends on everything | Usually the skeleton is missing. Find the thinnest path through all the layers, make that slice one, and re-test the rest against it. |
 | Nothing is shippable until a compliance, contract, or launch date clears | That gates the release, not the slices. Slice as normal, ship behind the flag, and record the gate under `## Release Gates`. |
 | A criterion can only be confirmed on a physical device, against a real third-party service, or in a deployed environment | It can't be ticked at merge, so it's a release gate, not a criterion. Move it to `## Release Gates` under the slice's ID, and keep in the slice what a test can show at merge — usually the same behavior against a double. |
@@ -265,12 +268,14 @@ The common case is not a blank page. A slice shipped, or a build ran over its sc
 
 ## References
 
-Read this when you need it, not upfront.
+Read these when you need them, not upfront.
 
+- [INTERVIEW.md](references/INTERVIEW.md) — wording the questions so every cut is the user's: what breaks without a behavior, the cut test, the guardrails no cut removes, changing the axis when nothing cuts, recommending when asked, and job-story craft
 - [EXAMPLES.md](references/EXAMPLES.md) — one epic sliced end to end with its sequencing rationale, one small feature sharpened into a single job story, a build order caught pretending to be a slice list, criteria pulled back to the slice's altitude, and the Release Gates, Known Gaps and Deferred sections that close a list, with their `Addressed by:` links
 
 ## Attribution
 
 - [thoughtbot/rails-consultant](https://github.com/thoughtbot/rails-consultant/tree/main/skills/slice) - slice, MIT
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/slice) - slice, MIT
 - Alistair Cockburn, *Crystal Clear* — the walking skeleton
 - Alan Klement, "Replacing the User Story with the Job Story" — job stories

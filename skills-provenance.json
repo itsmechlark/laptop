@@ -745,6 +745,17 @@
           "reviewed": "2026-08-22",
           "note": "Recorded retroactively — the origin source, per commit b6c9cd4. Diverged since: 1dc2ea3 rewrote it and dropped upstream's codebase-grounding fan-out step, which is why feature-dev carries no 'stand down' note for it. Diverged further on 2026-08-23: the rewrite to the agent-skills spec added Troubleshooting, a references/EXAMPLES.md, a capture step, a re-slicing entry point, and a rollout-flag gotcha citing this payload's own AGENTS.md, and restored a lightweight (non-fan-out) form of upstream's codebase grounding. Local divergence, not a reconcile — ref unchanged. INITIAL PIN."
         },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/slice",
+          "relationship": "adapted",
+          "license": "MIT",
+          "ref": "9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35",
+          "reviewed": "2026-12-15",
+          "note": "INITIAL PIN. Interview technique only, in references/INTERVIEW.md with pointers from SKILL.md: asking what breaks without a behavior rather than whether to keep it, naming the file read in the question, the per-behavior cut test, the three guardrails no cut removes, changing the axis when nothing cuts, recommending when asked, telling the user what recon found before the next question, and the job-story craft (no persona, a concrete last time, motivation as a problem rather than UI, outcome as what gets worse). DELIBERATE DIVERGENCE: upstream cuts one slice and writes it as a SPEC to docs/specs/; that is draft-spec's job here, and this skill keeps its multi-slice list. A deferred guardrail becomes a Known Gaps entry instead of an Owed section. Not taken: the single-slice SPEC template and its Where to look paths (lists here carry no paths), refusing to draft without the interview, Given/when/then as the required criteria form, and the two-round floor rule, which the existing pushed-twice troubleshooting row covers."
+        },
         { "origin": "Alistair Cockburn, Crystal Clear — walking skeleton", "type": "book", "relationship": "inspired-by" },
         { "origin": "Alan Klement, Replacing the User Story with the Job Story", "type": "article", "relationship": "inspired-by" }
       ]
