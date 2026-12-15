@@ -660,6 +660,15 @@
           "url": "https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html",
           "relationship": "inspired-by",
           "note": "Recorded retroactively, same gap as the Conventional Commits entry. Source of the imperative-mood subject, the 50/72 targets, and the blank-line subject/body split."
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/commit",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: commit only what this session produced, treat a change you cannot trace as not yours, and name what was left out in the report."
         }
       ]
     },

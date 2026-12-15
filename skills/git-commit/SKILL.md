@@ -50,8 +50,10 @@ Read the diff for the *why*, not just the *what* — you're about to explain it 
 
 Aim for **atomic commits**: each commit is one complete, coherent change that stands on its own. There's no mechanical rule for how many commits that is — it depends on what the work actually is.
 
+**First decide what is yours to commit.** The tree can hold more than the work you were asked to commit: a file the user is mid-way through editing, a scratch script, a log, a debug tweak from another session. Commit what this session produced, or what the user named. A change you can't trace to either isn't yours: leave it unstaged and name it in the report, so it reads as a decision rather than an oversight. Leaving one out costs a follow-up commit; sweeping one in ships someone's half-finished work under the wrong message, and it is far harder to pull back out of history than to add later. When the user says "commit everything", everything is theirs to vouch for — but still stop on anything that looks like a secret.
+
 - **One commit when the changes tell one story.** A feature — model, migration, controller, view, tests — is *one* logical change even across many files. Splitting it into "add migration" / "add model" / "add tests" produces individually broken commits.
-- **Separate commits when the work is genuinely independent:** distinct review comments (one each), unrelated cleanups sitting in the tree together, a bug fix made alongside feature work (the fix is its own commit), a dependency bump plus the feature that needed it.
+- **Separate commits when the work is genuinely independent:** distinct review comments (one each), unrelated cleanups you made alongside the main change, a bug fix made alongside feature work (the fix is its own commit), a dependency bump plus the feature that needed it.
 - **The test:** if someone reverted one part, would the rest still make sense? If yes, they're separate commits. If reverting one would leave the others broken, they belong together.
 - When in doubt, prefer fewer, larger commits over many tiny ones — an over-split history is harder to read.
 - **Cleanup of the old path is its own commit, sequenced last.** When a change adds a new path and retires an old one, don't delete the old code in the same commit that introduces the new — the mix confuses review, makes a rollback ambiguous, and buries the removal. Land the new path first; let the old one die in a separate commit (or its own PR) once the replacement is live. The `pull-request` skill applies the same principle at the PR level — cleanup ships as the last PR in a split.
@@ -80,7 +82,7 @@ Confirm the commits are what you meant before describing them. `git log --onelin
 - `git show --stat HEAD` (per new commit) — the files that actually went in
 - `git status` — clean, or holding exactly the changes you deliberately left uncommitted
 
-Then show the result — `git log --oneline` of the new commits is usually enough — so the user can see how you grouped and worded things. If you made a judgment call worth knowing about ("split the bug fix out from the feature", "left the vendor bump uncommitted"), say so in a sentence.
+Then show the result — `git log --oneline` of the new commits is usually enough — so the user can see how you grouped and worded things. If you made a judgment call worth knowing about ("split the bug fix out from the feature", "left the vendor bump uncommitted"), say so in a sentence. List every change you left out because it wasn't yours, by path.
 
 ### Rewriting an existing commit
 
@@ -200,3 +202,4 @@ docs: fix typo in installation instructions
 - [Build Wide, Ship Narrow (Adapt)](https://adapt.com/blog/build-wide-ship-narrow)
 - [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 - Tim Pope, [A Note About Git Commit Messages](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html) — the imperative subject, the 50/72 targets, and the blank-line split
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/commit) - commit, MIT
