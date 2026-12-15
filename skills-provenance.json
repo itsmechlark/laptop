@@ -679,6 +679,15 @@
           "type": "web",
           "url": "https://adapt.com/blog/build-wide-ship-narrow",
           "relationship": "inspired-by"
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/diff-explainer",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: never invent a rationale nobody recorded, and name the dead end that was tried and failed. Not taken: the HTML walkthrough artifact."
         }
       ]
     },

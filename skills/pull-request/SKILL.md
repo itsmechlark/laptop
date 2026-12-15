@@ -73,7 +73,7 @@ Read your own body once before posting:
 - No unmerged sibling PR edits the same files — or if one does, the merge order is in Risks & rollout and the PR is opened as a draft.
 - Every criterion checked and every spec marked `done` is backed by the diff, not by the PR being finished.
 - Every reference in the title and body points at something the reviewer can open — no slice or spec labels, no local paths, no "as discussed" ([Write only what the reviewer can open](#write-only-what-the-reviewer-can-open)).
-- Nothing fabricated: no invented issue link, reviewer, label, screenshot, or test you didn't write.
+- Nothing fabricated: no invented issue link, reviewer, label, screenshot, test you didn't write, or rationale nobody recorded.
 - The whole body reads in under a minute.
 
 ### 5. Record what shipped on the spec and slice
@@ -149,7 +149,9 @@ A change earns a bullet only when the diff alone would leave a reviewer guessing
 
 - **Observable behavior** — what now works, fails, or responds differently for a user or a caller.
 - **A contract** — API shape, serializer payload, DB schema, public interface, flag, or config that a consumer depends on.
-- **A non-obvious decision** — why this approach and not the one a reviewer would expect. Name the alternative you rejected.
+- **A non-obvious decision** — why this approach and not the one a reviewer would expect. Name the alternative you rejected. When you tried it and it failed, say how ("a unique index rejected the backfill's duplicate rows"): the dead end answers the reviewer's first suggestion before they make it.
+
+**Never invent the why.** A plausible rationale that is wrong is worse than none, because the reviewer approves on it. Take the reason from the session that wrote the code, the commit messages, the linked issue, or the author — and when none of them records it, ask, or leave the decision unexplained rather than reconstructing a reason from the code. A reason inferred from the code always agrees with the code.
 
 Everything else is carried by the diff and stays out: file-by-file narration, renames and mechanical refactors, test and fixture edits (those belong in Testing), formatting, generated files, dependency bumps made in service of the above, and process notes ("added a changeset", "addressed review feedback"). The exception is a PR whose purpose is a dependency or security fix: there the bump is the change, so the Summary carries the advisory (ID, severity, how it reaches the project) and what the fix leaves open, following the vulnerability-fix body in the `git-commit` skill's [VULNERABILITY-FIXES.md](../git-commit/references/VULNERABILITY-FIXES.md).
 
@@ -267,3 +269,4 @@ What's specific to a PR body is the reader's position: they have the diff and do
 ## Attribution
 
 - [Build Wide, Ship Narrow (Adapt)](https://adapt.com/blog/build-wide-ship-narrow)
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/diff-explainer) - diff-explainer, MIT
