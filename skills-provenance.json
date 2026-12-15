@@ -244,6 +244,24 @@
           "license": "MIT",
           "ref": "9807306250b2fa86886568be3a6d40cefabe5b4a",
           "reviewed": "2026-08-22"
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/plain-english",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: the newcomer register in references/NEWCOMER.md (the job first, one analogy and where it breaks, plain words before the real name, real values, the six drawing shapes, the jargon pass). Not taken: dispatching three research subagents, since explain already runs forked."
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/visualize",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35: picking the product diagram shape (state flow, decision table, sequence) from the code traced rather than the subject, one shape per answer, and listing what the code allows that nobody would want under Worth asking about. Not taken: Mermaid output; the box-drawing convention in FLOW-DIAGRAM.md stays."
         }
       ]
     },

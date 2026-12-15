@@ -12,7 +12,7 @@ Hand someone a working mental model of code they have to navigate — what it do
 
 Subject: `$ARGUMENTS`. Empty means the subject is whatever the conversation is already looking at; when there is nothing to take, ask which file or flow before researching anything. Otherwise do the research and deliver the whole explanation in one pass — there is no round trip to ask which mode was meant.
 
-There are two readers, an engineer (the default) and a product person. The research is identical for both; only the delivery differs.
+There are three readers: an engineer (the default), a newcomer with no foothold in the subject, and a product person. The research is identical for all three; only the delivery differs.
 
 ## When to use this skill
 
@@ -29,9 +29,13 @@ There are two readers, an engineer (the default) and a product person. The resea
 
 ## Pick the reader
 
-You cannot ask who is reading, so decide from the request. **Default to the engineer.** Use the product register only when the request is phrased around what customers, guests, or staff do rather than around code, or asks outright for plain or non-technical language ("for a PM", "no code please", "does the product support…"), and names no code identifier. Any file path, class, or method name in the request means engineer, whatever else it says, and a bare "how does checkout work?" with no such signal stays engineer too. When the signals conflict or are thin, stay with the engineer.
+You cannot ask who is reading, so decide from the request, checking in this order and stopping at the first that fits:
 
-The product register changes what the reader sees, not what you do: trace the code, read the history, follow the indirection. [Product register](#product-register) below says how to deliver it.
+1. **Newcomer** — the reader says they have never met the subject ("I've never touched this", "what even is `sidekiq`?", "explain it like I'm new to it"), or asks what a tool, library, or domain word *is* in this codebase rather than what one piece of it does. A code identifier in the request doesn't rule this out: the newcomer is technical, just not here yet. An engineer who already knows the area and wants one method traced is not a newcomer.
+2. **Product** — the request is phrased around what customers, guests, or staff do rather than around code, or asks outright for plain or non-technical language ("for a PM", "no code please", "does the product support…"), and names no code identifier.
+3. **Engineer** — everything else, and the default. Past the newcomer check, any file path, class, or method name in the request means engineer whatever else it says, and a bare "how does checkout work?" with no signal stays engineer too. When the signals conflict or are thin, stay with the engineer.
+
+A register changes what the reader sees, not what you do: trace the code, read the history, follow the indirection. [Newcomer register](#newcomer-register) and [Product register](#product-register) below say how to deliver each.
 
 ## Pick the mode from the subject
 
@@ -77,12 +81,16 @@ Then deliver a **diagram** and a **summary**:
    - **Branching logic** — the conditions that choose the path: feature flags, state checks, validations, guard clauses, authorization.
    - **Side effects** — everything with consequences outside the flow: jobs enqueued, mail sent, external APIs called, broadcasts, cache and state writes. This is the section someone reads before touching the code.
 
+## Newcomer register
+
+For a reader with no foothold, the four-section and diagram-plus-summary shapes assume too much. Deliver one short explanation instead, whatever the mode: the job it does, one everyday analogy and where it breaks, the mechanism anchored to something they already know, real values from this repo, at least one drawing, and the holes you couldn't close — roughly thirty lines of prose. Introduce each real name once, after the plain version, so they can search for it. How to research it, the drawing shapes, and the final jargon pass: [NEWCOMER.md](references/NEWCOMER.md).
+
 ## Product register
 
 For a product reader, every sentence is in outcome language: what a person can do, what they see, what the business gets. Never show them a file path, a class or method name, an HTTP verb or route, a command, a library name, or a skill name. Name entry points by what a person does ("a guest taps Cancel in the booking widget"), not by route or job. The translation table and a worked example are in [PRODUCT.md](references/PRODUCT.md).
 
 - **Code explanation** keeps *What it does*. *How it does it* becomes **The steps, in order**. *Patterns and conventions* is dropped; it only matters to engineers. *What to watch out for* becomes **Limits and surprises**: settings that vary per customer, timing, and what happens elsewhere (emails, charges).
-- **Flow explanation** keeps the diagram, with entry points named as user actions and decisions phrased as business questions. The summary becomes **Ways it starts**, **What decides the outcome** (business rules, settings, permissions), and **What else happens** (emails, charges, notifications, other systems told).
+- **Flow explanation** keeps the diagram, with entry points named as user actions and decisions phrased as business questions — unless the code is mostly conditions that together decide one outcome, or hand-offs between people and systems, where a decision table or a sequence carries it better ([PRODUCT.md](references/PRODUCT.md#diagrams) picks the shape). Draw what the code does, not the tidy path: a move the code allows that nobody would want stays in the picture, and goes under **Worth asking about**. The summary becomes **Ways it starts**, **What decides the outcome** (business rules, settings, permissions), **What else happens** (emails, charges, notifications, other systems told), and, when there is any, **Worth asking about** — at most three things the reader may not expect: a gap, a rule that fires every night, an email promising the wrong date, a case the code leaves undecided.
 - **Product answer** is four parts: **Answer** (yes, no, or "depends on …", first and in one sentence), **When and how**, **Limits and exceptions**, **What I couldn't confirm**.
 - **Completeness still applies.** "Ways it starts" is the same every-entry-point claim, so run the same search; a product reader cannot spot the path you left out.
 - **Say what you could not confirm.** Behavior that lives in another service, varies by customer configuration, or cannot be read off the code is reported as "I couldn't confirm whether…", never stated as a product fact.
@@ -109,13 +117,18 @@ Clear and direct. You are translating, not teaching and not judging: no hedging,
 
 For a product reader, talk the way a good PM talks to a colleague: short sentences, the business's own words, no engineering shorthand.
 
+For a newcomer, teaching is the job, but only as far as this repo needs: explain the concept where the code leans on it and stop there, with no tutorial on the general case.
+
 ## References
 
 Read these when they apply, not upfront.
 
 - [FLOW-DIAGRAM.md](references/FLOW-DIAGRAM.md) — what the diagram shows, the box-drawing conventions, and a worked example of a full flow explanation
-- [PRODUCT.md](references/PRODUCT.md) — for a product reader: the product words for every technical finding, diagram conventions, and a worked example
+- [PRODUCT.md](references/PRODUCT.md) — for a product reader: the product words for every technical finding, picking the diagram's shape, and a worked example
+- [NEWCOMER.md](references/NEWCOMER.md) — for a reader with no foothold: finding this repo's version, the analogy and its limit, the drawing shapes, and the jargon pass
 
 ## Attribution
 
 - [thoughtbot/rails-consultant](https://github.com/thoughtbot/rails-consultant/tree/main/skills/explain) - explain, MIT
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/plain-english) - plain-english, MIT
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/visualize) - visualize, MIT

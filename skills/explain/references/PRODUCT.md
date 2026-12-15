@@ -20,7 +20,17 @@ Use the project's glossary vocabulary for domain terms, never a code identifier 
 
 ## Diagrams
 
-The box-drawing conventions in [FLOW-DIAGRAM.md](FLOW-DIAGRAM.md) apply unchanged, with two differences: entry points are named as user actions rather than as a verb and path, and decision points are business questions ("Is the booking within 24 hours?"). Actions are short plain phrases. No route, class, or job name appears in the diagram.
+Pick the shape from the code you traced, not from the subject or the wording of the question — billing code can be any of these. While you trace, keep three lists: every condition and what it leads to, every hand-off (who or what asks whom, and what comes back), and every status a record can hold and what moves it there. The longest list is the shape:
+
+| The code is mostly | Draw |
+| --- | --- |
+| One record moving between statuses | A state flow, per [FLOW-DIAGRAM.md](FLOW-DIAGRAM.md) — the default |
+| Conditions that together decide one outcome | A decision table: one column per condition, the last column the outcome, one row per combination the code distinguishes, with real values ("2 hours", "$49") |
+| Hand-offs between people or systems, in order | A sequence: a numbered list of who tells whom what, with what comes back on each step |
+
+Only when two lists are about even does the question break the tie. One shape per answer — a reader handed a diagram and a table has to work out which one is the answer. A question about a change gets the same shape twice, before and after, or one picture with the changed parts marked.
+
+For the state flow, the box-drawing conventions in [FLOW-DIAGRAM.md](FLOW-DIAGRAM.md) apply unchanged, with two differences: entry points are named as user actions rather than as a verb and path, and decision points are business questions ("Is the booking within 24 hours?"). Actions are short plain phrases. In every shape, no route, class, or job name appears, and groupings appear only where the code names them — boxing things into areas the code doesn't have is a domain model, not a description.
 
 ## Worked example: a product answer
 
