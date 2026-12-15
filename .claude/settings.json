@@ -711,6 +711,7 @@
         "~/.agents/slices",
         "~/.agents/adr",
         "~/.agents/handoffs",
+        "~/.agents/traces",
         "~/.asdf",
         "~/.tool-versions",
         "~/.rvm",

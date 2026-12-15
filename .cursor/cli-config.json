@@ -18,7 +18,8 @@
       "Write(~/.agents/prds/**)",
       "Write(~/.agents/slices/**)",
       "Write(~/.agents/adr/**)",
-      "Write(~/.agents/handoffs/**)"
+      "Write(~/.agents/handoffs/**)",
+      "Write(~/.agents/traces/**)"
     ],
     "deny": [
       "Read(**/.env)",

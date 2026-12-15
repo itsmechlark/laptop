@@ -160,18 +160,25 @@ root. Superseded rather than overwritten, so the chain survives a previous
 agent having been wrong
 ([ADR 0016](docs/adr/0016-handoffs-are-a-dated-artifact.md)).
 
+**Trace**:
+The dated record of what one scenario did on one development run, every step
+marked `ran`, `read`, or `stubbed`, written by `trace` to `docs/traces/` or to
+the `traces` global root. A re-run supersedes the earlier trace rather than
+overwriting it, so two runs can be compared
+([traces fall back to a global root](docs/adr/20261215182109-traces-fall-back-to-a-global-root.md)).
+
 **Opt-in directory**:
 The repository directory an authored artifact needs — `lore/`, `docs/specs/`,
-`docs/adr/`, `.out-of-scope/`. Its existence is the repository's consent to hold
-that artifact; a skill never creates one unasked, and writes to the matching
-global root under `~/.agents/` instead. Creating it on the user's say-so is a
+`docs/adr/`, `docs/traces/`, `.out-of-scope/`. Its existence is the
+repository's consent to hold that artifact; a skill never creates one unasked,
+and writes to the matching global root under `~/.agents/` instead. Creating it on the user's say-so is a
 different act, and a fine one
 ([ADR 0014](docs/adr/0014-fall-back-to-a-global-home-when-the-repo-has-not-opted-in.md)).
 
 **Global root**:
 The per-artifact fallback directory under `~/.agents/` — `lore`, `specs`,
-`plans`, `prds`, `slices`, `adr`, `handoffs`, and `out-of-scope` — holding what
-a repository that has not opted in would otherwise have taken. Flat and shared
-across projects, so each artifact records `metadata.repo`: the repository's
-name, never a path. `~/.agents/standup/` sits beside them but is not one: the
+`plans`, `prds`, `slices`, `adr`, `handoffs`, `traces`, and `out-of-scope` —
+holding what a repository that has not opted in would otherwise have taken.
+Flat and shared across projects, so each artifact records `metadata.repo`: the
+repository's name, never a path. `~/.agents/standup/` sits beside them but is not one: the
 journal has no repository directory to fall back from.

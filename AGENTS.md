@@ -198,7 +198,7 @@ Both CI jobs enforce these; detail is in
   something".
 - A worktree or fresh checkout has no `.agents/local/` overlay links; re-run
   `mac`'s linking block to restore them. CI never sees the overlay.
-- The nine `~/.agents/` state directories are real directories, not links,
+- The ten `~/.agents/` state directories are real directories, not links,
   because Codex's sandbox rejects symlinked writable roots
   ([ADR 0008](docs/adr/0008-provision-agent-state-as-real-directories.md)).
 - Those directories other than `standup` are fallbacks: a skill writes into a

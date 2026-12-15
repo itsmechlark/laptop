@@ -298,7 +298,7 @@ symlink_path "$PROJECT_DIR/agents" "$AGENTS_GLOBAL_DIR/agents"
 #
 # Migrate existing symlinks from the old provisioning (ADR 0004): remove the
 # symlink, create a real directory, and move any existing content over.
-for dir in standup out-of-scope lore specs plans prds slices adr handoffs; do
+for dir in standup out-of-scope lore specs plans prds slices adr handoffs traces; do
   path="$AGENTS_GLOBAL_DIR/$dir"
   if [ -L "$path" ]; then
     old="$(readlink "$path")"

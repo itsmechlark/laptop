@@ -32,7 +32,7 @@ This file holds cross-cutting, always-on standards, plus three kinds of material
 
 ```sh
 repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
-grep -rl "repo: $repo" ~/.agents/{lore,specs,plans,prds,slices,adr,out-of-scope}/ 2>/dev/null
+grep -rl "repo: $repo" ~/.agents/{lore,specs,plans,prds,slices,adr,traces,out-of-scope}/ 2>/dev/null
 ```
 
 Read what it returns as this repo's own history, filed elsewhere. `~/.agents/out-of-scope/` also holds `scope: cross-repo` policy, which names no repo and applies everywhere.

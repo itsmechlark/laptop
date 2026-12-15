@@ -112,8 +112,9 @@ linking; check for stray `.backup` files if a link looks wrong.
 | `~/.bin/srt` | `bin/srt` |
 | `~/.bin/trivy` | `bin/trivy` |
 
-`mac` also provisions nine real directories under `~/.agents/` — `standup`,
-`out-of-scope`, `lore`, `specs`, `plans`, `prds`, `slices`, `adr`, `handoffs` —
+`mac` also provisions ten real directories under `~/.agents/` — `standup`,
+`out-of-scope`, `lore`, `specs`, `plans`, `prds`, `slices`, `adr`, `handoffs`,
+`traces` —
 not symlinks, because Codex's Seatbelt sandbox rejects symlinked writable roots
 ([ADR 0008](adr/0008-provision-agent-state-as-real-directories.md)).
 

@@ -356,6 +356,21 @@
         }
       ]
     },
+    "trace": {
+      "sources": [
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/trace",
+          "relationship": "adapted",
+          "license": "MIT",
+          "ref": "9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35",
+          "reviewed": "2026-12-15",
+          "note": "INITIAL PIN. Kept: the development-environment run, ran/read/stubbed marks on every step, real values from one run, the sequence drawing, Surprises and Holes, reading every captured outbound body, stubbing destructive steps, performing held jobs one level at a time, and leaving the tree as found. Rewritten in this repo's skill format, with the running notes in references/RUNNING.md and the skeleton in templates/TRACE.md. DELIBERATE DIVERGENCE: anything that reaches a person or costs money is stubbed unless development routes it to a catcher or test mode, where upstream lets outside calls go out; inputs use reserved values; rows left in the development database are listed; the trace goes to docs/traces/ only when the repo already has that directory, otherwise to ~/.agents/traces/ with metadata.repo (upstream always creates the directory), as a dated file with ADR 0013 frontmatter that a re-run supersedes rather than overwrites; it is slash-only via disable-model-invocation with a matching body guard; and Phoenix notes were added beside the Rails and Node ones."
+        }
+      ]
+    },
     "triage": {
       "sources": [
         {
