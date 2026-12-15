@@ -101,6 +101,19 @@ changes** (e.g. "new SSRF example added", "reworded threat-model intro"). This
 list is what you ask about next. If the diff is empty (upstream moved but this
 path didn't), there is nothing to port — go straight to step 7 and bump `ref`.
 
+**A `path` deleted upstream is not a change to port.** When the diff only
+removes the path, look for where it went. Find the commit that removed it
+(`git -C "$tmp" log --oneline <ref>..<upstream_head> -- "<path>"`), then show
+that commit with no pathspec (`git -C "$tmp" show --stat -M <commit>`), since
+a pathspec on the old path hides the new side of a rename: a rename reads
+`old => new`. A retirement usually names its replacement in the commit
+message or a changelog. A rename re-points `path` and diffs again from there. A retirement
+leaves nothing in this source to port, so ask the user whether to bump `ref`
+and record the removal in the `note`, and repair the subject's Attribution
+link, which now 404s: point it at the repository root. Anything worth taking
+from the replacement is a different path, so record it as its own
+`inspired-by` source rather than folding it into this one.
+
 **A directory `path` fans out across subjects.** Where several rules pin the
 same directory, one upstream diff has to be triaged by layer before you ask:
 a change to upstream's controller guidance belongs in `rails-controller.md`,
