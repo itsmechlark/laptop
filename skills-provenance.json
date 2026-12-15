@@ -247,9 +247,9 @@
           "path": "skills/feature-dev",
           "relationship": "adapted",
           "license": "MIT",
-          "ref": "9807306250b2fa86886568be3a6d40cefabe5b4a",
-          "reviewed": "2026-08-22",
-          "note": "Recorded retroactively. Commit b6c9cd4 states the adaptation ('Adapted from thoughtbot's rails-consultant skills') and deliberately kept it out of skills-lock.json, but no provenance entry replaced it — the same gap 48e467f found for explain. Reconciled through this ref: upstream's 'what already exists' grounding note and its sharper Socratic warning are ported; its /code-review --fix instruction is deliberately not, since this payload's code-review is a first-party skill that reports rather than fixes."
+          "ref": "9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35",
+          "reviewed": "2026-12-15",
+          "note": "Recorded retroactively. Commit b6c9cd4 states the adaptation ('Adapted from thoughtbot's rails-consultant skills') and deliberately kept it out of skills-lock.json, but no provenance entry replaced it — the same gap 48e467f found for explain. Reconciled through 9807306: upstream's 'what already exists' grounding note and its sharper Socratic warning are ported; its /code-review --fix instruction is deliberately not, since this payload's code-review is a first-party skill that reports rather than fixes. Upstream then deleted skills/feature-dev in its 2.0.0 swap to a stack-agnostic set (ce8ab68, 2026-11-06), naming /slice then /ship as the nearest replacement. Nothing in a deletion applies, so ref moves to the head that confirmed it, and the Attribution links the repository root because the old path 404s. This skill is not rebased onto ship: its unattended Workflow fan-out, a commit per step, an auto-opened draft PR, and auto-applying only Defects and Compatibility findings each contradict a recorded local decision (one atomic commit, stop before the PR, fix every worthwhile finding). What was taken from ship is its own inspired-by source below."
         },
         {
           "origin": "anthropics/claude-plugins-official",
@@ -268,6 +268,15 @@
           "relationship": "inspired-by",
           "license": "Apache-2.0",
           "note": "Its code-explorer agent closes with 'Always include specific file paths and line numbers' and mandates an entry-point-through-layers trace; code-architect asks for patterns cited at file:line. That discipline is the explorer return contract in PHASES.md Phase 2 — fan-out already requires one contract per dispatch but never says what an exploration's should be, so the local rule that nothing an agent reports is true until you check it had no cheap way to be checked. Deliberately not taken: the code-explorer and code-architect agent types themselves (plugin-scoped, and this payload ships to Codex and Cursor, where fan-out is the portable seam), and the Architecture Design phase. That phase's 2-3 candidate approaches with trade-offs and a recommendation already exist as brainstorming's architectural path, which feature-dev Phase 1 routes to and which also covers the rollout and migration shape upstream omits; its full-blueprint output is draft-plan, which SKILL.md rejects as ceremony for work built in-session; and an up-front blueprint pre-commits the internal structure Phase 4's outside-in TDD exists to discover. Upstream also instructs code-architect to 'make confident architectural choices rather than presenting multiple options' while launching two or three of them to present multiple options, so the variety is assigned by the orchestrator rather than discovered."
+        },
+        {
+          "origin": "thoughtbot/rails-consultant",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/rails-consultant",
+          "path": "skills/ship",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Upstream's replacement for its removed feature-dev. Two ideas taken on 2026-12-15. First, Tidy's rule that something other than the agent that made an edit checks it stayed in bounds: PHASES.md Phase 5 now compares `git status --short` before and after the simplifier and restores any non-test file outside the slice. Second, the hand-back's leading 'Needs you' line, which now opens Phase 7. Deliberately not taken: Tidy's ban on touching test files, since the simplifier agent may edit the tests that pin its target and Phase 5 reads a changed assertion as a behavior change instead; and its +5-line cap, which LEANNESS.md's production budget already covers for the whole slice."
         }
       ]
     },
