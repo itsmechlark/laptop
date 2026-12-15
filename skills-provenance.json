@@ -623,6 +623,17 @@
           "ref": "84fdeffd12f2ee307994d1eb6feb48173b6e0502",
           "reviewed": "2026-08-10"
         },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/preparatory-refactor",
+          "relationship": "adapted",
+          "license": "MIT",
+          "ref": "9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35",
+          "reviewed": "2026-12-15",
+          "note": "INITIAL PIN. Folded into codebase-design as references/PREPARING.md rather than shipped as its own skill. Kept: identify-only, the naive-diff sketch written before the tells are read, the site/prior-art/safety-net recon, zero to three behavior-preserving moves scored with an 80 cutoff, judging by files, call sites, and the shape of the feature's diff rather than line counts, the per-move report with Covered by, the five tells, and the notes on cleanups, repo shapes, no-op seams, and one seam. DELIBERATE DIVERGENCE: recon names the explainer agent rather than Explore and reuses codebase-design's change-history step for prior art; a spec's Evidence citations replace upstream's Where to look section; the hand-off commits each move alone, typed refactor, before the feature goes to tdd, and an assertion the move needed changed sends it back to the feature; feature-dev runs the pass in Phase 3 and makes agreed moves at the start of Phase 4."
+        },
         { "origin": "David L. Parnas, On the Criteria To Be Used in Decomposing Systems into Modules (1972)", "type": "paper", "relationship": "inspired-by" },
         { "origin": "Abelson & Sussman, Structure and Interpretation of Computer Programs", "type": "book", "relationship": "inspired-by" },
         { "origin": "Eric Evans, Domain-Driven Design", "type": "book", "relationship": "inspired-by" },

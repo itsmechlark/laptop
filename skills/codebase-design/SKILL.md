@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Design deep modules — find the secret worth hiding, place the seam on a domain contour, and price the change before making it. Use when asked where some logic should live, whether a class or module is doing too much, whether to split or merge files, whether an abstraction or a layer of indirection is still earning its keep, how to make code testable without reaching past its interface, or when another skill needs the deep-module vocabulary.
+description: Design deep modules — find the secret worth hiding, place the seam on a domain contour, and price the change before making it. Use when asked where some logic should live, whether a class or module is doing too much, whether to split or merge files, whether an abstraction or a layer of indirection is still earning its keep, how to make code testable without reaching past its interface, what to refactor first so a planned feature becomes an easy change, or when another skill needs the deep-module vocabulary.
 argument-hint: "[module, file, or cluster to design]"
 ---
 
@@ -16,6 +16,7 @@ Depth is the *shape* of a good module. It is not how you find one — that's **v
 - Looking for deepening opportunities: a cluster of shallow modules that should be one
 - Deciding where a seam goes, or whether a seam earns its place at all
 - Making code more testable, or more navigable for an agent working with finite context
+- Before building a feature: which behavior-preserving move, made first, would turn it into a small, obvious change — [PREPARING.md](references/PREPARING.md)
 - Another skill needs the deep-module vocabulary (**secret**, **seam**, **depth**, **closure**) to name what it's designing
 
 Not for recording a decision once it holds still — hand that to `domain-modeling` for the glossary or an ADR. Not for driving the implementation once the interface exists — that's `tdd`, with the interface as the test surface.
@@ -149,7 +150,9 @@ A design recommendation, not an essay. In this order:
 5. **What you rejected**, including doing nothing.
 6. **The handoff** — `tdd` to implement it, `domain-modeling` to record the vocabulary or the ADR once it holds still.
 
-**This skill designs interfaces; it does not implement them.** Sketch the interface and the call site, and stop there. If the user asks for the refactor itself, hand over to `tdd` rather than editing production code from here — a restructure with no failing test demanding it is exactly the change nobody can review.
+A preparatory pass hands back its moves instead, in the shape [PREPARING.md](references/PREPARING.md#5-report) gives.
+
+**This skill designs interfaces; it does not implement them.** Sketch the interface and the call site, and stop there. If the user asks for the refactor itself, hand over to `tdd` rather than editing production code from here — a restructure with no failing test demanding it is exactly the change nobody can review. A preparatory move is the one restructure without a failing test, and it is made outside this skill too: alone, on a green suite, before the feature ([PREPARING.md](references/PREPARING.md#hand-it-on)).
 
 ## Gotchas
 
@@ -174,10 +177,12 @@ Read these as needed for the task in hand, not all upfront — each is self-cont
 - [COMPOSITION.md](references/COMPOSITION.md) — composable interfaces: closure, additivity, and when composability beats depth.
 - [DEEPENING.md](references/DEEPENING.md) — deepening a cluster given its dependencies: dependency categories, seam placement, pricing, and replace-don't-layer testing.
 - [DESIGN-IT-TWICE.md](references/DESIGN-IT-TWICE.md) — exploring alternative interfaces: spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+- [PREPARING.md](references/PREPARING.md) — preparatory refactoring: sketch a feature's naive diff, then name the behavior-preserving moves that would shrink it before it is built.
 
 ## Attribution
 
 - [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design) - codebase-design, MIT
+- [thoughtbot/the-process](https://github.com/thoughtbot/the-process/tree/main/skills/preparatory-refactor) - preparatory-refactor, MIT
 - David L. Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules*
 - Abelson & Sussman, *Structure and Interpretation of Computer Programs*
 - Eric Evans, *Domain-Driven Design*

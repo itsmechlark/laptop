@@ -6,7 +6,7 @@
   {"query": "DepositCalculator takes 9 keyword args and half are only used by one caller. what should its interface be?", "should_trigger": false},
   {"query": "i can't test the availability logic without booting the whole rails stack. how do i reshape it so i can?", "should_trigger": false},
   {"query": "we have to change six files every time the pricing rules change. what's the underlying problem?", "should_trigger": false},
-  {"query": "should webhook retry logic be its own class, or does it belong on the dispatcher?", "should_trigger": false},
+  {"query": "before i add waitlist notifications to the booking flow, is there a refactor i should do first so the feature itself is a small change?", "should_trigger": false},
   {"query": "is adding a repository layer here worth the indirection, or am i just adding hops?", "should_trigger": false},
   {"query": "we use 'hold' and 'lock' interchangeably across the reservation code and it's confusing everyone. sort out the terminology", "should_trigger": true},
   {"query": "write an ADR for keeping availability in postgres instead of redis", "should_trigger": true},
