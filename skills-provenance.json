@@ -356,6 +356,21 @@
         }
       ]
     },
+    "rubber-duck": {
+      "sources": [
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/rubber-duck",
+          "relationship": "adapted",
+          "license": "MIT",
+          "ref": "9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35",
+          "reviewed": "2026-12-15",
+          "note": "INITIAL PIN. Kept: reflecting back without summarizing, not reading ahead, naming the assumption rather than ruling on it, questioning judgments while answering facts, no praise, refusing a verdict once then giving it on a second ask, stepping out of role only for real harm, the read-only checker answering one question in the user's words, and writing down only the user's conclusions at the end. Rewritten in this repo's skill format. DELIBERATE DIVERGENCE: upstream's agents/checker.md fragment became templates/checker-prompt.md with placeholders for the question, the code state, and the starting point; hand-offs name this repo's siblings (code-review, grilling, explain, slice, tdd, the user-started trace for runtime questions, and domain-modeling or lore for keeping the conclusions); upstream dispatches the checker to Claude Code's Explore, but an excerpt-sampling explorer is the wrong type for whole-file reading (the cold-read skill's rule), so it goes to a fresh whole-file reader, preferably one without write tools; hosts without subagents check inline and say so; the description no longer claims requests that ask for a verdict, which belong to code-review."
+        }
+      ]
+    },
     "trace": {
       "sources": [
         {

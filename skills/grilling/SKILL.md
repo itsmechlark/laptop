@@ -21,6 +21,7 @@ Subject to grill: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 - Not for choosing what to build while the approach is still open — that's `brainstorming`; read and follow its `SKILL.md`
 - Not for writing an already-settled design up as a document — that's `draft-spec`, or `draft-plan` for the task-by-task version of one. "Plan" here means a proposed course of action to argue with, never an implementation plan to author
 - Not for evaluating code that already exists — that's `code-review`
+- Not for being a listener while the user reasons it out themselves — that's `rubber-duck`, which follows their thread where this one drives
 
 ## How to grill
 

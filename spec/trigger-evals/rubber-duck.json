@@ -1,0 +1,22 @@
+[
+  {"query": "rubber duck with me for a bit, i'm stuck on why the availability cache isn't invalidating", "should_trigger": true},
+  {"query": "can i think out loud at you? i'm reading a coworker's PR on the deposit refund flow and something feels off", "should_trigger": true},
+  {"query": "be my sounding board — i'm torn between a polymorphic association and two separate tables for waitlist entries", "should_trigger": true},
+  {"query": "let me talk this through. i think the webhook retries are double-sending because both jobs share a lock key, but i'm not sure", "should_trigger": true},
+  {"query": "i just want to talk through this reservation sync code with someone, don't fix anything", "should_trigger": true},
+  {"query": "rubber-duck session please: the tenancy scoping in the reports controller", "should_trigger": true},
+  {"query": "i'm going to narrate how i think the checkout flow works and you stop me where my reasoning gets shaky", "should_trigger": true},
+  {"query": "let me reason out loud about whether this migration is safe to run while the old code is still deployed", "should_trigger": true},
+  {"query": "review this PR and tell me if it's safe to merge", "should_trigger": false},
+  {"query": "grill me on this migration plan before i start", "should_trigger": false},
+  {"query": "poke holes in my plan to move the availability cache to redis", "should_trigger": false},
+  {"query": "explain what app/services/deposit_refund.rb does", "should_trigger": false},
+  {"query": "how does the booking cancellation flow work end to end?", "should_trigger": false},
+  {"query": "the CSV export started hanging on large shops last week, find out why", "should_trigger": false},
+  {"query": "find bugs in this branch before i push", "should_trigger": false},
+  {"query": "fix the double-sent webhook, write a failing test first", "should_trigger": false},
+  {"query": "stress-test my decision to drop the nightly sync", "should_trigger": false},
+  {"query": "is this code any good? give me your honest verdict", "should_trigger": false},
+  {"query": "help me write a PR description for this change", "should_trigger": false},
+  {"query": "break the waitlist feature into shippable slices", "should_trigger": false}
+]
