@@ -43,6 +43,25 @@ give the agent this file's path — it has no other access to the baseline.
 a candidate for a path-scoped rule (`agent-rules`) or an ADR
 (`domain-modeling`), not one more finding about this diff.
 
+**A concept nobody has named needs three sites.** The structural form of
+these smells is a domain concept the change keeps gesturing at without a home:
+one noun in a dozen prefixes (`subscription_status`, `subscription_expires_at`,
+`is_subscription_valid` across unrelated files), a primitive carrying the same
+rules wherever it lands, one behavior change forcing small edits in five files,
+several functions reaching into the same foreign data. Two occurrences are a
+coincidence; report it only when you can cite three, read past the diff to
+find them, and at least one already existed before this change — a concept that
+appears only in changed lines isn't emerging, it's new. Name the concept, list
+where it lives now, and say what it would own: "a `Subscription` spread across
+`accounts/user.rb:40-72`, the billing handler, and the status template; it owns
+expiry, the grace period, and the status string." "Consider extracting a service
+object" names nothing and isn't a finding. Scope the proposed edit to the code
+in the diff, in a shape the repo already uses for one idea, and say when this
+change is the third occurrence — that is the moment extraction gets cheaper than
+continuing to spread. One or two such findings per review, or none. Three files
+agreeing and one departing is not this: that concept already has a home, and the
+departure is a sibling-tier finding. Count to report: the sites.
+
 **Where a smell is really a misplaced seam, name it as one.** "This class does
 two things" is a design finding, not a rename — `codebase-design` has the
 vocabulary for where the boundary belongs.

@@ -530,6 +530,15 @@
           "relationship": "inspired-by",
           "license": "MIT",
           "note": "Added 2026-12-13: the five evidence rungs (asserted, cited, traced, run, reproduced) in 'Verify before reporting', and naming the one fact a high-blast-radius change is safe because of under 'Long-term impact'. Ideas only, written fresh. Deliberately not carried into find-bugs, whose record declines a per-finding confidence rating: there a finding is proven or goes under 'could not verify'. Not taken: upstream's multi-model arena for wide changes."
+        },
+        {
+          "origin": "thoughtbot/the-process",
+          "type": "github",
+          "url": "https://github.com/thoughtbot/the-process",
+          "path": "skills/multi-lens-review",
+          "relationship": "inspired-by",
+          "license": "MIT",
+          "note": "Added 2026-12-15, ideas only, written fresh at 9aeed80ac0ffbc54e6520df3f5aee5f80ff73c35. From agents/compatibility.md: the deploy-window paragraph on the Defects axis (old code still running, data already written, work already queued, callers outside the repo, undo cost; grep the old name, and the reverse check for a new required env var or config key). From agents/domains.md: the three-site bar for an unnamed domain concept, in SMELLS.md. From SKILL.md and agents/spec-fidelity.md: drafting given/when/then criteria for the user to confirm when no spec exists, asking when the spec changed in the same diff, the capability-not-detail test for scope creep, and a requirement met only for its own test. Not taken: the five-lens agent split and the per-finding 0-100 confidence bar, which the severity scale and evidence rungs already cover."
         }
       ]
     },
