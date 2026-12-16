@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Move issues and external PRs through a triage state machine — categorize, check for prior art, verify the claim, sharpen what's underspecified, and write agent-ready briefs. Works against GitHub (gh) or Jira (Atlassian MCP). Use when asked to triage an issue or PR, work through the backlog, decide what needs attention, or turn a report into something an agent can pick up.
+description: Move issues and external PRs through a triage state machine — categorize, check for prior art, verify the claim, sharpen what's underspecified, and write agent-ready briefs. Works against GitHub (gh) or Jira (Atlassian MCP, falling back to acli). Use when asked to triage an issue or PR, work through the backlog, decide what needs attention, or turn a report into something an agent can pick up.
 argument-hint: "[item reference or request — e.g. '#42', 'HDR-1234', 'what needs my attention?']"
 disable-model-invocation: true
 ---
@@ -29,9 +29,28 @@ What to work: `$ARGUMENTS`. A bare `#42` resolves against the repository's track
 
 ## Prerequisites
 
-**Confirm tracker access before reading anything into the queue.** Every step below asserts things about real items in a system other people depend on. On GitHub that means `gh auth status` succeeds and `gh` can see the repository; on Jira, that the Atlassian MCP tools are present *and* authorized — an unauthorized MCP server looks identical to an empty backlog. If access is missing, say so plainly and stop: **never describe tracker state from memory, and never infer it from the codebase**, because a fabricated queue is worse than no answer — it reads exactly like a real one.
+**Confirm tracker access before reading anything into the queue.** Every step below asserts things about real items in a system other people depend on. On GitHub that means `gh auth status` succeeds and `gh` can see the repository; on Jira, that the Atlassian MCP tools are present *and* authorized — an unauthorized MCP server looks identical to an empty backlog. If the MCP is absent, unauthorized, or keeps erroring, fall back to `acli`: `acli jira auth status` must succeed before you trust anything it returns ([Jira without the MCP](#jira-without-the-mcp)). If neither route works, say so plainly and stop: **never describe tracker state from memory, and never infer it from the codebase**, because a fabricated queue is worse than no answer — it reads exactly like a real one.
 
 Two things are optional, and their absence changes the work rather than blocking it: **browser automation**, needed only to reproduce a failure that shows up in a running UI ([VERIFY.md](references/VERIFY.md)); and the two **rejection knowledge bases** — the repo's committed `.out-of-scope/` and the machine-local cross-repo one at `~/.agents/out-of-scope/`. A missing directory means no prior rejections to check, never that the check was skipped ([OUT-OF-SCOPE.md](references/OUT-OF-SCOPE.md)).
+
+### Jira without the MCP
+
+Switch to `acli` when the Atlassian MCP tools are missing, return an authorization error, or fail again after one corrected retry. The same approval rules apply on either route: draft, show, and get the maintainer's yes before any write.
+
+| Task | `acli` command |
+| --- | --- |
+| Read an item with its comments | `acli jira workitem view PROJ-1 --fields summary,description,status,issuetype,labels,comment --json` |
+| Search (JQL, closed items included) | `acli jira workitem search --jql '<JQL>' --fields key,summary,status,issuetype --json --paginate` |
+| Comment | `acli jira workitem comment create --key PROJ-1 --body-file <file>` |
+| Move to a status | `acli jira workitem transition --key PROJ-1 --status "<status>" --yes` |
+| Add or remove a label | `acli jira workitem edit --key PROJ-1 --labels <l>` / `--remove-labels <l>` |
+
+- **A failed MCP write may have landed.** Re-read the item's comments and status through `acli` before repeating it, or the next comment is a duplicate.
+- **Target one item by `--key`.** Never `--jql` or `--filter` on a write: that is a bulk change the maintainer didn't approve. Pass `--yes` only for the exact change they approved, and put comment text in a file rather than inline.
+- **Run `acli` bare.** It is sandbox-excluded, and a pipe, redirect, or leading `cd` puts it back in the sandbox where it loses its login (`~/.agents/references/SANDBOX.md`, the pipe trap). `--json` is for reading the output directly, not for piping into `jq`.
+- **`acli` cannot list an item's transitions.** Take the status name from a search of the project's items (`--fields status`) or from the maintainer. If `acli` rejects the status, report that instead of trying another guess.
+- **Re-read labels after an edit.** `edit --labels` may replace the set or append to it; the one-category, one-state rule needs exactly one of each, so confirm what the item carries now.
+- **Not logged in is an access failure.** `acli jira auth login` is interactive; ask the maintainer to run it, and stop until then.
 
 ## Writing to the tracker
 
@@ -74,7 +93,7 @@ Every triaged item carries **exactly one category and one state**, which makes a
 These are canonical names, not literal labels. Resolve them against the real tracker before writing:
 
 - **GitHub** — read the actual labels (`gh label list`), map each canonical role to one of them, and confirm the mapping once.
-- **Jira** — states are usually workflow **statuses**, not labels; category is usually **issue type**. Read the available transitions (`getTransitionsForJiraIssue`) rather than assuming a status exists.
+- **Jira** — states are usually workflow **statuses**, not labels; category is usually **issue type**. Read the available transitions (`getTransitionsForJiraIssue`) rather than assuming a status exists. `acli` has no equivalent; see [Jira without the MCP](#jira-without-the-mcp).
 
 Normal transitions: unlabeled → `needs-triage` → one of `needs-info` / `ready-for-agent` / `ready-for-human` / `resolved-elsewhere` / `wontfix`. `needs-info` returns to `needs-triage` when the reporter replies. The maintainer can override anything — flag transitions that look wrong and ask before applying.
 
@@ -184,7 +203,8 @@ Everything settled during verification and sharpening goes under "established" �
 
 | Symptom | Fix |
 | --- | --- |
-| Jira has no status matching a canonical state | Read `getTransitionsForJiraIssue` and map to what exists; don't invent a status |
+| Jira has no status matching a canonical state | Read `getTransitionsForJiraIssue` (on `acli`, the statuses of the project's existing items) and map to what exists; don't invent a status |
+| Atlassian MCP tools are missing, unauthorized, or erroring | Use `acli` ([Jira without the MCP](#jira-without-the-mcp)); if `acli jira auth status` also fails, stop and report |
 | `gh` returns an empty list on a repo that visibly has issues | Issues may be disabled, or you're on a fork — confirm the repo before reporting an empty queue |
 | Read access but no write access to the tracker | Do the whole analysis and hand over the exact text and state changes for the maintainer to apply |
 

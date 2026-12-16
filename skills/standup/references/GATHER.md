@@ -198,15 +198,27 @@ gh issue list --assignee "@me" --state open --limit 10
 it fails, say so in one line and move on to the question. Never block the update
 on tooling.
 
-## Jira, through the Atlassian MCP
+## Jira, through the Atlassian MCP or `acli`
 
-When the Atlassian MCP is connected, the user's own recently-updated issues are
-the closest thing to a ready-made "Done" list for an end-of-week client update.
-Search for issues assigned to the current user updated within the window, and
-read status, key, and summary.
+When Jira is reachable, the user's own recently-updated issues are the closest
+thing to a ready-made "Done" list for an end-of-week client update. Search for
+issues assigned to the current user updated within the window, and read status,
+key, and summary. Use the Atlassian MCP when it is connected; when it is missing,
+unauthorized, or erroring, use `acli` if `acli jira auth status` succeeds:
 
-- **Not connected is the common case.** The MCP needs an interactive OAuth flow,
-  which a non-interactive session cannot run. Say once that Jira wasn't reachable
+```sh
+acli jira workitem search \
+  --jql 'assignee = currentUser() AND updated >= -7d ORDER BY updated DESC' \
+  --fields key,summary,status --limit 50 --json
+```
+
+Change `-7d` to the window being reported. Run `acli` bare: it is sandbox-excluded,
+and a pipe or redirect puts it back in the sandbox, where its login is not
+readable (`~/.agents/references/SANDBOX.md`, the pipe trap).
+
+- **Unreachable Jira is not an empty week.** The MCP needs an interactive OAuth
+  flow, which a non-interactive session cannot run, and `acli` needs one prior
+  `acli jira auth login`. When neither works, say once that Jira wasn't reachable
   and ask the user which tickets moved, rather than reporting nothing moved.
 - **Never guess a ticket key.** `PROJ-1234` invented from context is worse than
   no reference, because it looks checkable and sends the reader somewhere wrong.
