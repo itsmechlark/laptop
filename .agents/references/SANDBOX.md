@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -296,6 +296,31 @@ a run right after you edit a `package.json`, a lockfile, `.npmrc`,
 `pnpm-workspace.yaml`, `.pnpmfile.cjs`, or `patches/` still prompts. That is
 expected; don't commit just to avoid it.
 
+## Skill and rule files: read them through `~/.agents`
+
+`~/.claude/skills` and `~/.claude/rules` are symlinks into `~/.agents`. A sandbox
+that denies `~` by default can refuse the symlink's own path even when that path
+is on the read allowlist, so `ls`, `stat`, and any interpreter fail on it:
+
+```
+ls: /Users/<you>/.claude/skills: Operation not permitted
+-e:1:in 'IO.read': Operation not permitted @ rb_sysopen - …/.claude/skills/<name>/scripts/<script> (Errno::EPERM)
+```
+
+`ls ~/.claude` can succeed while `ls ~/.claude/skills` fails; that split is the
+tell. The target is readable, so spell the same file through `~/.agents`:
+
+```sh
+ruby ~/.agents/skills/<name>/scripts/<script> --help
+```
+
+A skill's `<this skill>/scripts/…` path comes from where the harness loaded it,
+which is often the `~/.claude` spelling. Rewrite the prefix to `~/.agents/skills`
+before running a bundled script or reading a `references/` file; `rules` works the
+same way. A skill that runs its own script should name the `~/.agents` path
+itself, as `translate-locales` does. Other payload symlinks (`~/.codex/skills`)
+may behave the same; that is untested.
+
 ## Process inspection: ps, pgrep, and friends
 
 The sandbox refuses `ps` and `top` (setuid binaries: `operation not permitted`)
@@ -395,6 +420,7 @@ agent follows whichever row matches how it runs shell commands.
 | `.git/worktrees` writes (other session's worktrees) | read-only; escape via `excludedCommands` | untested; approval escalation is the escape route if affected | allowed |
 | Creating a worktree | `git worktree add` stays sandboxed despite `excludedCommands`; use `EnterWorktree` with `name` — the `WorktreeCreate` hook in `.claude/settings.json` places it at `$HOME/Codespace/<repo>.worktrees/<name>`, cutting new branches from `origin/HEAD` without fetching, and links the git-ignored local config `git-worktree`'s step 3 names. A second `name` is refused until `ExitWorktree` leaves the first | untested; approval escalation is the escape route if affected | `git worktree add` (unsandboxed) |
 | Removing a worktree | Hook-assisted: `PreToolUse` intercepts bare `git worktree remove <abs-path>` and `git worktree prune`, runs them outside the sandbox, and returns the result as a deny reason. `remove` requires an absolute path; `move` has no hook. `ExitWorktree` with `remove` is the alternative for the worktree the session is still in | untested; approval escalation is the escape route if affected | `git worktree remove` (unsandboxed) |
+| Reading through `~/.claude/skills` or `~/.claude/rules` | denied even though both are in `sandbox.filesystem.allowRead`: the sandbox's effective allowlist omits the two symlink entries (every real-path entry survives); use `~/.agents/skills` and `~/.agents/rules`. Verified: `stat` on the symlink fails | untested (`~/.codex/skills` is the same kind of symlink) | n/a; nothing is sandboxed |
 | `.idea/` writes in the workspace | denied (built-in protected path) | untested; the profile grants workspace writes | allowed |
 | Saving a workflow script (`.claude/workflows/`, `~/.claude/workflows/`) | the shell is denied (built-in protected path; `sandbox.filesystem.allowWrite` does not lift it); write the `.js` file with the Write tool or Claude Code's save action | n/a; no workflows | n/a; no workflows |
 | `pnpm` shell lookup | unaffected | needs `NPM_CONFIG_SCRIPT_SHELL=/bin/sh`, set in `.codex/config.toml.template` | unaffected |

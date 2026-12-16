@@ -50,7 +50,7 @@ spec/                   # verification tests and fixtures
     rules/<name>.md     # overlaid rules linked into rules/ by mac
   references/           # prose shipped to ~/.agents/references, read on demand
     CONTEXT-FORMAT.md   # template for .agents/CONTEXT.md
-    SANDBOX.md          # sandbox failure workarounds (gh keychain, pipe trap, pnpm, ps/pgrep)
+    SANDBOX.md          # sandbox failure workarounds (gh keychain, pipe trap, pnpm, ps/pgrep, symlinked skill paths)
   skills/               # skill bodies: vendored + project-only (project-only = not linked from skills/)
 rules/                  # path-scoped language standards, auto-loaded by glob
 agents/                 # subagents → ~/.agents/agents → ~/.claude/agents
