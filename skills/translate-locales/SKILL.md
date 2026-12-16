@@ -76,9 +76,11 @@ Run the checker over every touched file, scoped to the keys that changed:
 
 ```sh
 printf '%s\n' <changed keys> > "$TMPDIR/keys.txt"
-ruby <this skill>/scripts/check-locales --source config/locales/en.yml \
+ruby ~/.agents/skills/translate-locales/scripts/check-locales --source config/locales/en.yml \
   --keys-file "$TMPDIR/keys.txt" config/locales/*.yml
 ```
+
+Use that exact path whatever directory this skill was loaded from; the worker brief carries it too.
 
 It parses YAML, JSON, ARB, `.po`/`.pot`, and `.properties` on any Ruby from 2.6 up, stdlib only, and skips the source file if the glob includes it. List the keys as the source names them, as dotted paths; a leading locale root (`en.`) and an i18next plural suffix (`_one`, `_other`) are folded in. A listed key the source doesn't have stops the run with exit 2 rather than checking nothing.
 

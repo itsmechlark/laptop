@@ -44,7 +44,7 @@ Always:
 4. Run the checker on your keys only, and fix every FAIL:
 
    ```sh
-   ruby <CHECKER PATH> --source <SOURCE FILE> --keys-file <KEYS FILE> <TARGET FILE>
+   ruby ~/.agents/skills/translate-locales/scripts/check-locales --source <SOURCE FILE> --keys-file <KEYS FILE> <TARGET FILE>
    ```
 
 ## Report back
