@@ -77,7 +77,11 @@ worktree holds only tracked files, so an agent sent into one hits a missing
 `node_modules`, an absent `.env`, or unlinked local agent config, and burns its
 turns diagnosing your setup instead of its task. Never put the setup in the
 prompt: agents installing dependencies concurrently is another collision, and
-each one pays for a step you could do once per worktree.
+each one pays for a step you could do once per worktree. When one worktree's
+install fails, dispatch none of the agents. Hand the user the install command
+as `git-worktree`'s step 4 describes and wait for it. Never send an agent into
+a shared checkout instead: the fan-out exists because the agents must not share
+a tree.
 
 That setup is also the honest price of an editing fan-out: N worktrees means N
 dependency installs. When it dominates the work itself, the fan-out isn't

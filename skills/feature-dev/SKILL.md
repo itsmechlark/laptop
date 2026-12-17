@@ -35,7 +35,7 @@ Feature to build: `$ARGUMENTS`. If nothing came with the invocation, ask what th
 
 Track the phases in the client's task list (`TaskCreate` and `TaskUpdate` on Claude Code, loaded through `ToolSearch` when deferred), so the user can see where they are and an interrupted run is resumable. Where the session offers no task tool, keep this checklist current in your replies instead. Read each phase's detail when you reach it, not all upfront.
 
-- [ ] **0. Isolate and baseline** — read and check an existing slice when there is one, run `git-worktree`'s pre-edit guard, and a known-green suite to measure against — [PHASES.md](references/PHASES.md#phase-0-isolate-and-baseline)
+- [ ] **0. Isolate and baseline** — read and check an existing slice when there is one, run `git-worktree`'s pre-edit guard, and a known-green suite to measure against, owed by Phase 4 when the install went to the user — [PHASES.md](references/PHASES.md#phase-0-isolate-and-baseline)
 - [ ] **1. Frame the work** — understand the feature, and rule on one slice vs. an epic, unless the slice came from an existing list — [PHASES.md](references/PHASES.md#phase-1-frame-the-work)
 - [ ] **2. Explore the codebase** — where this lands, what to reuse, how this repo tests — [PHASES.md](references/PHASES.md#phase-2-explore-the-codebase)
 - [ ] **3. Shape the slice** — one job story with a "ships when" and verifiable acceptance criteria, plus a slice list file when there is more than one slice; a slice from an existing list keeps its agreed criteria and skips `slice`; then `codebase-design`'s preparatory pass — [PHASES.md](references/PHASES.md#phase-3-shape-the-slice)
@@ -66,7 +66,7 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 
 - **The budget is a design constraint, not a gate you discover at the end.** Noticing a 900-line diff at the Phase 4 checkpoint means the last two hours went into code you're now deleting. Carry it from Phase 3.
 
-- **Establish the baseline before writing anything.** Phase 5 cannot tell a regression from the status quo on a suite that was already red, and neither can Phase 4 — `tdd` records why under *Establish a green baseline before the first red*.
+- **Establish the baseline before writing anything.** An install handed to the user defers it to the start of Phase 4, never past the first test. Phase 5 cannot tell a regression from the status quo on a suite that was already red, and neither can Phase 4 — `tdd` records why under *Establish a green baseline before the first red*.
 
 - **Don't pre-answer `slice`'s questions.** It is Socratic by design: it leads the user to define the work. Arriving from Phase 2 makes this harder rather than easier — you now know things the user hasn't been told, and the pull is to skip the questions and present a finished slice. Use what you learned to make the questions *specific*, not to answer them; unexamined acceptance criteria become tests that assert your assumptions instead of the user's needs.
 
