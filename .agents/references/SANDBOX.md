@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -320,6 +320,35 @@ before running a bundled script or reading a `references/` file; `rules` works t
 same way. A skill that runs its own script should name the `~/.agents` path
 itself, as `translate-locales` does. Other payload symlinks (`~/.codex/skills`)
 may behave the same; that is untested.
+
+## Node `fetch` ignores the sandbox proxy
+
+Egress goes through a filtering proxy, advertised only as `HTTPS_PROXY`,
+`HTTP_PROXY`, and `ALL_PROXY`. `curl` honors them. Node's built-in `fetch` does
+not, so it tries direct DNS, which the sandbox blocks, and fails with
+`ENOTFOUND` (`error.cause.code`) on a host the allowlist permits:
+
+```sh
+curl -sS https://api.pwnedpasswords.com/range/21BD1 -o /dev/null -w '%{http_code}\n'  # 200
+node -e 'fetch("https://api.pwnedpasswords.com/range/21BD1").catch(e => console.log(e.cause.code))'  # ENOTFOUND
+```
+
+`NODE_USE_ENV_PROXY=1` makes Node read the proxy variables, and the same call
+returns 200. Node prints an `EnvHttpProxyAgent is experimental` warning for
+every process; it is noise. Claude Code sets it under `env` in the user-level
+`settings.json`, which a session reads at start, so an already-running session
+lacks it. Where it is missing, prefix the command: `NODE_USE_ENV_PROXY=1 pnpm …`.
+
+The tell is a Node service that returns its own "unavailable" or 5xx error for
+a call to an allowed third-party host, while `curl` to that host works. An
+end-to-end API suite is the usual victim: a sign-up that calls a breach-check
+API fails every spec that creates a password account and passes the rest. The
+variable only routes traffic through the proxy, so a host still has to be on the
+network allowlist.
+
+It does not help with a denied file read. `**/.env.*.*` (`.env.workerd.dev`,
+`.env.shared.dev`) is on the credential read denial, so a process that loads one
+fails with `EPERM`, or finds the file "not found". Hand that run to the user.
 
 ## Process inspection: ps, pgrep, and friends
 

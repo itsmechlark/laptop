@@ -6,7 +6,8 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
     "CLAUDE_CODE_MCP_ALLOWLIST_ENV": "1",
-    "DISABLE_TELEMETRY": "1"
+    "DISABLE_TELEMETRY": "1",
+    "NODE_USE_ENV_PROXY": "1"
   },
   "attribution": {
     "commit": "",
