@@ -538,7 +538,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "p=$(jq -r '.tool_input.path // empty'); if printf '%s' \"$p\" | grep -qE '^~'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"EnterWorktree needs an absolute path; a ~-prefixed path does not match git worktree list. Re-run with an absolute path like $HOME/Codespace/<repo>.worktrees/<name>.\"}}'; fi"
+            "command": "p=$(jq -r '.tool_input.path // empty'); if printf '%s' \"$p\" | grep -qE '^~'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"EnterWorktree path needs an absolute path; a ~-prefixed path does not match git worktree list. From inside a worktree session Claude Code accepts only worktrees under <repo>/.claude/worktrees; to reach a sibling under $HOME/Codespace/<repo>.worktrees, ExitWorktree with keep first, or cd to it in its own Bash call.\"}}'; fi"
           }
         ]
       },
