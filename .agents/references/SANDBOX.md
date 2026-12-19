@@ -335,9 +335,10 @@ node -e 'fetch("https://api.pwnedpasswords.com/range/21BD1").catch(e => console.
 
 `NODE_USE_ENV_PROXY=1` makes Node read the proxy variables, and the same call
 returns 200. Node prints an `EnvHttpProxyAgent is experimental` warning for
-every process; it is noise. Claude Code sets it under `env` in the user-level
-`settings.json`, which a session reads at start, so an already-running session
-lacks it. Where it is missing, prefix the command: `NODE_USE_ENV_PROXY=1 pnpm …`.
+every process; it is noise. Pass it on the one command that needs it:
+`NODE_USE_ENV_PROXY=1 pnpm …`. Do not set it under `env` in `settings.json`: a
+global value changes how every Node process in the session resolves its
+requests, and it broke the full API Node test suites.
 
 The tell is a Node service that returns its own "unavailable" or 5xx error for
 a call to an allowed third-party host, while `curl` to that host works. An
