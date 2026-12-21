@@ -97,7 +97,7 @@ The link is deliberately one-directional: the successor names the predecessor, a
 
 ### 4. Write it
 
-Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`); `KINDS.md` has the rule.
+Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`, or a legacy slice ID such as `q8` or `s1a`), at the start or the end: `catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`. `KINDS.md` has the rule.
 
 Fill the frontmatter, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
 
@@ -111,7 +111,7 @@ Five rules decide the prose:
 
 ### 5. Reread, then stop
 
-Reread the draft once, as the next maintainer would, with no ticket, PR, or spec open beside it. Cut filler and add no claim. Leave the frontmatter, every `path:line` anchor, and the constraint behind each rejected alternative as written. Check that no slice ID, spec name, ADR reference, or `~/.agents` path survived that step 2 ruled out. The reread runs on the draft only, because a merged note's body is frozen.
+Reread the draft once, as the next maintainer would, with no ticket, PR, or spec open beside it. Cut filler and add no claim. Leave the frontmatter, every `path:line` anchor, and the constraint behind each rejected alternative as written. Check that no slice ID, spec name, ADR reference, or `~/.agents` path survived that step 2 ruled out. Check the filename and the frontmatter `name` for an item number or slice ID whatever step 2 found: a note whose `part-of` may cite the slice still keeps its ID out of both. The reread runs on the draft only, because a merged note's body is frozen.
 
 Do not commit it. The note is part of the change and gets staged with everything else, by `git-commit`, when the user asks.
 
@@ -131,7 +131,7 @@ Do not commit it. The note is part of the change and gets staged with everything
 
 - **Don't reach for lore when the finding has a stronger home.** A decision that is hard to reverse, surprising, and the result of a real trade-off is an ADR — all three, or it is lore. A convention that should govern every future edit of a file type is a path-scoped rule, via `agent-rules`.
 
-- **A subject handed to you may carry a private label.** A caller such as `feature-dev` passes "the slice" as the subject, and that can arrive as `S2` or a spec name from a list in `~/.agents/slices/`. When step 2 says the target is out of reach, write what the label stood for, in words: the behavior the slice delivers, the constraint the spec set. The note has to read correctly with every private artifact deleted.
+- **A subject handed to you may carry a private label.** A caller such as `feature-dev` passes "the slice" as the subject, and that can arrive as `S2` or a spec name from a list in `~/.agents/slices/`. When step 2 says the target is out of reach, write what the label stood for, in words: the behavior the slice delivers, the constraint the spec set. The note has to read correctly with every private artifact deleted. Even when the slice list is in reach, the label stays out of the filename and `name`: "traps in S2" becomes the traps in what S2 builds.
 
 - **Take the timestamp from `date`.** Both the filename prefix and the sort order depend on it, and a wrong one puts the note in the wrong place in the arc forever.
 

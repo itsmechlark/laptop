@@ -1,6 +1,6 @@
 # The ADR format
 
-ADRs live in `docs/adr/` as `<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory. The slug names the decision, and never carries an ordinal — no ADR number, no roadmap number, no slice or spec ID — and neither does the frontmatter `name`. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` and record it in `metadata.tickets`; the full rule is in lore's `KINDS.md`.
+ADRs live in `docs/adr/` as `<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory. The slug names the decision, and never carries an ordinal — no ADR number, no roadmap number, no slice or spec ID, at the start or the end — and neither does the frontmatter `name`. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` and record it in `metadata.tickets`; the full rule is in lore's `KINDS.md`.
 
 A directory that predates this holds numbered files (`0001-slug.md`). Leave them and their numbers as written; they sort ahead of the timestamped ones, so the directory still reads in order. Do not renumber them to match, and do not number the next one to match them. The same holds for `~/.agents/adr/<repo>-NNNN-slug.md` files written under the old convention: leave them, and cite them by link.
 

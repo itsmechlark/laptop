@@ -94,7 +94,7 @@ echo "$dir"
 
 Anchor to the repo root: from a subdirectory, a relative `docs/traces` misses the one that exists. The repository's `docs/traces/` when it exists. **When it doesn't, the trace goes to `~/.agents/traces/` and carries `metadata.repo`**, the repository's name from its remote's basename, never a path. Never create `docs/traces/` in a repository that doesn't have one; the directory existing is how the repository opts in. Say which of the two you wrote to.
 
-Name the file `<YYYYMMDDHHMMSS>-<slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and the slug naming the scenario (`guest-cancels-booking`), never a roadmap, slice, or spec number. The frontmatter is in the template: `name` is the scenario slug, stable across re-runs; `metadata.topic` is the topic of the spec or slice the scenario belongs to when one exists, else the slug.
+Name the file `<YYYYMMDDHHMMSS>-<slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and the slug naming the scenario (`guest-cancels-booking`), never a roadmap, slice, or spec number, wherever it would sit (`guest-cancels-booking-in-s2` is `guest-cancels-booking`). The frontmatter is in the template: `name` is the scenario slug, stable across re-runs; `metadata.topic` is the topic of the spec or slice the scenario belongs to when one exists, else the slug.
 
 **A re-run supersedes, never overwrites.** Before writing, look in `$dir` for an earlier trace with the same `name`, and in the global root the same `repo:` too:
 

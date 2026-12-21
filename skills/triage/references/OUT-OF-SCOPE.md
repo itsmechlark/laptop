@@ -78,7 +78,7 @@ thing share a file. Same shape in both locations:
 └── graphql-api.md
 ```
 
-Name it in kebab-case after the concept, recognizable without opening the file — never after a roadmap, slice, or spec number.
+Name it in kebab-case after the concept, recognizable without opening the file — never after a roadmap, slice, or spec number, and with none anywhere in the name.
 
 ## Format
 

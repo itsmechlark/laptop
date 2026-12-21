@@ -219,6 +219,8 @@ researched one, and both look equally confident on the page.
 
 - [ ] `description` is one line under 120 characters, and `metadata.topic` is a
       key the whole chain under this PRD can carry, with no roadmap number
+- [ ] `name` and the filename slug name the outcome, with no roadmap number
+      or other ordinal anywhere in either
 - [ ] `metadata.status` is `draft` until the PRD is agreed, then `accepted`
 - [ ] The Problem survives deleting the proposed feature — something is still
       wrong for somebody

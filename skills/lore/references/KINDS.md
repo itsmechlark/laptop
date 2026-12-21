@@ -196,7 +196,12 @@ open question, user story, discovery check, plan task), a spec or plan number,
 or an ADR number has no place in it:
 `20261201130100-proj-482-s2-teammate-invites.md` is
 `20261201130100-proj-482-teammate-invites.md`, and `r4-1-questionnaire-completion`
-is `questionnaire-completion`. The frontmatter `name` follows the same rule, and
+is `questionnaire-completion`. It holds wherever the number sits: a trailing
+`-in-q8` or `-in-the-s1a-closeout` is the same ordinal as a leading `s2-`, so
+`catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`, named for
+what the slice delivers. It holds for any list's own IDs too, not only the
+letters above: a legacy slice ID (`q8`, `s1a`, `m1`, `rs10`) is a number, though
+it can read as a word. The frontmatter `name` follows the same rule, and
 so does a `metadata.topic` chosen fresh; a topic copied from a sibling is copied
 as it stands, since a changed one no longer joins. Name the file for what the
 work delivers. The ticket key says which effort it belongs to, and

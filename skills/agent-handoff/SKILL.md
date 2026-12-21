@@ -48,7 +48,7 @@ The repository's `docs/handoffs/` when it exists. **When it doesn't, the handoff
 
 ### 3. Write it
 
-`<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory — it is the sort order, so a wrong one files the handoff in the wrong place in the chain forever. The slug and the frontmatter `name` name the work, never a roadmap number, slice ID, or task number; those go in the handoff's body.
+`<YYYYMMDDHHMMSS>-<kebab-slug>.md`, the timestamp from `date +%Y%m%d%H%M%S` and never from memory — it is the sort order, so a wrong one files the handoff in the wrong place in the chain forever. The slug and the frontmatter `name` name the work, never a roadmap number, slice ID, or task number, wherever it would sit (`resume-catalog-writes`, not `resume-q8` or `catalog-writes-in-s2`); those go in the handoff's body.
 
 ```yaml
 ---

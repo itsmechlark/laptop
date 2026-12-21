@@ -1,5 +1,5 @@
 ---
-name: <stable kebab-case identity, not the timestamped filename>
+name: <stable kebab-case identity, not the timestamped filename; no slice ID or other item number>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
   kind: plan|implementation|investigation|decision|operation

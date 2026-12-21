@@ -81,7 +81,7 @@ Confirm the commits are what you meant before describing them. `git log --onelin
 
 - `git show --stat HEAD` (per new commit) — the files that actually went in
 - `git status` — clean, or holding exactly the changes you deliberately left uncommitted
-- `git log -1 --format=%B` (per new commit) — reread the message for planning-document labels (`Q7`, `S1`, `D3`); the user's request and the docs being edited are where they slip in. Reword before reporting.
+- `git log -1 --format=%B` (per new commit) — reread the message for planning-document labels (`Q7`, `S1`, `D3`); the user's request and the docs being edited are where they slip in. A commit that only records a planning document's state slips most often: `docs: record profile field administration as built`, not `docs: record Q8 as built`; `docs: accept the profile field administration spec`, not `docs: accept the Q8 … spec`. Reword before reporting.
 
 Then show the result — `git log --oneline` of the new commits is usually enough — so the user can see how you grouped and worded things. If you made a judgment call worth knowing about ("split the bug fix out from the feature", "left the vendor bump uncommitted"), say so in a sentence. List every change you left out because it wasn't yours, by path.
 

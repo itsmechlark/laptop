@@ -517,8 +517,9 @@ spec takes it without being superseded.
       and `part-of` names the nearest parent: the slice, even when an index
       spec sits beside its list
 - [ ] `name` and the filename slug say what the spec delivers, with no
-      roadmap, slice, or spec number in either — except an index spec, which
-      takes its list's `name` as filed, number and all
+      roadmap, slice, or spec number anywhere in either, an older list's own
+      slice ID (`q8`, `s1a`) included — except an index spec, which takes its
+      list's `name` as filed, number and all
 - [ ] `metadata.status` is `draft` while unconfirmed, `accepted` once agreed
 - [ ] Problem and Solution both describe a user-visible outcome, not a task
 - [ ] Every story is in the `As an <actor>, I want a <feature>, so that
