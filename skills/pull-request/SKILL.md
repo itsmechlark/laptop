@@ -57,6 +57,8 @@ Conventional Commits, same as a commit subject: `<type>[optional scope]: <descri
 
 When the project tracks work in an issue tracker, append the key in square brackets — `<type>[optional scope]: <description> [ISSUE-KEY]` (e.g. `fix(onboarding): validate overlap instead of auto-setting end date [ABC-1234]`). Aim for ≤50 and never exceed the 72-character cap, measuring the `<type>[optional scope]: <description>` portion (a trailing `[ISSUE-KEY]` is exempt) so a PR and its lead commit correlate at a glance.
 
+The title carries no roadmap, slice, or spec number: `feat(questionnaire): tell the member where they are`, not `feat(questionnaire): Q7 progression` or `docs: record R4.1 Q7 as merged`. Squash-merge makes it a commit subject, which `git-commit` already keeps free of them. The issue key in brackets is not such a number and stays.
+
 ### 3. Write the description
 
 Follow [Description format](#description-format) for the structure and [Voice and tone](#voice-and-tone) for how it should read. Write it to a file under `$TMPDIR` and note the **full absolute path** — you'll pass that path to the host CLI in step 6. Using the resolved path rather than the `$TMPDIR` variable keeps the body out of shell quoting and sidesteps `$TMPDIR` resolving differently across shell invocations.
@@ -72,7 +74,7 @@ Read your own body once before posting:
 - The repo's own template sections and checkboxes are filled.
 - No unmerged sibling PR edits the same files — or if one does, the merge order is in Risks & rollout and the PR is opened as a draft.
 - Every criterion checked and every spec marked `done` is backed by the diff, not by the PR being finished.
-- Every reference in the title and body points at something the reviewer can open — no slice or spec labels, no local paths, no "as discussed" ([Write only what the reviewer can open](#write-only-what-the-reviewer-can-open)).
+- Every reference in the title and body points at something the reviewer can open — no roadmap, slice, or spec labels, no local paths, no "as discussed" ([Write only what the reviewer can open](#write-only-what-the-reviewer-can-open)).
 - Nothing fabricated: no invented issue link, reviewer, label, screenshot, test you didn't write, or rationale nobody recorded.
 - The whole body reads in under a minute.
 
@@ -134,7 +136,7 @@ The reviewer has the diff, the repository, the linked tracker issue, and other P
 
 Keep out of the title and body:
 
-- **Slice and spec labels** — "S1 of HDR-1246", "slice 2 of 5", "per the spec", story, decision, or task numbers from a spec or plan. A spec committed to the repository is the exception: link it by path.
+- **Roadmap, slice, and spec labels** — "S1 of HDR-1246", "slice 2 of 5", "R4.1", "per the spec", story, decision, open-question, or task numbers from a roadmap, spec, or plan. They stay out even when the PR edits those documents: the diff shows them there, and the description says in words what moved. A product name that only looks like one (Cloudflare `R2`, Amazon `S3`) is not a label. A spec committed to the repository may be linked by path, but describe what it covers rather than calling it by its label ("the questionnaire progression spec", not "the Q7 spec").
 - **Siblings named by label** — "the earlier S1 branch", "the next slice". Link a sibling PR as `#1234` or by URL. For work with no PR yet, say what it will do ("prefill in the client is a follow-up") without ranking it in a list the reviewer never saw.
 - **Local or unpublished references** — paths under `~/.agents/`, `$TMPDIR`, an unpushed branch, a file only in your working tree.
 - **Conversation references** — "as discussed", "per the earlier approach".

@@ -15,7 +15,7 @@ on claims about code a reader should be able to check.
 
 ```markdown
 ---
-name: <what it delivers, kebab-case — an index spec takes its slice list's name>
+name: <what it delivers, kebab-case, no roadmap, slice, or spec number — an index spec takes its slice list's name>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
   status: draft
@@ -476,6 +476,9 @@ spec takes it without being superseded.
       matches the PRD or slice list this came from rather than being reinvented,
       and `part-of` names the nearest parent: the slice, even when an index
       spec sits beside its list
+- [ ] `name` and the filename slug say what the spec delivers, with no
+      roadmap, slice, or spec number in either — except an index spec, which
+      takes its list's `name` as filed, number and all
 - [ ] `metadata.status` is `draft` while unconfirmed, `accepted` once agreed
 - [ ] Problem and Solution both describe a user-visible outcome, not a task
 - [ ] Every story is in the `As an <actor>, I want a <feature>, so that

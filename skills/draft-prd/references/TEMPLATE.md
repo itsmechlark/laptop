@@ -7,7 +7,7 @@ which is a finding to report rather than a blank to leave.
 
 ```markdown
 ---
-name: <the outcome, kebab-case>
+name: <the outcome, kebab-case, no roadmap number>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
   status: draft
@@ -70,6 +70,9 @@ This PRD is the top of a chain — the slice list cut from it, the specs written
 for those slices, the plans under those specs, and the lore notes that follow
 all carry the same `metadata.topic`. **Choose it here**, because everything
 downstream copies it, and a topic chosen twice is a chain that never joins.
+Keep a roadmap number out of it (`native-registration`, not
+`r2-native-registration`): every artifact downstream carries the topic, so a
+number here spreads to all of them.
 
 `description` is required and short: one line, under 120 characters, no
 wrapping. It says when someone should open the PRD, not what it is titled.
@@ -183,7 +186,7 @@ researched one, and both look equally confident on the page.
 ## Self-check before showing the draft
 
 - [ ] `description` is one line under 120 characters, and `metadata.topic` is a
-      key the whole chain under this PRD can carry
+      key the whole chain under this PRD can carry, with no roadmap number
 - [ ] `metadata.status` is `draft` until the PRD is agreed, then `accepted`
 - [ ] The Problem survives deleting the proposed feature — something is still
       wrong for somebody

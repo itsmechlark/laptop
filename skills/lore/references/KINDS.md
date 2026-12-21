@@ -190,12 +190,21 @@ sorts and greps with its tracker context:
 `metadata.tickets`. When there is no ticket, the slug is the subject alone.
 
 **The slug never carries an ordinal.** The timestamp is the only ordering a
-filename holds, so a slice ID, a task or plan number, a story number, or an ADR
-number has no place in it: `20261201130100-proj-482-s2-teammate-invites.md` is
-`20261201130100-proj-482-teammate-invites.md`. Name the file for what the work
-delivers. The ticket key says which effort it belongs to, and `metadata.part-of`
-says which slice. This is the one rule for every artifact these skills file: lore
-notes, specs, plans, PRDs, slice lists, ADRs, and handoffs.
+filename holds, so a roadmap number, a slice or spec ID, a task or plan number,
+a story number, or an ADR number has no place in it:
+`20261201130100-proj-482-s2-teammate-invites.md` is
+`20261201130100-proj-482-teammate-invites.md`, and `r4-1-questionnaire-completion`
+is `questionnaire-completion`. The frontmatter `name` follows the same rule, and
+so does a `metadata.topic` chosen fresh; a topic copied from a sibling is copied
+as it stands, since a changed one no longer joins. Name the file for what the
+work delivers. The ticket key says which effort it belongs to, and
+`metadata.part-of` says which slice. A product or technology name that only
+looks like a label (`r2-media-storage` for Cloudflare R2, `s3-uploads`) is a
+word, not an ordinal, and stays. A name already filed keeps its number:
+renaming it breaks every `part-of` and `Spec:` line that cites it, so the rule
+binds new names only, and an index spec still takes its list's name as filed.
+This is the one rule for every artifact these skills file: lore notes, specs,
+plans, PRDs, slice lists, ADRs, handoffs, traces, and out-of-scope records.
 
 ## Finding a note again
 

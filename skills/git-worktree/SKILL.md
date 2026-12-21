@@ -20,7 +20,7 @@ Not for switching branches inside a single checkout — that's a plain `git swit
 
 ## Placement and naming
 
-Keep worktrees in a dedicated sibling folder next to the repository, never inside the checkout: `<repo-path>.worktrees/<worktree-name>` — e.g. for a repo at `/path/to/repo`, place a worktree at `/path/to/repo.worktrees/feat-getting-started`. Name the worktree after its branch, following the branch-naming convention from the `git-commit` skill. Always use an **absolute** path (never `~`-prefixed — it won't match `git worktree list`).
+Keep worktrees in a dedicated sibling folder next to the repository, never inside the checkout: `<repo-path>.worktrees/<worktree-name>` — e.g. for a repo at `/path/to/repo`, place a worktree at `/path/to/repo.worktrees/feat-getting-started`. Name the worktree after its branch, following the branch-naming convention from the `git-commit` skill. Neither name carries a roadmap, slice, or spec number: a worktree for a slice is `feat-questionnaire-progression`, not `feat-q7-questionnaire-progression` or `feat-r4-1-q7`. Name it for what the slice delivers, the way its spec is named; the slice ID stays in the slice list and the agent's brief. Always use an **absolute** path (never `~`-prefixed — it won't match `git worktree list`).
 
 ## Workflows
 

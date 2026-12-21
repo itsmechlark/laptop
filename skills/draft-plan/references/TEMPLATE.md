@@ -53,7 +53,7 @@ when the slice lands.
 
 ```markdown
 ---
-name: <the slice, kebab-case>
+name: <what the slice builds, kebab-case, no roadmap, slice, or task number>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
   status: accepted
