@@ -136,8 +136,8 @@ revoking one makes its link stop working.
 **Risk / learning:** low risk.
 ```
 
-`Depends on:` names slice 1 because there is nothing to list until invites
-exist. That's sequence. Slice 1 shipped and stayed useful without this one,
+`Depends on:` names S1 because there is nothing to list until invites
+exist. That's sequence. S1 shipped and stayed useful without this one,
 which is what makes them two slices rather than one.
 
 ### Slice 3 — Choose the role at invite time
@@ -163,7 +163,7 @@ arrives with the role that was chosen.
 **Risk / learning:** low risk — the permission model already exists.
 ```
 
-Depends on slice 1, not on slice 2. Two independent branches off the skeleton,
+Depends on S1, not on S2. Two independent branches off the skeleton,
 so these two could go to different people, or to `fan-out`.
 
 ### Slice 4 — Auto-join by verified email domain
@@ -203,6 +203,33 @@ Roles come third because the permission model already exists, so the slice is
 mostly wiring. Domain auto-join is last despite being the most-requested item —
 it is the one slice whose failure mode is a security incident, and it wants the
 other three shipped and quiet first.
+
+### Traceability
+
+The invite list was cut from a PRD whose Done-when conditions and Constraints
+are `P1` to `P4`, and its index spec settled two decisions every slice
+inherits. The section maps those numbers to slices and copies neither
+document's text:
+
+```markdown
+## Traceability
+
+Requirements from `prd/teammate-invites`, decisions from
+`spec/teammate-invites`.
+
+| Number | Short name                          | Slices     |
+| ------ | ----------------------------------- | ---------- |
+| P1     | A colleague is in on the same day   | S1         |
+| P2     | A wrong invitation can be withdrawn | S2         |
+| P3     | Access matches the job              | S3         |
+| P4     | Works with a keyboard               | S1, S2, S3 |
+| D1     | Invitation expiry                   | S1, S2     |
+| D2     | Shared membership path              | S1, S3, S4 |
+```
+
+S4 traces to no `P` number. That is a question for the owner, not a row to
+leave out: either the PRD missed a requirement, or domain auto-join is scope
+the PRD never asked for.
 
 ### Release Gates, Known Gaps and Deferred
 
@@ -246,7 +273,7 @@ carries none. Filled in for the invite list:
 
 - Inviting a whole team from a CSV. Wanted for larger accounts, but whether
   one-at-a-time invites are a real obstacle won't be known until S1 is live.
-  Addressed by: slice/bulk-invites#B1
+  Addressed by: slice/bulk-invites#S1
 ```
 
 The release gate is not a criterion, because S1 merges with delivery proven
@@ -271,8 +298,8 @@ must be true for the slice to ship, not what is known to be missing.
 The order does not matter. Suppose S1 had shipped and its address-mismatch gap
 was already recorded when the owner decided to close it with a new slice, S5.
 The entry leaves in the same edit that adds S5, even though S1 is done. Leaving
-it with `Addressed by: slice/invites#S5` would point the list at itself and
-leave it describing one shortfall twice, as a gap and as a slice.
+it with `Addressed by: slice/teammate-invites#S5` would point the list at
+itself and leave it describing one shortfall twice, as a gap and as a slice.
 
 ## A small feature, sharpened
 
@@ -328,8 +355,8 @@ The tell is the dependency chain. Each item depends on its predecessor and
 nothing branches, because a build order is a line while slices fan out from the
 skeleton.
 
-The collapse: items 1 through 5 are slice 1 above. Then ask what *else* the
-feature contains beyond the first path, which is where slices 2, 3, and 4 come
+The collapse: items 1 through 5 are S1 above. Then ask what *else* the
+feature contains beyond the first path, which is where S2, S3, and S4 come
 from.
 
 ## Criteria at the wrong altitude

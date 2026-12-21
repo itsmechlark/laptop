@@ -91,9 +91,9 @@ everywhere is repeated in the tasks where a violation is plausible.
 ## Task
 
 ````markdown
-### Task N: <what this task delivers>
+### T<n>: <what this task delivers>
 
-**Depends on:** Task N-1 (or `nothing`)
+**Depends on:** T<n-1> (or `nothing`)
 
 **Files:**
 - Create: `app/services/deposit_refund.rb`
@@ -101,7 +101,7 @@ everywhere is repeated in the tasks where a violation is plausible.
 - Test: `spec/services/deposit_refund_spec.rb`
 
 **Interfaces:**
-- Consumes: `Reservation#refundable?` -> Boolean (Task 1)
+- Consumes: `Reservation#refundable?` -> Boolean (T1)
 - Produces: `DepositRefund.new(reservation:) -> DepositRefund`,
   `DepositRefund#call -> Result[:ok | :not_refundable]`
 
@@ -153,6 +153,7 @@ required in every language.
 
 | Part | Why it is there |
 | --- | --- |
+| `T<n>` in the heading | `T` and a whole number, the same shape as a slice's `S1` or a spec's `D1`: in plan order when written, a task added later numbered after the highest ever used, no dotted sub-number, never renumbered once dispatch starts, and a dropped task's number never reused. `Depends on:` and `Consumes` cite it bare; a task citing the spec cites `spec/<name>#D2`, the slice `slice/<list-name>#S1`. A spec filed before decisions were numbered is cited by its sub-section heading instead |
 | `Depends on:` | The only ordering signal a parallel dispatcher can read. `nothing` means it can start immediately |
 | `Files:` with `Create`/`Modify`/`Test` | An implementer should never have to search for where the work goes. `Modify` names the method as well as the line, because line numbers rot |
 | `Interfaces:` | The implementer sees only this task. Consumes and Produces are how neighboring tasks agree on names without talking |

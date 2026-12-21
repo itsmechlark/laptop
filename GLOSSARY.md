@@ -95,6 +95,15 @@ One skill naming another to route work it shouldn't do itself, written
 `` `X` skill `` or `` skill `X` ``. Not the file `agent-handoff` writes — that
 is a **handoff file**, and the two senses share nothing but the word.
 
+**Item number**:
+A letter and a whole number that the planning skills put on an item so another
+document can cite it: `S` slice, `P` PRD requirement, `D` decision, `Q` open
+question, `U` user story, `C` discovery check, `T` plan task. Written bare where
+it can mean only one thing, otherwise qualified as `<type>/<name>#S2`. Fixed
+once its document is accepted, never reused, and never part of a file name. Not
+an ADR number. A list filed under an older letter keeps it.
+_Avoid_: decision ID, task N
+
 **Subagent**:
 A role definition under `agents/` that wraps one or more skills for work done in
 a fresh context. Never interviews the user; it returns questions instead. The

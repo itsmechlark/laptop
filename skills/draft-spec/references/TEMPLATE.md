@@ -37,7 +37,7 @@ The solution to that problem, from the user's perspective.
 
 ## User Stories
 
-1. As an <actor>, I want a <feature>, so that <benefit>
+- **U1** — As an <actor>, I want a <feature>, so that <benefit>
 
 ## Implementation Decisions
 
@@ -53,6 +53,10 @@ When a decision section covers several distinct areas (monolith, a frontend, an
 API contract, rollout), name each with a `### Sub-section` heading rather than a
 standalone bold line. A sub-section heading is discoverable and renders as
 structure; a standalone bold line is decoration.
+
+Each decision bullet opens with its number in bold, `**D1**`, `**D2**`, …, so
+a plan, a sibling spec, or a discovery check can cite it; a `###` sub-section
+heading carries none ([Numbers in a spec](#numbers-in-a-spec)).
 
 Three sub-sections have fixed names and places, each only when it has content:
 
@@ -119,11 +123,13 @@ not be pulled into the implementation.
 Assumptions, unresolved questions, dependencies, and rollout notes a future
 implementer needs.
 
+- **Q1** — <an unresolved question> — decides <what it changes>, owned by <who>
+
 ### Implementation discovery
 
 <optional — read-only checks the implementer runs before or while building; each blocks implementation, not acceptance>
 
-1. <what is checked, and which decision its answer settles>
+- **C1** — <what is checked> — settles D<n>, or names in words the decision not yet written
 
 ### Needs separate authorization
 
@@ -169,7 +175,8 @@ a paragraph explaining the parent's labels to a cold reader. The slice ID in
 When the spec is filed as a local file, add `Spec: <name>` to the parent slice's
 entry in the slice list, with nothing after it — in the same write the user
 confirmed, and named in that confirmation ([PUBLISHING.md](PUBLISHING.md)). A
-slice list with no IDs gets them added first, as that edit's only other change;
+slice list with no IDs gets them added first, `S1`, `S2`, … in list order, as
+that edit's only other change;
 never cite the whole list as the parent, and never invent an ID the list does
 not carry. Keep the dependency and merge order
 between members in the slice list's `## Sequence` and `Shares files with:`, not
@@ -235,6 +242,31 @@ output directory's existing convention wins**: read what is already in the specs
 directory, and where those files carry a different shape or none, match them and
 say so rather than leaving two conventions in one directory.
 
+## Numbers in a spec
+
+Every numbered item opens with a letter and a whole number in bold, so another
+line or document can point at it:
+
+| Number | Item | Where |
+| --- | --- | --- |
+| `U1` | A user story | User Stories, always |
+| `D1` | A decision: each decision bullet, never a `###` sub-section | Implementation Decisions, always, so a plan written later can cite one |
+| `Q1` | An open question | Further Notes |
+| `C1` | A discovery check, naming the decision it settles | `### Implementation discovery` |
+
+A spec cites three more it does not assign: `S1` for a slice, `P1` for a PRD
+requirement, and `T1` for a plan task. Every number follows one rule across
+the chain. Items are numbered in document order when first written. An item
+added later takes the number after the highest ever used, wherever it sits.
+Once the spec is `accepted` nothing is renumbered, and a removed item's number
+is never given to a new one. There are no dotted sub-numbers.
+
+Write a number bare for this spec's own items and for a slice of the list its
+`part-of` names. Qualify anything else with its document:
+`spec/<index-name>#D2`, `prd/<name>#P1`. Every spec numbers from `U1` and
+`D1`, so a bare number from another document is ambiguous. A `D` number is not
+an ADR number; an ADR is cited by its own file name.
+
 ## What each section holds
 
 **Problem Statement / Solution.** Both in the user's terms, both describing a
@@ -243,11 +275,12 @@ report takes 40 minutes and the manager gives up waiting for it" is. If the
 solution can only be stated as an implementation task, the frame was wrong —
 go back to it before writing the rest.
 
-**User Stories.** Numbered, every one in the `As an <actor>, I want a <feature>,
-so that <benefit>` form, and extensive enough to cover the happy path,
-boundaries, permissions, failure states, and operational consequences that the
-conversation actually supports. Cover, don't pad: a speculative story is an
-invented requirement, and the implementer can't tell it from a real one.
+**User Stories.** Numbered `U1`, `U2`, …, every one in the `As an <actor>, I
+want a <feature>, so that <benefit>` form, and extensive enough to cover the
+happy path, boundaries, permissions, failure states, and operational
+consequences that the conversation actually supports. Cover, don't pad: a
+speculative story is an invented requirement, and the implementer can't tell it
+from a real one.
 
 Prefer the actor the glossary names. "As a user" usually means the actor was
 never pinned down — and two different actors hiding inside one word is the
@@ -348,11 +381,14 @@ assumption recorded here is cheap to correct; the same assumption stated
 confidently in the Solution is expensive. A note lives only as long as it is
 unresolved. Once the question is settled, the answer moves into Implementation
 Decisions or the stories, and the note is deleted in that same amendment. It
-never becomes a record of what was approved, when, or by whom.
+never becomes a record of what was approved, when, or by whom. An open question
+opens with its number in bold, `**Q1**`, so the reply that settles it can name
+it; the number leaves with the question and is not given to a later one.
 
 Two kinds of note recur, and each has a fixed sub-section. `### Implementation
 discovery` lists the read-only checks the implementer runs before or while
-building, numbered, each saying which decision its answer settles; they block
+building, numbered `C1`, `C2`, …, each naming the `D` its answer settles, or
+the decision in words when the answer has to come first; they block
 implementation and never acceptance. `### Needs separate authorization` lists
 what accepting the spec does not authorize: a feasibility prototype, a test
 against a disposable database the user has to approve, an inspection of a
@@ -400,17 +436,21 @@ section holds:
 | Acceptance Criteria | Invariants every member must hold, each checkable at that member's merge. Ticked when the last member lands |
 | Out of Scope | Neighboring initiatives' work, and the architecture the initiative refuses |
 | Release Gates, Known Gaps, Deferred | None while the list is a local file. Their entries go in the list, like any spec whose parent is a local list |
-| Further Notes | `### Implementation discovery` and `### Needs separate authorization` for slices that have no spec yet, each entry opening with the slice's ID in bold. An entry moves into that slice's spec when it is written and leaves here in the same edit |
+| Further Notes | `### Implementation discovery` and `### Needs separate authorization` for slices that have no spec yet, a discovery check opening with its `C` number and then the slice's ID, `**C1** (S2)`, and an authorization entry with the slice's ID in bold. An entry moves into that slice's spec when it is written, taking that spec's next number and rewriting a `D` it cites as `spec/<index-name>#D<n>`, and leaves here in the same edit |
 | Evidence | The baseline the list was cut from, by symbol at the pinned commit. A later reconciliation re-pins the commit and rewrites the claims; it never appends a "what changed since" section |
 
 Its Implementation Decisions use these sub-sections, in this order, after
 `### Terms used here` and before `### Documents this changes`:
 
-- `### Decisions every slice inherits`: each a rule in one or two sentences that
-  names the slices it binds. When the owner gave the decisions numbered (D1,
-  D2, …), keep the numbers so slices and member specs can cite them. Where a
-  decision is a behavior one slice delivers, that slice's criteria carry it and
-  the entry here only names it.
+- `### Decisions every slice inherits`: each a rule in one or two sentences,
+  opening with its number in bold (`**D1**`), that names the slices it binds by
+  their `S` numbers, under [Numbers in a spec](#numbers-in-a-spec). When the
+  owner gave the decisions numbered, keep their numerals under the `D` prefix,
+  so the owner's decision 3 is D3. Member specs and every other document cite
+  them as `spec/<index-name>#D2`, and the list's `## Traceability` uses them
+  bare under an intro that names this spec. Where a decision is a behavior one
+  slice delivers, that slice's criteria carry it and the entry here only names
+  it.
 - `### Data and migration policy`: what every migration in the list preserves,
   what it may discard, and when a deployed environment still needs its own
   authorized migration.
@@ -519,6 +559,10 @@ spec takes it without being superseded.
       slice/<list-name>`, uses its own fixed Implementation Decisions
       sub-sections, holds only what no single slice owns, and copies no slice's
       criteria or member spec's decisions
+- [ ] Every number the spec assigns or cites carries its letter from [Numbers
+      in a spec](#numbers-in-a-spec); every story, decision bullet, open
+      question, and discovery check is numbered, each check names the decision
+      it settles, and a number from another document is qualified with it
 - [ ] No section records history: no acceptance or implementation record, no
       dated decision log, no build status, no amendment appended after the
       operative text

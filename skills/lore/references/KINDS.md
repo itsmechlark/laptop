@@ -190,8 +190,10 @@ sorts and greps with its tracker context:
 `metadata.tickets`. When there is no ticket, the slug is the subject alone.
 
 **The slug never carries an ordinal.** The timestamp is the only ordering a
-filename holds, so a roadmap number, a slice or spec ID, a task or plan number,
-a story number, or an ADR number has no place in it:
+filename holds, so a roadmap number, an item number from the planning chain
+(`s2`, `p1`, `d3`, `q2`, `u4`, `c1`, `t5`: slice, PRD requirement, decision,
+open question, user story, discovery check, plan task), a spec or plan number,
+or an ADR number has no place in it:
 `20261201130100-proj-482-s2-teammate-invites.md` is
 `20261201130100-proj-482-teammate-invites.md`, and `r4-1-questionnaire-completion`
 is `questionnaire-completion`. The frontmatter `name` follows the same rule, and

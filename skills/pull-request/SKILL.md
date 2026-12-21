@@ -136,7 +136,7 @@ The reviewer has the diff, the repository, the linked tracker issue, and other P
 
 Keep out of the title and body:
 
-- **Roadmap, slice, and spec labels** — "S1 of HDR-1246", "slice 2 of 5", "R4.1", "per the spec", story, decision, open-question, or task numbers from a roadmap, spec, or plan. They stay out even when the PR edits those documents: the diff shows them there, and the description says in words what moved. A product name that only looks like one (Cloudflare `R2`, Amazon `S3`) is not a label. A spec committed to the repository may be linked by path, but describe what it covers rather than calling it by its label ("the questionnaire progression spec", not "the Q7 spec").
+- **Roadmap, slice, and spec labels** — "S1 of HDR-1246", "slice 2 of 5", "R4.1", "per the spec", or any item number from a PRD, spec, or plan (`P2`, `D3`, `Q1`, `U4`, `C1`, `T5`). They stay out even when the PR edits those documents: the diff shows them there, and the description says in words what moved. A product name that only looks like one (Cloudflare `R2`, Amazon `S3`) is not a label. A spec committed to the repository may be linked by path, but describe what it covers rather than calling it by its label ("the questionnaire progression spec", not "the S7 spec").
 - **Siblings named by label** — "the earlier S1 branch", "the next slice". Link a sibling PR as `#1234` or by URL. For work with no PR yet, say what it will do ("prefill in the client is a follow-up") without ranking it in a list the reviewer never saw.
 - **Local or unpublished references** — paths under `~/.agents/`, `$TMPDIR`, an unpushed branch, a file only in your working tree.
 - **Conversation references** — "as discussed", "per the earlier approach".
@@ -237,7 +237,7 @@ What's specific to a PR body is the reader's position: they have the diff and do
 
 - **A draft is the quiet state, and readiness is the notification.** Opening a draft requests no review; marking it ready (`gh pr ready <number>`) pings every CODEOWNERS reviewer. Don't flip it to tick a checklist — that's the same publish action as opening one.
 
-- **Your working vocabulary isn't the reviewer's.** Slice ids and plan task numbers slip into prose because you've been reading them all session. Before posting, scan the body for `slice`, `S1`-style ids, `spec`, `plan`, `~/`, "earlier", and "later" (judgment applies: "specific" is fine), and replace each real hit with what it stands for.
+- **Your working vocabulary isn't the reviewer's.** Slice ids and plan task numbers slip into prose because you've been reading them all session. Before posting, scan the body for `slice`, item numbers (`S1`, `D3`, `P2`, `T4`, and the rest of that shape), `spec`, `plan`, `~/`, "earlier", and "later" (judgment applies: "specific" is fine), and replace each real hit with what it stands for.
 
 - **Marking a spec or criterion done is a claim about the diff.** Check a criterion only when a test or a verification you can name shows it, and mark the spec `done` only when every story and decision in it is delivered. A partial PR leaves both open; an overstated `done` is how a list later hides work nobody did.
 

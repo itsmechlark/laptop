@@ -70,7 +70,7 @@ That is a different cut from `slice`'s. A slice is vertical and ships; a task is
 
 ### 4. Write the interfaces
 
-**Each task's implementer sees only their own task.** They cannot read Task 2 to learn what Task 5 will call. So every task states both sides:
+**Each task's implementer sees only their own task.** They cannot read T2 to learn what T5 will call. So every task states both sides:
 
 - **Consumes** — what it uses from earlier tasks, as exact signatures
 - **Produces** — what later tasks rely on: exact names, parameter and return types
@@ -89,7 +89,7 @@ Run this yourself before showing anything, and fix inline. It catches what the p
 
 1. **Spec coverage** — walk each requirement and point at the task implementing it. A requirement with no task is a gap; add the task.
 2. **Placeholder scan** — search for the patterns in [No placeholders](#no-placeholders). Every hit is a defect.
-3. **Name consistency** — do the types, signatures, and property names in later tasks match what earlier tasks defined? `clearLayers()` in Task 3 and `clearFullLayers()` in Task 7 is a bug that surfaces only at execution time.
+3. **Name consistency** — do the types, signatures, and property names in later tasks match what earlier tasks defined? `clearLayers()` in T3 and `clearFullLayers()` in T7 is a bug that surfaces only at execution time.
 4. **Global constraints** — version floors, naming rules, rollout flags, platform requirements, copied from the spec verbatim into their own section. Every task inherits them.
 5. **Cold read** — invoke `cold-read` with the readiness lens. The plan exists for an implementer who cannot ask, and you are the one reader guaranteed not to be in that position: every choice it still leaves open and every path no task creates is invisible from here. Fix what it finds before showing the plan, and bring the decisions it surfaces to the user rather than settling them in a task.
 
@@ -102,13 +102,13 @@ These are plan failures, not style preferences. Each one costs a round trip the 
 | "TBD", "TODO", "fill in details" | The decision is still yours; deferring it means nobody makes it |
 | "Add appropriate error handling", "handle edge cases" | Appropriate to what? This is the sentence a plan exists to replace |
 | "Write tests for the above", with no test code | The test is the task's definition of done. Without it the task has none |
-| "Similar to Task 4" | Tasks are read out of order and in isolation. Repeat the code |
+| "Similar to T4" | Tasks are read out of order and in isolation. Repeat the code |
 | A step saying what to do with no command or code | If you can't write it, you haven't decided it |
 | A type, function, or method no task defines | The implementer invents one, and it won't match |
 
 ## The handoff
 
-Show the plan, save it where the user asks, and stop there. With no convention to follow, offer `docs/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` **when that directory already exists** and `~/.agents/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` when it doesn't — the plan then carries `metadata.repo`, the repository's name. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`): name the plan for what it builds. The slice ID belongs in `metadata.part-of`, and task numbers in the plan's body. Never create `docs/plans/` to make room for the file: the directory existing is how a repository opts in, and most repositories belong to other people. Name the path you actually wrote to.
+Show the plan, save it where the user asks, and stop there. With no convention to follow, offer `docs/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` **when that directory already exists** and `~/.agents/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` when it doesn't — the plan then carries `metadata.repo`, the repository's name. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`): name the plan for what it builds. The slice ID belongs in `metadata.part-of`, and task numbers (`T1`, `T2`, …) in the plan's body. Never create `docs/plans/` to make room for the file: the directory existing is how a repository opts in, and most repositories belong to other people. Name the path you actually wrote to.
 
 Then name the execution route instead of taking it:
 

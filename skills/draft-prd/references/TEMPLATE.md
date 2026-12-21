@@ -38,7 +38,9 @@ honest answer and belongs here if it's the true one.
 
 When <situation>, <who> can <what>, so <outcome that matters to them>.
 
-**Done when:** the observable behavior that means this is solved.
+**Done when:**
+
+- **P1** — <an observable behavior that means this is solved>
 
 ## Success measures
 
@@ -51,12 +53,15 @@ When <situation>, <who> can <what>, so <outcome that matters to them>.
 
 ## Constraints
 
-Regulatory, contractual, platform, or rollout requirements the solution has to
-satisfy whatever it turns out to be. Omit when there are none.
+Omit when there are none.
+
+- **P2** — <a regulatory, contractual, platform, or rollout requirement the
+  solution has to satisfy whatever it turns out to be; numbering runs on from
+  the last Done-when condition>
 
 ## Open questions
 
-- <question> — decides <what it changes>, owned by <who>
+- **Q1** — <question> — decides <what it changes>, owned by <who>
 
 ## Assumptions
 
@@ -116,6 +121,33 @@ different shape or none, match them and say so.
 happens when the repository has no `docs/prds/` of its own — step 4 of the
 `SKILL.md` has that rule and owns it.
 
+## Numbering requirements and questions
+
+Each requirement a slice will have to deliver, every **Done when** condition
+and every **Constraint**, opens with its number in bold: `**P1**`, `**P2**`, …
+in document order, running on from Done when into Constraints. These are what
+a slice list's `## Traceability` maps to the `S` numbers that carry them, and
+what a spec cites as `prd/<name>#P2` when it delivers one. The rule is the one
+every planning document follows: `P` and a whole number, no dotted sub-number,
+numbered in document order when first written. An item added later takes the
+number after the highest ever used, wherever it sits. Once the PRD is
+`accepted` nothing is renumbered, and a removed requirement's number is never
+given to a new one.
+
+Open questions are numbered too, `**Q1**`, `**Q2**`, …, in a sequence of
+their own, so the answer, or a spec waiting on one, can name it
+(`prd/<name>#Q2`). While the PRD is a draft, an answered question leaves the
+list in the edit that writes its answer in.
+
+A successor that supersedes an accepted PRD keeps the number of every
+requirement and every still-open question it carries over. Its answers land
+in the successor, and it numbers anything new after the highest the
+predecessor used. That way the slices and specs that cite the old numbers
+still point at the right thing, and no retired number comes back.
+Success measures, Out of scope, and Assumptions are not numbered, since nothing
+is built to satisfy them or waits on them. The numbers stay in the draft shown
+in the chat; a PM reads `P1` and `Q1` as labels.
+
 ## What each section holds
 
 **Title.** The outcome, in the words the affected person would use. Not a
@@ -144,8 +176,8 @@ default.
 
 **Outcome.** One sentence in job-story form — `When <situation>, <who> can
 <what>, so <outcome>` — followed by **Done when**, which states the observable
-behavior rather than the work. `slice` uses the same form, so a PRD written
-this way cuts cleanly.
+behavior rather than the work, one numbered condition per line. `slice` uses
+the same form, so a PRD written this way cuts cleanly.
 
 Still approach-free at this point. If the outcome cannot be stated without
 naming a screen, an endpoint, or a data model, the requirement and the design
@@ -193,6 +225,9 @@ researched one, and both look equally confident on the page.
 - [ ] The Problem carries a frequency, a volume, or a cost, not just an adverb
 - [ ] Who this is for names a real segment, not "users"
 - [ ] The Outcome is in job-story form and **Done when** is observable behavior
+- [ ] Every Done-when condition and every Constraint opens with a bold `P`
+      number, every open question with a bold `Q` number, each in document
+      order, and no other section is numbered
 - [ ] Nothing in the document names a screen, an endpoint, a schema, a library,
       or a vendor — the approach is still open — outside an open question that
       records a suggested approach for engineering to weigh

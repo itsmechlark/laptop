@@ -23,7 +23,7 @@ list's sections with the slice's ID (a missing section is added at the end of
 the file), plus at most one outcome-level criterion where the spec changed what
 the slice delivers, and nothing else. The spec's own acceptance criteria stay
 in the spec. Say so in the confirmation — "writes the spec, adds a `Spec:` line
-to slice C1 in `<path>`, and adds one Known Gaps entry under C1" — because it
+to slice S1 in `<path>`, and adds one Known Gaps entry under S1" — because it
 touches a second file. A slice list that lives on a tracker is not edited; the
 spec's `part-of` is the only link, and the spec keeps its own Release Gates,
 Known Gaps, and Deferred sections.
