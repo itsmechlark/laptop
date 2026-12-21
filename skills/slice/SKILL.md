@@ -191,7 +191,7 @@ This step files nothing and specs nothing. Putting the list on a tracker is an o
 
 ## Handing a slice off
 
-Once the sequence is settled, `tdd` turns one slice's acceptance criteria into a red-green-refactor cycle — one slice at a time, in the order you just justified.
+Once the sequence is settled, `tdd` turns one slice's acceptance criteria, and the spec decisions behind them, into a test list and a red-green-refactor cycle — one slice at a time, in the order you just justified.
 
 `fan-out` can put a slice per agent, but only across slices waiting on nothing unshipped — `Depends on: none`, or naming only slices already landed with every criterion ticked — **and** touching disjoint files. Two ways this bites: parallelizing a slice that builds on one still unshipped turns a sequencing decision into a merge conflict, and parallelizing two slices that edit the same files does the same even when neither depends on the other — the **Shares files with:** note is what catches the second case before dispatch.
 

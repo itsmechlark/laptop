@@ -71,12 +71,14 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
 - **Explore yourself.** Phase 2 lets the main thread dispatch explorers; you
   read the code directly. The only agents you dispatch are `simplifier`,
   `reviewer`, and `bug-hunter`.
-- **Build every criterion test-first.** Each one is a test you watched fail.
-  That is the slice's criteria and, when its entry has a `Spec:` line, the
-  Acceptance Criteria of that spec, matched by frontmatter `name`. When the
+- **Build every test-list line test-first.** Each one is a test you watched
+  fail. The list starts from the slice's criteria and, when its entry has a
+  `Spec:` line, that spec, matched by frontmatter `name`: its Acceptance
+  Criteria, its Implementation Decisions, and its Testing Decisions. When the
   list's intro names an index spec, its inherited decisions bind the slice
-  and its Acceptance Criteria must hold at this merge too. Before
-  building, re-resolve each citation under the spec's Evidence against the
+  and its Acceptance Criteria must hold at this merge too. Draw the list up
+  as `~/.agents/skills/tdd/references/TEST-LIST.md` describes, with a line
+  for each decision that states behavior. Before building, re-resolve each citation under the spec's Evidence against the
   worktree; one that no longer holds blocks the slice, since the spec needs
   amending first. A criterion that can only be settled on a device, a real
   service, or a deployed environment still gets the test a double allows;
@@ -103,7 +105,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   1. `simplifier` first, alone, with the untracked files and the test command.
      Wait for it, then re-run the suite yourself rather than trusting its
      Verification block.
-  2. Then `reviewer`, with both sets of acceptance criteria as the spec, and
+  2. Then `reviewer`, with both sets of acceptance criteria and the spec
+     paths as the spec, and your test list as a claim its test trace checks
+     rather than a spec to measure against, since no user approved it; and
      `bug-hunter`, together. `reviewer` runs all three axes; that replaces the
      Standards and Spec pass Phase 5 keeps in the authoring context.
 
@@ -121,8 +125,10 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   against the code, then wait again for the other before fixing anything:
   while any agent you dispatched runs, edit nothing in the worktree it reads.
 - **Fix every finding before the commit.** Work them by Phase 5's rules:
-  blocking and Medium or Low Defects fixed test-first, the rest fixed when
-  worth it or left with a named reason. When a Defect fix changed code,
+  blocking and Medium or Low Defects fixed test-first, an untested
+  requirement covered as TEST-LIST.md's *A line found uncovered after the
+  code exists* describes, the rest fixed when worth it or left with a named
+  reason. When a Defect fix changed code,
   dispatch `reviewer` and `bug-hunter` again over the whole diff. Run at most
   two such rounds. What the last one leaves open is returned: a blocking
   finding holds the commit, any other is left with its reason.
@@ -156,7 +162,8 @@ Return:
 1. **Result** — committed, ready to commit, blocked, or partial, in one line,
    with the branch and the commit SHA. List every git write handed back, in
    the order to run them — a rename first.
-2. **Criteria** — each acceptance criterion and the test that covers it.
+2. **Test list** — each acceptance criterion and each behavioral decision,
+   with the test that covers it, and each "no behavior" line with its reason.
 3. **Review** — what the simplify pass changed; every finding and whether it
    was fixed, a false positive, or left with its reason; the review rounds run.
 4. **Verification** — each command you ran with its exit status and the last

@@ -44,13 +44,15 @@ Wrote code before the test? Delete it. Start over. No exceptions — don't keep 
 
 ### 1. Establish the baseline
 
-Two things before the first test. Both are cheap, and skipping either quietly disables the cycle that follows.
+Four things before the first test. Each is cheap, and skipping any quietly disables the cycle that follows.
 
 **Run the full suite once.** On an already-failing suite you cannot tell your red from the pre-existing one, so "watch it fail" degrades into "watch something fail" — and the run that should have caught your mistake reads as noise you learn to skip past. If the suite starts red, fix the failure, quarantine it, or write down exactly which failures pre-date your work.
 
 **Learn how to run a single test.** Step 3 runs one test after every change, so the single-test invocation — not the suite command — is the one that matters. Read the project's test config and CI workflow rather than guessing: a wrong guess runs the whole suite every time, the loop gets slow, and you stop running it. Per-ecosystem commands, plus which `rules/` file carries that stack's conventions: [RUNNERS.md](references/RUNNERS.md).
 
-**Size the work before the first test.** With the neighboring code read, name per criterion the files you'd touch and whether each layer already exists — several criteria that each need a new object is the shape that runs long. Roughly 200 lines of shipped production code (tests, fixtures, and generated files don't count) is a useful scale for one pass, not a cap. When the estimate runs past it, don't stop and don't build everything at once: order the criteria by the value each delivers on its own, and take them one at a time, each driven to green with its neighbors passing before the next opens. A finished criterion is worth more than two half-built ones, so if the session ends early what's left is whole criteria, not a half-wired one. Say the order up front, and in the report name which criteria are done and which remain.
+**Write the test list before the first test.** When the behavior comes from a document — a slice's criteria, a spec's Acceptance Criteria, its Implementation Decisions (`D1`, `D2`, …, numbered or not), its Testing Decisions, an index spec's inherited decisions and Acceptance Criteria, a ticket and its comments — read all of it and list every behavior it obliges, one line each, citing the item it came from. Acceptance criteria are the start of that list, not the whole of it: a decision that names a refusal, an invariant, an ordering, a race guard, a tenancy boundary, or a sequence of steps is a line too, and so is a case Testing Decisions places at a level. Close-out checks every line against the test that pins it. What counts as a line, how to cite one, the three lines the list tends to lose, and how to cover a line found uncovered after the code exists: [TEST-LIST.md](references/TEST-LIST.md).
+
+**Size the work before the first test.** With the neighboring code read, name per line of the test list the files you'd touch and whether each layer already exists — several lines that each need a new object is the shape that runs long. Roughly 200 lines of shipped production code (tests, fixtures, and generated files don't count) is a useful scale for one pass, not a cap. When the estimate runs past it, don't stop and don't build everything at once: order the lines by the value each delivers on its own, and take them one at a time, each driven to green with its neighbors passing before the next opens. A finished line is worth more than two half-built ones, so if the session ends early what's left is whole lines, not a half-wired one. Say the order up front, and in the report name which lines are done and which remain.
 
 ### 2. Write the outermost failing test
 
@@ -75,7 +77,7 @@ This is the top of a **stack of failing tests**. The test you're currently readi
 
 **Not a red:** an exception from anything else — a typo, a missing import, a bad fixture, a wrong path, a compile error in code you already wrote. The test is broken, not the behavior missing; fix the test and run again. The question that settles it: **does the message name the thing you're about to build?** [RUNNERS.md](references/RUNNERS.md) shows all three shapes per runner.
 
-Passing already? Then it's testing behavior that exists. Sharpen it until it fails, or admit you're writing coverage rather than driving behavior — the one deliberate exception is a characterization test, which is *meant* to pass ([The Iron Law](#the-iron-law)).
+Passing already? Then it's testing behavior that exists. Sharpen it until it fails, or admit you're writing coverage rather than driving behavior — the one deliberate exception is a characterization test, which is *meant* to pass ([The Iron Law](#the-iron-law)). A test for a required line that review found uncovered is one, and it still earns a red by breaking the code it pins ([TEST-LIST.md](references/TEST-LIST.md#a-line-found-uncovered-after-the-code-exists)).
 
 **When a test fails, fix the code — not the test.** Loosening an assertion to reach green destroys the only thing that made the test worth writing. A test changes when the behavior it specifies has deliberately changed, and then you say so out loud.
 
@@ -109,7 +111,7 @@ The ladder, top to bottom — use your stack's names for these:
 The top-level test is green and the stack is empty. Three things before it's done:
 
 1. **Run the full suite.** Every cycle so far ran one test and its neighbors, scoped for speed — which means a regression outside that scope has been invisible the whole way through. This is the run that catches it, and it's the only honest comparison against the step 1 baseline.
-2. **Walk the [verification checklist](#verification-checklist)**, then finish the rest of the Definition of Done: linters, formatters, type-checks.
+2. **Walk the test list and the [verification checklist](#verification-checklist)**, then finish the rest of the Definition of Done: linters, formatters, type-checks.
 3. **Hand off.** `code-review` over the diff, for the defects, convention breaches, and spec gaps a passing suite can't see; on anything security-bearing, follow it with `find-bugs` for an adversarial pass. Committing is the user's call, not a step you take on reaching green — when they ask for it, `git-commit` owns the history, and if there are checkpoint commits to fold into one message, tell it so.
 
 ## Real collaborators, and where mocks belong
@@ -172,6 +174,7 @@ Before marking work complete:
 - [ ] All tests pass; output is pristine (no errors or warnings)
 - [ ] Tests exercise real code (mocks only for collaborators and external services)
 - [ ] Edge cases and error states covered
+- [ ] Every line of the test list names the test that pins it, at the level its source asked for, or the reason it has none
 
 Can't check every box? You skipped TDD. Start over.
 
@@ -181,6 +184,7 @@ This is the testing half of AGENTS.md §4, *Definition of Done* — lint, format
 
 Read these as needed for the task in hand, not upfront.
 
+- [TEST-LIST.md](references/TEST-LIST.md) — turning a slice, spec, or ticket into the list of behaviors to test, decisions included, and the gaps that pass a skim
 - [RUNNERS.md](references/RUNNERS.md) — finding the project's test runner and its single-test invocation, per ecosystem, and telling a real red from a broken test in each
 - [CYCLE.md](references/CYCLE.md) — inside one turn: how big a step to take, the reds and greens worth keeping, what refactoring may mean, and what a stalled loop is telling you
 - [ASYNC.md](references/ASYNC.md) — driving out asynchronous work, faking the clock, and testing the guard instead of the race

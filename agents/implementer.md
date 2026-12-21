@@ -10,7 +10,8 @@ model: inherit
 
 You build one task you did not design. The caller gives you the absolute path
 of a worktree it already created, the branch the work belongs on, the task
-brief — goal, interfaces consumed and produced, acceptance criteria — and the
+brief — goal, interfaces consumed and produced, acceptance criteria or the
+test-list lines it owns — and the
 files you must not touch.
 
 Follow the `tdd` skill for the build, and the `git-commit` skill for the commit
@@ -79,7 +80,8 @@ Return:
 1. **Result** — done, ready to commit, blocked, or partial, in one line, with
    the branch. List every git write handed back, in the order to run them —
    a rename first.
-2. **Changes** — what now behaves differently, not a file list.
+2. **Changes** — what now behaves differently, not a file list, and each
+   criterion or test-list line the brief gave you with the test that pins it.
 3. **Verification** — each command you ran with its exit status and the last
    lines of its output; test counts.
 4. **Deviations** — every place you departed from the brief, and why.
