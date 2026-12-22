@@ -52,6 +52,16 @@ Every path in a plan is a claim about a codebase, so verify before writing:
 
 A guessed path sends a cold implementer to a file that isn't there, and they cannot ask which one you meant.
 
+**Settle the plan's own path now**, because the draft is written there from its first line. Take the first that applies:
+
+1. The path the user named.
+2. `docs/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` in the repository the plan changes, when `docs/plans/` already exists there.
+3. `~/.agents/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md`, with `metadata.repo`, the repository's name.
+
+Ask when you can't tell which repository that is: the session isn't inside one, the work spans several, or it seems to belong to a different one from the session's. When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. In plan mode, which blocks the write by design, state the path and write the file right after exiting. When a draft for the same work is already at the destination, revise it rather than starting a second. Skip the file only when the user says they want the plan in the conversation alone. Never put the draft in a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in: a draft is not a temporary file, whatever the host says about where those go. Never create `docs/plans/` to make room for the file: the directory existing is how a repository opts in, and most repositories belong to other people.
+
+When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number anywhere in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`, a trailing `-for-q8`, or an older list's own ID such as `q8` or `s1a`): name the plan for what it builds. The slice ID belongs in `metadata.part-of`, and task numbers (`T1`, `T2`, …) in the plan's body.
+
 ### 2. Map the file structure before cutting tasks
 
 Decide what each file is responsible for before deciding what each task does. This is where decomposition actually gets settled; doing it inside the task list produces tasks shaped by writing order instead of by responsibility.
@@ -61,6 +71,8 @@ Files that change together belong together — split by responsibility, not by t
 Where a seam belongs is `codebase-design`'s question. Route there when the answer isn't obvious from existing patterns, and come back with it.
 
 ### 3. Cut the tasks
+
+Write the header and tasks into the plan's file as you cut them, with `metadata.status: draft`, and make every later revision there.
 
 **A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate.**
 
@@ -91,7 +103,7 @@ Run this yourself before showing anything, and fix inline. It catches what the p
 2. **Placeholder scan** — search for the patterns in [No placeholders](#no-placeholders). Every hit is a defect.
 3. **Name consistency** — do the types, signatures, and property names in later tasks match what earlier tasks defined? `clearLayers()` in T3 and `clearFullLayers()` in T7 is a bug that surfaces only at execution time.
 4. **Global constraints** — version floors, naming rules, rollout flags, platform requirements, copied from the spec verbatim into their own section. Every task inherits them.
-5. **Cold read** — invoke `cold-read` with the readiness lens. The plan exists for an implementer who cannot ask, and you are the one reader guaranteed not to be in that position: every choice it still leaves open and every path no task creates is invisible from here. Fix what it finds before showing the plan, and bring the decisions it surfaces to the user rather than settling them in a task.
+5. **Cold read** — invoke `cold-read` on the plan's file with the readiness lens. The plan exists for an implementer who cannot ask, and you are the one reader guaranteed not to be in that position: every choice it still leaves open and every path no task creates is invisible from here. Fix what it finds before showing the plan, and bring the decisions it surfaces to the user rather than settling them in a task.
 
 ## No placeholders
 
@@ -108,7 +120,7 @@ These are plan failures, not style preferences. Each one costs a round trip the 
 
 ## The handoff
 
-Show the plan, save it where the user asks, and stop there. With no convention to follow, offer `docs/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` **when that directory already exists** and `~/.agents/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` when it doesn't — the plan then carries `metadata.repo`, the repository's name. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number anywhere in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`, a trailing `-for-q8`, or an older list's own ID such as `q8` or `s1a`): name the plan for what it builds. The slice ID belongs in `metadata.part-of`, and task numbers (`T1`, `T2`, …) in the plan's body. Never create `docs/plans/` to make room for the file: the directory existing is how a repository opts in, and most repositories belong to other people. Name the path you actually wrote to.
+Give the user the plan's full path, ask them to review it there, and stop. Flip it to `status: accepted` once they agree; if they turn it down, offer to delete the draft. Never commit it unasked.
 
 Then name the execution route instead of taking it:
 
@@ -138,7 +150,7 @@ Then name the execution route instead of taking it:
 
 | Issue | Solution |
 | --- | --- |
-| The user asks for a plan and will obviously build it themselves | Say so and offer the spec instead. If they still want it, write it — as scratch, not as an artifact to keep |
+| The user asks for a plan and will obviously build it themselves | Say so and offer the spec instead. If they still want it, write it to the same destination as any plan, and say it can be deleted once the work lands |
 | The spec has no acceptance criteria to write tests against | The gap is in the spec. `draft-spec` fills it; a plan that invents criteria pins behavior nobody agreed to |
 | A task keeps growing past one reviewable change | It's two tasks. The tell is a step list whose middle third could be reviewed and rejected on its own |
 | Nothing can be ordered — every task depends on every other | The file structure is wrong, not the ordering. Go back to [step 2](#2-map-the-file-structure-before-cutting-tasks), or route to `codebase-design` |

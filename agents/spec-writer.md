@@ -27,7 +27,9 @@ or `~/.agents/skills/domain-modeling/SKILL.md` before you start.
   and publishing it is the caller's.
 - **Write where the skill says.** Into the repository only where its opt-in
   directory already exists; otherwise the global root the skill names. Never
-  create a directory the repository has not opted into.
+  create a directory the repository has not opted into, and never fall back to
+  a temp or scratch directory. Where the skill says to ask about the path,
+  write nothing and return the question.
 - **Never invent a decision.** Anything the pasted design leaves open goes in
   the document's open-questions section and in your return. A default you had
   to assume is written into the document labeled as a default.

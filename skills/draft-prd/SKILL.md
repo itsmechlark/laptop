@@ -69,15 +69,25 @@ Anything you end up supplying yourself is an assumption, not an answer — it go
 
 ### 3. Write it
 
+Write the draft straight to the file it will live in, with `metadata.status: draft`, and make every later revision there. Take the first path that applies:
+
+1. The path the user named.
+2. `docs/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md` in the repository the PRD is about, when `docs/prds/` already exists there.
+3. `~/.agents/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md`, with `metadata.repo`.
+
+Ask when you can't tell which repository the PRD is about: the session isn't inside one, the work spans several, or it seems to belong to a different one from the session's. Put it in the PM's words: "Which product is this for?" When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. In plan mode, which blocks the write by design, state the path and write the file right after exiting. When a draft for the same work is already at the destination, revise it rather than starting a second. Skip the file only when the PM says they want the document in the chat alone. Never put the draft in a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in: a draft is not a temporary file, whatever the host says about where those go.
+
+When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put an ordinal or a roadmap number anywhere in the slug or the frontmatter `name`, at the start or the end (`native-registration`, not `r2-native-registration` or `native-registration-r2`); lore's `KINDS.md` has the rule. The file carries the full frontmatter from the template, so everything engineering writes under it can link back. Never create `docs/prds/` to make room for it: the directory existing is how a repository opts in, and a PRD is exactly the document a team should agree to host before it appears.
+
 Use the template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which carries what belongs in each section and the self-check to run before showing the draft.
 
-Then invoke `cold-read` with the comprehension lens. A PRD is read by a product manager, a designer, and an engineer who were not in this interview, and the interview is exactly what makes a missing "who" or an unexplained term invisible from here. Fix what it finds; anything it surfaces that only the user can answer goes under **Open questions**, not into the document as an answer.
+Then invoke `cold-read` on that file with the comprehension lens. A PRD is read by a product manager, a designer, and an engineer who were not in this interview, and the interview is exactly what makes a missing "who" or an unexplained term invisible from here. Fix what it finds; anything it surfaces that only the user can answer goes under **Open questions**, not into the document as an answer.
 
 Length is a feature. A PRD that a product manager, a designer, and an engineer will each read in full is worth more than a thorough one they skim, and the sections exist to be cut when they hold nothing (AGENTS.md §8, *Writing for a human reader*). Write `None` only where the absence is the news — no non-goals is never the news, and an empty **Out of scope** means the boundary hasn't been drawn yet.
 
 ### 4. Confirm, then hand off
 
-Show the draft in the chat as a clean document the PM can paste into a tracker, a wiki, or a doc — no frontmatter block — and get agreement before it goes anywhere: "Does this match what you meant? Anything to change?" A PRD is the object other people's plans get built on; one that was "roughly agreed" gets re-argued at the point it is most expensive to reopen.
+Show the draft in the chat as a clean document the PM can paste into a tracker, a wiki, or a doc — no frontmatter block — and say where the file is. Get agreement before it goes any further: "Does this match what you meant? Anything to change?" Put changes into the file as they come, and flip it to `status: accepted` once the PM agrees. If they drop the idea, offer to delete the draft. A PRD is the object other people's plans get built on; one that was "roughly agreed" gets re-argued at the point it is most expensive to reopen.
 
 The PM sees one next step, in plain words — usually "share this with your engineering lead" — never a skill name. If they want to carry on into the engineering work themselves, tell them first that the conversation will get more technical from there. Behind that, where it goes next depends on what is still open:
 
@@ -86,9 +96,7 @@ The PM sees one next step, in plain words — usually "share this with your engi
 - **A single agreed piece needs implementable detail** — `draft-spec` writes the engineering specification under this document, and cites it.
 - **The user wants it attacked rather than accepted** — `grilling`, only when they ask.
 
-Saving is an offer, never a default, and it is put as "want me to save a copy for the engineering team?". On a yes, write `docs/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md` **when that directory already exists** and `~/.agents/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md` when it doesn't — the second carries `metadata.repo`. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put an ordinal or a roadmap number anywhere in the slug or the frontmatter `name`, at the start or the end (`native-registration`, not `r2-native-registration` or `native-registration-r2`); lore's `KINDS.md` has the rule. The saved copy carries the full frontmatter from the template — `status: accepted` when the PM has already agreed the draft — so everything engineering writes under it can link back. Never create `docs/prds/` to make room for it: the directory existing is how a repository opts in, and a PRD is exactly the document a team should agree to host before it appears.
-
-Then tell the PM plainly who can see it, because neither location shares anything by itself — the one place a path belongs in front of them:
+When you show the draft, tell the PM plainly where the file is and who can see it, because neither location shares anything by itself — the one place a path belongs in front of them:
 
 - **In the project** (`docs/prds/`) — "It's saved in the project on your computer. Engineering will see it once it's added to the shared project — pass them this location." Never commit or push it to make that happen.
 - **On this computer only** (`~/.agents/prds/`) — "This project has no place for product documents yet, so the copy is only on your computer. To share it, paste the document instead."

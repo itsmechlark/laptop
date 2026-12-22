@@ -172,9 +172,10 @@ can be read without the parent — never in a clause after a pointer, and never 
 a paragraph explaining the parent's labels to a cold reader. The slice ID in
 `part-of` is that explanation.
 
-When the spec is filed as a local file, add `Spec: <name>` to the parent slice's
-entry in the slice list, with nothing after it — in the same write the user
-confirmed, and named in that confirmation ([PUBLISHING.md](PUBLISHING.md)). A
+When the user confirms a spec that is a local file, add `Spec: <name>` to the
+parent slice's entry in the slice list, with nothing after it — in the same edit
+that marks the spec `accepted`, and named in the confirmation you ask for
+([PUBLISHING.md](PUBLISHING.md)). A
 slice list with no IDs gets them added first, `S1`, `S2`, … in list order, as
 that edit's only other change;
 never cite the whole list as the parent, and never invent an ID the list does

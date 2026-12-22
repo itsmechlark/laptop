@@ -44,10 +44,10 @@ The body is frozen from that point; only the frontmatter changes. The two
 documents update in the same commit.
 
 Supersede rather than edit in place once the artifact is `accepted`, or once
-work has started against it. A plan is born `accepted`, so any replacement
-supersedes rather than overwrites.
+work has started against it. While it is still `draft`, update it in place.
 
-A plan is written from a spec already agreed, so it is born `accepted`;
+A plan is written to its file from the first task, so it is born `draft`, and
+becomes `accepted` when the user agrees it;
 `feature-dev`, or whoever executes it once the user asks, flips it to `done`
 when the slice lands.
 
@@ -56,7 +56,7 @@ when the slice lands.
 name: <what the slice builds, kebab-case, no roadmap, slice, or task number>
 description: <one line, under 120 characters — when a reader should open this>
 metadata:
-  status: accepted
+  status: draft
   topic: <the join key, copied from the spec>
   spec: <spec/<name> — or the tracker item, or the URL>
   stack: <languages, frameworks, and libraries a task will touch>

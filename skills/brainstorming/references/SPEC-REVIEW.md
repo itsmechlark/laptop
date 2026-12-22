@@ -105,17 +105,16 @@ but the reasoning wasn't captured, add a brief note on why.
 ## Presenting to the user
 
 After the self-review and the cold read, ask the user to review the spec, and
-put the cold read's open questions to them alongside it. A spec is a Markdown
-draft in the conversation unless the user named a location for it — don't
-promise a file that doesn't exist, and don't invent a path to make the sentence
-read better:
+put the cold read's open questions to them alongside it. `draft-spec` has
+already written the draft to its destination, so give the full path:
 
-> "Spec drafted below — I've reviewed it for placeholders, consistency, scope,
-> and ambiguity, and had a fresh agent read it cold. Please take a look and let
-> me know if you want any changes before we move to implementation planning."
+> "Spec drafted at `<full path>` — I've reviewed it for placeholders,
+> consistency, scope, and ambiguity, and had a fresh agent read it cold. Please
+> take a look and let me know if you want any changes before we move to
+> implementation planning."
 
-Swap "drafted below" for "written to `<path>`" only when you actually wrote a
-file there.
+Say "drafted below" instead only when the user asked for the spec in the
+conversation alone. Never name a path you didn't write to.
 
 Wait for the user's response. If they request changes, make them and re-run the
 relevant review checks. Only proceed to implementation once the user approves.

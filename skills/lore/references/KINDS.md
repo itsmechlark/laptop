@@ -134,8 +134,8 @@ believe was filed in the repo.
 `~/.agents/lore/` is flat and holds every project's notes, so `metadata.repo` is
 what separates them — `topic` is only unique within one project, and two
 codebases with a `billing` topic would otherwise collide. When the directory is
-missing, `mac` has not run on this machine: say so in one line and offer the
-note in the conversation rather than creating it.
+missing, `mac` has not run on this machine: say so in one line and ask where the
+note should go rather than creating it or picking somewhere else.
 
 ## What the note can point at
 

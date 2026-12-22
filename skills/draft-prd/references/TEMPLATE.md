@@ -118,7 +118,7 @@ convention wins**: where the documents already in the destination carry a
 different shape or none, match them and say so.
 
 `metadata.repo` is filled in only when the PRD lands in `~/.agents/prds/`, which
-happens when the repository has no `docs/prds/` of its own — step 4 of the
+happens when the repository has no `docs/prds/` of its own — step 3 of the
 `SKILL.md` has that rule and owns it.
 
 ## Numbering requirements and questions

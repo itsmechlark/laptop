@@ -85,7 +85,8 @@ isn't lost and isn't decided.
 | No instrumentation for a success measure | "Nobody counts this today — we'll need a way to count it." |
 | The approach, the design | "how engineering will build it" |
 | Code that can't confirm current behavior | "I couldn't confirm whether the product does this today — I've noted it as an assumption." |
-| Offering to save to `docs/prds/` or `~/.agents/prds/` | "Want me to save a copy for the engineering team?" — then who can see it, per step 4 of the skill |
+| Not knowing which repository the PRD belongs to | "Which product is this for?" |
+| Having written the draft to `docs/prds/` or `~/.agents/prds/` | "I've saved this draft at …" — then who can see it, per step 4 of the skill |
 | Publishing to a tracker or wiki | "Want me to post this to Jira?" — naming the team's own tool, and wait for the yes |
 | Handing off to `brainstorming`, `slice`, `draft-spec`, or `grilling` | See [Handing it on](#handing-it-on) |
 | The job-story Outcome form | "what someone can do once this is done" |
@@ -94,7 +95,8 @@ isn't lost and isn't decided.
 ## Showing the draft
 
 Deliver it in the chat as a clean document the PM can paste into Jira,
-Confluence, or a doc — headings and bullets, no frontmatter block. Then ask:
+Confluence, or a doc — headings and bullets, no frontmatter block. Say where the
+saved draft is, then ask:
 
 ```text
 Does this match what you meant? Anything to change, add, or take out?

@@ -68,7 +68,7 @@ The prompt for each lens is in [templates/reader-prompt.md](templates/reader-pro
 - **"No findings" needs the same scrutiny.** Check that the report quotes the document and names files it opened. A reader that could not open the target, or never searched the code, has not read anything. Dispatch it once more with the document pasted rather than pointed at — that retry is not the step 6 re-read — and if it still cannot read, report the read as incomplete rather than clean.
 - **A finding that only the conversation answers is a Fix, not a Contest.** If your rebuttal is "we agreed that earlier", the agreement is missing from the page, and that is exactly what the reader found.
 - **Don't fix toward the reader's taste.** The lens asks whether a newcomer can follow the document, whether it can be executed, and whether it reinvents something. A reader preferring another design is out of scope — contest it or pass it to the user as a question; never rewrite the decision to satisfy it.
-- **Paste a draft; point at a file.** An unsaved draft exists only in the conversation, and writing it to disk just to be read creates a file nobody asked for. A document already on disk is passed by absolute path, wherever it lives — `~/.agents/specs/` is as readable as the repository.
+- **Point at a file; paste what has none.** A document on disk is passed by absolute path, wherever it lives — `~/.agents/specs/` is as readable as the repository. That includes a draft from `draft-spec`, `draft-prd`, or `draft-plan`, which is written to its destination before this read. A draft that exists only in the conversation is pasted: never write it to a temp or scratch file just to be read.
 
 ## References
 

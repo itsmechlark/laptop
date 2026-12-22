@@ -370,6 +370,9 @@ where it is already there, the file goes in the repo;
 where it isn't, the file goes to the matching directory here
 and records which repository it was about
 in a `repo:` field in its frontmatter.
+Specs, plans, PRDs, slice lists, and lore notes
+are written there from the first draft, never to a temporary directory,
+and the skill asks when it can't tell which repository the work is about.
 The skill names the path it actually wrote to, every time.
 
 Cross-repo rejections (`~/.agents/out-of-scope/`)

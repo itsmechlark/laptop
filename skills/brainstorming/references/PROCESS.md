@@ -128,8 +128,9 @@ the architectural checklist above:
   duplicate that machinery here, and don't write an ADR for a decision that is
   local to this one change.
 - **Write the spec** — invoke `draft-spec` to formalize the validated design
-  into a spec document, or write directly to a user-specified location. Don't
-  invent a repository-wide specs directory without the user's input.
+  into a spec document, or write directly to a user-specified location.
+  `draft-spec` settles the path and writes the draft there; don't invent a
+  repository-wide specs directory, and don't park the draft in a temp one.
 - **Self-review the spec** — run the [SPEC-REVIEW.md](SPEC-REVIEW.md)
   checklist: scan for placeholders, check internal consistency, verify scope is
   implementable as one unit, and resolve ambiguous requirements. Fix issues
@@ -137,11 +138,11 @@ the architectural checklist above:
   when `draft-spec` already did it and when the read is yours to run.
 - **User reviews the spec** — ask the user to review before proceeding, and
   bring the questions the cold read raised:
-  > "Spec drafted, self-reviewed, and read cold by a fresh agent. Please take a
-  > look and let me know if you want any changes before we move to
-  > implementation planning."
+  > "Spec drafted at `<full path>`, self-reviewed, and read cold by a fresh
+  > agent. Please take a look and let me know if you want any changes before we
+  > move to implementation planning."
 
-  Say "written to `<path>`" only if you actually wrote a file there.
+  Name the path you actually wrote to.
 - **Transition to implementation** — invoke `slice` to decompose the work into
   shippable slices, or `feature-dev` for the full build workflow. `feature-dev`
   is user-invoke-only: read and follow its `SKILL.md`. The brainstorming skill's

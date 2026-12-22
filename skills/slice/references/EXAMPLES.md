@@ -37,8 +37,8 @@ building any slice, which waits for the user to ask for that slice) → `done`
 when a wholesale re-cut replaces the list — named in the new list's `metadata.supersedes`, the
 same one-directional link `lore` and ADRs use.
 
-A list is filed only after the user has agreed the sequence, so it is born
-`accepted`; it reaches `done` when the last slice ships and its last release
+A list is written to its file from the first cut, so it is born `draft`, and
+becomes `accepted` when the user agrees the sequence; it reaches `done` when the last slice ships and its last release
 gate is cleared. Re-cutting the
 remainder in place is an edit, not a supersession — a new file is warranted
 only when the whole sequence is re-thought.

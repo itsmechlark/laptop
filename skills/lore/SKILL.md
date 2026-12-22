@@ -31,10 +31,18 @@ Both must pass before a single word gets written.
 ### 1. Find where the note goes
 
 ```sh
-[ -d "$(git rev-parse --show-toplevel)/lore" ] || echo "no lore directory"
+if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
+  echo "not inside a repository"
+elif [ -d "$top/lore" ]; then
+  echo "$top/lore"
+else
+  echo "no lore directory: $HOME/.agents/lore"
+fi
 ```
 
-The repository's `lore/` when it exists. **When it doesn't, the note goes to `~/.agents/lore/` and carries `metadata.repo`** — never create `lore/` in a repository that doesn't have one, don't substitute `docs/`, and don't write a `lore/README.md` telling the team how notes should look. The directory existing is how a repository opts in; most repositories belong to other people, and this convention is personal. Say which of the two paths you wrote to ([KINDS.md](references/KINDS.md)).
+The repository's `lore/` when it exists. **When it doesn't, the note goes to `~/.agents/lore/` and carries `metadata.repo`** — never create `lore/` in a repository that doesn't have one, don't substitute `docs/`, and don't write a `lore/README.md` telling the team how notes should look. The directory existing is how a repository opts in; most repositories belong to other people, and this convention is personal. A path the user named beats both. Say which path you wrote to ([KINDS.md](references/KINDS.md#where-the-note-goes)).
+
+The repository is the one the work was in, which may not be the session's directory. Ask when you can't tell which that is: the session isn't inside a repository, the work spanned several, or it seems to belong to a different one from the session's. When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. Never settle it by writing to a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in.
 
 ### 2. The note survives the deletion test
 
@@ -88,8 +96,10 @@ Five kinds, one per note — `plan`, `implementation`, `investigation`, `decisio
 Then look for what this note continues:
 
 ```sh
-grep -l 'topic: <topic>' lore/*.md
+grep -l 'topic: <topic>' <directory from gate 1>/*.md
 ```
+
+In `~/.agents/lore/`, count only hits whose `metadata.repo` is this repository: the same `topic` can belong to another project there.
 
 A match means the earlier note gets `metadata.status: superseded` and this one lists it in `metadata.supersedes` — the arc is the value, so never edit the predecessor's body to hold the new finding.
 
@@ -97,7 +107,7 @@ The link is deliberately one-directional: the successor names the predecessor, a
 
 ### 4. Write it
 
-Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` under whichever directory step 1 settled on, taking the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`, or a legacy slice ID such as `q8` or `s1a`), at the start or the end: `catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`. `KINDS.md` has the rule.
+Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` directly in the directory gate 1 settled on, and draft it there: a draft is not a temporary file, whatever the host says about where those go. Take the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`, or a legacy slice ID such as `q8` or `s1a`), at the start or the end: `catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`. `KINDS.md` has the rule.
 
 Fill the frontmatter, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
 
