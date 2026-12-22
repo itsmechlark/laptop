@@ -176,6 +176,13 @@ glob_scan_max_depth = 8
 "~/.claude.json" = "deny"
 "~/.claude/bash-log.txt" = "deny"
 "~/.codex/bash-log.txt" = "deny"
+# Other clients' session transcripts and prompt history, which the ~/.claude
+# write grant above would otherwise expose. Codex's own stay out of this list.
+"~/.claude/projects" = "deny"
+"~/.claude/history.jsonl" = "deny"
+"~/.cursor/projects" = "deny"
+"~/.cursor/chats" = "deny"
+"~/.cursor/acp-sessions" = "deny"
 "~/.netrc" = "deny"
 "~/.npmrc" = "deny"
 "~/.docker/config.json" = "deny"

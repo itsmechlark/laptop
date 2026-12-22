@@ -1,0 +1,13 @@
+{
+  "filesystem": {
+    "denyRead": [
+      "~/.claude/projects/**",
+      "~/.codex/sessions/**",
+      "~/.codex/archived_sessions/**",
+      "~/.codex/history.jsonl",
+      "~/.cursor/projects/**",
+      "~/.cursor/chats/**",
+      "~/.cursor/acp-sessions/**"
+    ]
+  }
+}

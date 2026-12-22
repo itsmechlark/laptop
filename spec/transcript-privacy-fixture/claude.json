@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.codex/sessions/**)",
+      "Read(~/.codex/archived_sessions/**)",
+      "Read(~/.codex/history.jsonl)",
+      "Read(~/.cursor/projects/**)",
+      "Read(~/.cursor/acp-sessions/**)"
+    ]
+  }
+}

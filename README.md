@@ -581,6 +581,9 @@ belongs in a `cspell:ignore` comment beside the line it excuses.
 * `spec/env-parity-fixture/` — client configs whose `.env` deny lists drift
   inside a single file and deny `.env.example`, proving the parity check
   compares every list on its own and keeps the templates readable
+* `spec/transcript-privacy-fixture/` — client configs that each leave another
+  client's session transcripts readable, proving the check that keeps them
+  private to the client that wrote them
 * `spec/trigger-evals/*.json` — query sets for whether a skill's description
   fires on the requests it should. These need a live model, so they are not part
   of CI — run them with `sh scripts/run-trigger-evals` (all sets) or

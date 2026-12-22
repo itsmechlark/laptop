@@ -1356,7 +1356,10 @@ cursor=.cursor/cli-config.json
 # denies); path denials are the half reachable in every client. If a subject
 # ever legitimately has no counterpart, add it to parity_exempt with the reason
 # rather than deleting the check.
-parity_exempt=""
+#
+# Transcript paths are denied to every client but the one that writes them, so
+# they are never identical across clients. scan_transcript_privacy covers them.
+parity_exempt="sessions archived_sessions history.jsonl projects chats acp-sessions"
 
 if [ ! -f "$claude" ]; then
   fail "$claude is missing — client parity cannot be verified"
@@ -1476,6 +1479,62 @@ if [ -n "$env_report" ]; then
     printf "  FAIL  %s\n" "$line"
   done
   failures=$((failures + $(printf '%s\n' "$env_report" | wc -l | tr -d ' ')))
+fi
+
+# A client may read its own session transcripts and no other client's, and an
+# srt-wrapped command, which any of them can run, may read none (ADR
+# 20261222191637). Reports one problem per line; the caller counts.
+scan_transcript_privacy() {
+  t_claude=$1 t_codex=$2 t_cursor=$3 t_srt=$4
+
+  for entry in \
+    "claude .claude/projects" \
+    "claude .claude/history.jsonl" \
+    "codex .codex/sessions" \
+    "codex .codex/archived_sessions" \
+    "codex .codex/history.jsonl" \
+    "cursor .cursor/projects" \
+    "cursor .cursor/chats" \
+    "cursor .cursor/acp-sessions"; do
+    # shellcheck disable=SC2088  # the configs spell the path with a literal ~
+    owner=${entry% *} path="~/${entry#* }"
+    for reader in "claude $t_claude" "codex $t_codex" "cursor $t_cursor" "srt $t_srt"; do
+      client=${reader%% *} file=${reader#* }
+      [ "$client" = "$owner" ] && continue
+      case "$client" in
+        codex) denied=$(sed -n 's/^"\([^"]*\)" = "deny"$/\1/p' "$file") ;;
+        srt) denied=$(jq -r '.filesystem.denyRead[]' "$file") ;;
+        *) denied=$(jq -r '.permissions.deny[]' "$file" | sed -n 's/^Read(\(.*\))$/\1/p') ;;
+      esac
+      printf '%s\n' "$denied" | sed 's#/\*\*$##' | grep -qxF "$path" ||
+        printf "%s: does not deny '%s', which only %s may read\n" "$file" "$path" "$owner"
+    done
+  done
+}
+
+fancy_echo "Self-testing the transcript privacy check ..."
+
+transcript_fixture=spec/transcript-privacy-fixture
+if [ ! -d "$transcript_fixture" ]; then
+  fail "$transcript_fixture is missing — the transcript privacy check cannot be self-verified"
+else
+  detected=$(cd "$transcript_fixture" &&
+    scan_transcript_privacy claude.json codex.toml cursor.json srt.json | wc -l | tr -d ' ')
+  if [ "$detected" -eq 4 ]; then
+    printf "  ok    fixture: one exposed transcript path per client detected\n"
+  else
+    fail "transcript privacy check is broken: fixture yielded $detected of 4 expected detections"
+  fi
+fi
+
+fancy_echo "Checking session transcripts stay private to their own client ..."
+
+transcript_report=$(scan_transcript_privacy "$claude" "$codex" "$cursor" srt-settings.json)
+if [ -n "$transcript_report" ]; then
+  printf '%s\n' "$transcript_report" | while IFS= read -r line; do
+    printf "  FAIL  %s\n" "$line"
+  done
+  failures=$((failures + $(printf '%s\n' "$transcript_report" | wc -l | tr -d ' ')))
 fi
 
 # ------------------------------------------------- Claude Code tuning values

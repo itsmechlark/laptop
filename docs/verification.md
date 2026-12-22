@@ -90,12 +90,13 @@ but discards the `#fragment`. Fragments resolve against heading slugs
 `<a id="…">`. Use the explicit form when a heading opens with punctuation —
 ``## `## Attribution` `` slugs to `-attribution`, not `attribution`.
 
-Six checks self-test against fixtures carrying deliberate violations:
+Seven checks self-test against fixtures carrying deliberate violations:
 invocability against `spec/invocability-fixture/SKILL.md` (four kinds),
 reference-reachability and anchors against `spec/orphan-fixture/` (two each),
 the srt shim form against `spec/srt-shim-fixture/srt` (two), agent
-definitions against `spec/agents-fixture/agents/` (sixteen), and `.env`
-parity against `spec/env-parity-fixture/` (four). A
+definitions against `spec/agents-fixture/agents/` (sixteen), `.env`
+parity against `spec/env-parity-fixture/` (four), and transcript privacy
+against `spec/transcript-privacy-fixture/` (four). A
 different count fails the run. Don't "fix" those fixtures; their violations are
 the assertion.
 
@@ -130,6 +131,7 @@ than no fixture: it reports success.
 | `spec/srt-shim-fixture/srt` | A bare-positional npx form (srt wraps itself) and no version pin | Must yield exactly 2 detections, or the run fails |
 | `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 16 detections, or the run fails |
 | `spec/env-parity-fixture/` | A `.env` entry dropped from the second list in a Claude-shaped and an `srt`-shaped file, a blanket `.env.*` that denies both templates, and a `.env.fixture` an unguarded glob would expand to | Must yield exactly 4 detections, or the run fails |
+| `spec/transcript-privacy-fixture/` | One transcript path left undenied in each of a Claude-, Codex-, Cursor-, and `srt`-shaped file, Codex's by mirroring Claude's read grant | Must yield exactly 4 detections, or the run fails |
 | `spec/trigger-evals/<skill>.json` | `[{"query": …, "should_trigger": …}, …]` | Shape, labels, and target skill — see below |
 
 An eval set fails when it is invalid JSON, empty, has missing/empty `query` or
@@ -181,6 +183,10 @@ Three checks are worth understanding before you change them:
   `sandbox.filesystem.denyRead`, `srt`'s `denyWrite`), and the check fails when
   any pattern matches a template file. `spec/env-parity-fixture/` proves it
   fires.
+- **Session transcripts are denied to every client but their owner.** The paths
+  differ per client by design, so they sit in `parity_exempt` and a separate
+  check requires each other client, and `srt`, to deny them
+  ([ADR 20261222191637](adr/20261222191637-keep-session-transcripts-private-to-their-own-client.md)).
 - **The self-tests guard the checks whose clean result is indistinguishable from
   a broken one** — invocability and reference reachability are both silent when
   the payload is fine, and the invocability bug they exist for shipped for

@@ -41,6 +41,7 @@ spec/                   # verification tests and fixtures
   orphan-fixture/       # unreachable references + stale anchors; proves the checks fire
   srt-shim-fixture/     # a self-wrapping, unpinned bin/srt; proves the shim check fires
   env-parity-fixture/   # .env deny lists drifting within a file; proves the parity check fires
+  transcript-privacy-fixture/ # one readable foreign transcript per client; proves the check fires
   trigger-evals/*.json  # query sets for skill triggering (run by hand, not CI)
 .agents/
   AGENTS.md             # global engineering standards (shipped to ~/.claude/CLAUDE.md)

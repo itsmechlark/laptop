@@ -1,0 +1,15 @@
+# Deliberate violations for the transcript privacy self-test in
+# scripts/check-payload, one per file in this directory:
+#   - claude.json does not deny ~/.cursor/chats
+#   - codex.toml mirrors Claude's read grant for ~/.claude/projects
+#   - cursor.json does not deny ~/.codex/archived_sessions
+#   - srt.json does not deny ~/.claude/history.jsonl
+# Do not "fix" these — the violations are the assertion, and a different count
+# fails the run.
+
+[permissions.developer.filesystem]
+"~/.claude/projects" = "read"
+"~/.claude/history.jsonl" = "deny"
+"~/.cursor/projects" = "deny"
+"~/.cursor/chats" = "deny"
+"~/.cursor/acp-sessions" = "deny"
