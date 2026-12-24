@@ -289,6 +289,10 @@ dangerously_allow_all_unix_sockets = false
 "mirror.gcr.io" = "allow"
 # Trivy's version and notice check
 "check.trivy.dev" = "allow"
+# osv-scanner: advisory lookups, dependency resolution, and offline databases
+"api.osv.dev" = "allow"
+"api.deps.dev" = "allow"
+"osv-vulnerabilities.storage.googleapis.com" = "allow"
 "codeartifact.ap-northeast-1.amazonaws.com" = "allow"
 "sts.amazonaws.com" = "allow"
 "sts.ap-northeast-1.amazonaws.com" = "allow"
