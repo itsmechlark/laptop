@@ -77,6 +77,8 @@ Write the draft straight to the file it will live in, with `metadata.status: dra
 
 Ask when you can't tell which repository the PRD is about: the session isn't inside one, the work spans several, or it seems to belong to a different one from the session's. Put it in the PM's words: "Which product is this for?" When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. In plan mode, which blocks the write by design, state the path and write the file right after exiting. When a draft for the same work is already at the destination, revise it rather than starting a second. Skip the file only when the PM says they want the document in the chat alone. Never put the draft in a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in: a draft is not a temporary file, whatever the host says about where those go.
 
+Don't export copies either. A request for a file to attach, share, or review in another tool is met by this file's absolute path, committed or not, even when it says not to rely on local paths. Copy it only to a destination the PM names; a saved note that mentions one doesn't count.
+
 When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put an ordinal or a roadmap number anywhere in the slug or the frontmatter `name`, at the start or the end (`native-registration`, not `r2-native-registration` or `native-registration-r2`); lore's `KINDS.md` has the rule. The file carries the full frontmatter from the template, so everything engineering writes under it can link back. Never create `docs/prds/` to make room for it: the directory existing is how a repository opts in, and a PRD is exactly the document a team should agree to host before it appears.
 
 Use the template and keep its section order: [TEMPLATE.md](references/TEMPLATE.md), which carries what belongs in each section and the self-check to run before showing the draft.
@@ -99,7 +101,7 @@ The PM sees one next step, in plain words — usually "share this with your engi
 When you show the draft, tell the PM plainly where the file is and who can see it, because neither location shares anything by itself — the one place a path belongs in front of them:
 
 - **In the project** (`docs/prds/`) — "It's saved in the project on your computer. Engineering will see it once it's added to the shared project — pass them this location." Never commit or push it to make that happen.
-- **On this computer only** (`~/.agents/prds/`) — "This project has no place for product documents yet, so the copy is only on your computer. To share it, paste the document instead."
+- **On this computer only** (`~/.agents/prds/`) — "This project has no place for product documents yet, so it's only on your computer. To share it, attach this file or paste the document."
 
 Publishing to a tracker or a wiki is an outward-facing write. Never do it without a separate yes — "want me to post this to Jira?", naming the tool the team actually uses — and never invent a project key, a space, or a label to make it fit.
 

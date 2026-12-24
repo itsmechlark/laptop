@@ -37,6 +37,8 @@ grep -rl "repo: $repo" ~/.agents/{lore,specs,plans,prds,slices,adr,traces,out-of
 
 Read what it returns as this repo's own history, filed elsewhere. `~/.agents/out-of-scope/` also holds `scope: cross-repo` policy, which names no repo and applies everywhere.
 
+**A planning document has one file, and that file is what you hand over.** Specs, PRDs, plans, slice lists, and lore notes live in the repository's own directory when it exists, else the matching `~/.agents/` root. When the user wants one to attach, share, or review in another tool, give that file's absolute path: an uncommitted file attaches like any other. Never copy it to a temp directory, a new folder beside the repositories, or anywhere else the user didn't name. "Don't rely on local paths" and "something I can attach" don't name a place, and neither does a saved note or an earlier session's summary. For a file under `~/.agents/`, which the macOS file picker hides, add that Cmd+Shift+G takes a pasted path. If they can't use a path, offer the full Markdown in the conversation.
+
 ## First principles
 
 The sections below are rules, and rules can't enumerate every situation. When a task reaches a branch the standards don't cover, reason from these (adapted from TableCheck's engineering first principles):

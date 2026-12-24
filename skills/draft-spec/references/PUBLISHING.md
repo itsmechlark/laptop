@@ -16,6 +16,7 @@ Match the destination to what was asked, and nothing more:
 | The user asked for | Do this |
 | --- | --- |
 | A spec, or a durable local document | Write it to the path or docs location **they named**. When they didn't name one, use `docs/specs/<YYYYMMDDHHMMSS>-<kebab-slug>.md` **if that directory already exists**, and `~/.agents/specs/<YYYYMMDDHHMMSS>-<kebab-slug>.md` if it doesn't. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` and record it in `metadata.tickets`. A spec is named for what it delivers, never for a roadmap, slice, or spec number: `proj-482-invite-by-email`, not `proj-482-s1-invite-by-email`, `invite-by-email-for-q8`, or `r4-1-invite-by-email`; `metadata.part-of` carries the slice ID. The same holds for its frontmatter `name`. Never create `docs/specs/` to make room for the file. |
+| The spec as a file to attach, share, or review in another tool | Give the absolute path of the file already written. Never export a copy unless they name where it goes. If a path is no use to them, offer the full Markdown in the conversation. |
 | The spec in the conversation only, no file | Return the Markdown there and write nothing. Only when they say so. |
 | An existing tracker item filled in | Hand the draft over for tracker work — see below. |
 | A new tracker item | Resolve the real project and state vocabulary first, then get explicit approval immediately before publishing. A whole breakdown is several creates rather than one — put the count in the question you ask. |
