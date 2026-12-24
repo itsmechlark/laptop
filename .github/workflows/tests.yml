@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   # The agent payload needs neither macOS nor Homebrew, so it gets its own fast
-  # job: seconds on a PR instead of waiting behind a full `sh mac` run. The
+  # job: a few minutes on a PR instead of waiting behind a full `sh mac` run. The
   # spell check rides along for the same reason — it reads files, nothing else.
   payload:
     runs-on: ubuntu-latest
@@ -31,6 +31,10 @@ jobs:
       - name: Test the translate-locales checker
         # Runs on the runner's preinstalled Ruby; no setup action needed.
         run: python3 spec/check_locales_test.py -v
+
+      - name: Test mac's feature flags
+        # Every installer is stubbed, so this needs neither macOS nor Homebrew.
+        run: python3 spec/mac_features_test.py -v
 
       - name: Check payload (pull request)
         if: github.event_name == 'pull_request'

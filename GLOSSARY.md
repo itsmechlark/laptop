@@ -146,7 +146,7 @@ dropped.
 
 **Root context map**:
 `.agents/CONTEXT.md` — a git-ignored, machine-local map of the laptop and its
-repos, reached by the four `CONTEXT.md` links. Not a glossary: no domain term
+repos, reached by the `CONTEXT.md` links in `~/.agents` and each enabled client. Not a glossary: no domain term
 belongs in it, and no machine path belongs here.
 
 **Journal**:

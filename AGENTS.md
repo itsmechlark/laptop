@@ -25,6 +25,7 @@ Run from the repository root. Install the linters with
 | Verify the payload | `sh scripts/check-payload` |
 | Hook regression tests | `python3 spec/codex_policy_test.py -v` (Python 3.11+ and `jq`) |
 | Locale checker tests | `python3 spec/check_locales_test.py -v` (`RUBY=/usr/bin/ruby` for Ruby 2.6) |
+| Feature flag tests | `python3 spec/mac_features_test.py -v` (stubs every installer; safe to run) |
 | Description overlap report | `sh scripts/check-payload --collisions` |
 | Spelling | `cspell lint --no-progress --dot "**/*"` |
 | Run the provisioner | `sh mac 2>&1 \| tee ~/laptop.log` — mutates the machine; keep the log |
@@ -90,13 +91,17 @@ The full tree, every link `mac` creates, and the generated copies are in
   (`gem_install_or_update`, `add_or_update_asdf_plugin`, `symlink_path`).
 - `set -e` and the `trap ... EXIT` abort `mac` on any unguarded non-zero exit;
   guard optional steps explicitly.
-- Homebrew packages go in the `brew bundle --file=- <<EOF` heredoc under its
-  existing comment headings, and README's "What it sets up" list changes in the
-  same commit.
+- Homebrew packages go in `brewfile()`: core ones in its first heredoc under the
+  existing comment headings, a feature's inside its `feature_enabled` block.
+  README's "What it sets up" list changes in the same commit.
+- Optional setup sits behind `feature_enabled <name>`. A new feature is added to
+  `FEATURES`, README's feature table, and `spec/mac_features_test.py` in the
+  same commit. With no flags, `mac` sets up everything.
 - Scope a `# shellcheck disable=` as narrowly as possible, next to the line it
   excuses. The file-wide SC3043 at the top of `mac` is the deliberate
   exception: `mac` uses `local`.
-- User-specific setup belongs in `~/.laptop.local`, never in `mac`.
+- User-specific setup belongs in `~/.laptop.local`, never in `mac`; which
+  features to set up belongs in `~/.laptop.conf`, which is parsed, never sourced.
 - `check-payload` has no `set -e` on purpose: it reports every failure in one
   pass. `scripts/run-trigger-evals` stops at the first. Keep Python stdlib-only.
 - A new `check-payload` check must be deterministic and file-local; anything
@@ -171,8 +176,9 @@ Both CI jobs enforce these; detail is in
   [Commands](#commands) are clean, and the eval engine byte-compiles.
 - `sh scripts/check-payload` exits zero. Warnings may stand; failures never
   do, payload included.
-- `python3 spec/codex_policy_test.py` and `python3 spec/check_locales_test.py`
-  pass, and `cspell lint --no-progress --dot "**/*"` exits zero.
+- `python3 spec/codex_policy_test.py`, `python3 spec/check_locales_test.py`, and
+  `python3 spec/mac_features_test.py` pass, and
+  `cspell lint --no-progress --dot "**/*"` exits zero.
 - A change to `mac` is run on a fresh macOS VM. Say so plainly when you only
   linted it; shellcheck passing is not a run.
 - A changed skill `description` runs its trigger eval in `spec/trigger-evals/`

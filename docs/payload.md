@@ -34,6 +34,7 @@ scripts/                # verification tooling; each relocates to the repo root 
 spec/                   # verification tests and fixtures
   codex_policy_test.py   # offline command-hook regressions (Python 3.11+ and jq)
   check_locales_test.py  # translate-locales checker regressions (needs ruby)
+  mac_features_test.py   # mac feature-flag regressions; every installer stubbed
   rules-cases.txt       # path -> which rules/ load for it
   agents-fixture/       # every agent-definition violation; proves the check fires
   invocability-fixture/ # deliberate violations; proves the check still fires
@@ -79,6 +80,11 @@ every client at once
 `symlink_path` moves any pre-existing real file to `<path>.backup` before
 linking; check for stray `.backup` files if a link looks wrong.
 
+Skipping a feature (README's "Choose what to set up") skips its links:
+`claude` covers `~/.claude/` and `~/.mcp.json`, `codex` covers `~/.codex/`,
+`cursor` covers `~/.cursor/`, and `elixir` covers `~/.bin/elixir-ls-mcp`. Links
+from an earlier run stay.
+
 | Link | Target |
 | --- | --- |
 | `~/.agents/AGENTS.md` | `.agents/AGENTS.md` |
@@ -122,7 +128,8 @@ not symlinks, because Codex's Seatbelt sandbox rejects symlinked writable roots
 ## Generated outputs
 
 Four client copies are rendered by `mac`, git-ignored, and overwritten on the
-next run. Edit the source and re-run `sh mac`.
+next run. Edit the source and re-run `sh mac`. A run that skips `codex` or
+`cursor` leaves that client's copies as they were.
 
 | Output | Source | Why generated |
 | --- | --- | --- |
@@ -134,9 +141,9 @@ next run. Edit the source and re-run `sh mac`.
 Claude reads `rules/` and `agents/` through its own live links, so it needs no
 re-run.
 
-`.agents/CONTEXT.md` is optional and machine-local. `mac` creates the four
-`CONTEXT.md` links only when it exists, so run `sh mac` after you first create
-one; copy `.agents/references/CONTEXT-FORMAT.md` to start. A new agent client
+`.agents/CONTEXT.md` is optional and machine-local. `mac` links it into
+`~/.agents` and each enabled client only when it exists, so run `sh mac` after
+you first create one; copy `.agents/references/CONTEXT-FORMAT.md` to start. A new agent client
 added here should mirror that link into its own dotdir.
 
 ## Local overlay

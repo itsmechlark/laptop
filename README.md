@@ -49,6 +49,9 @@ Optionally, review the log:
 less ~/laptop.log
 ```
 
+That sets up everything. To leave parts out,
+see [Choose what to set up](#choose-what-to-set-up).
+
 Keep the checkout up to date with `git pull`.
 Because `mac` links it rather than copying,
 edits to linked rules and skills take effect immediately;
@@ -58,6 +61,58 @@ or an edited rule (Cursor reads a generated copy that `mac` refreshes).
 Optionally, [install thoughtbot/dotfiles][dotfiles].
 
 [dotfiles]: https://github.com/thoughtbot/dotfiles#install
+
+Choose what to set up
+---------------------
+
+`mac` sets up everything unless you tell it otherwise:
+
+```sh
+./mac --no-codex --no-cursor        # everything except these
+./mac --features=claude,ruby,node   # only these, plus the core tools
+./mac --features=core               # the core tools alone
+./mac --list-features               # print the feature names
+```
+
+| Feature | What it covers |
+| --- | --- |
+| `claude` | Claude Code, its links in `~/.claude`, and `~/.mcp.json` |
+| `codex` | Codex, its links in `~/.codex`, and its generated config and agents |
+| `cursor` | Links in `~/.cursor`, and Cursor's generated rules and agents (`mac` does not install Cursor) |
+| `ruby`, `node`, `python`, `erlang` | The latest version of each language, through asdf |
+| `elixir` | Elixir, ElixirLS, and the `elixir-ls-mcp` shim; needs `erlang` |
+| `databases` | Postgres and Valkey |
+| `jira` | Atlassian CLI |
+| `1password` | 1Password CLI |
+| `gpg` | GPG Suite |
+
+Everything else under [What it sets up](#what-it-sets-up) is always installed,
+as are the shared agent files in `~/.agents`.
+The exceptions are Bundler, which comes with `ruby`, and npm, which comes with Node.
+
+To keep your choice for every run, put the same flags in `~/.laptop.conf`,
+one per line:
+
+```
+# work laptop
+--no-codex
+--no-cursor
+```
+
+A feature flag on the command line replaces that file for the run,
+so `./mac --features=all` sets up everything once.
+Prefer `--no-<feature>` in the file:
+a saved `--features=` list won't pick up features added to `mac` later.
+
+Skipping a feature never uninstalls it.
+A client you skip after an earlier run keeps its links,
+but its generated files stop being refreshed;
+`mac` warns when it skips a client that is already on the machine,
+because those files carry its sandbox and permission policy.
+Skipping `node` leaves out asdf's Node only:
+Homebrew still installs its own, which CSpell and Agent Browser depend on.
+Skipping `elixir` while keeping `claude` or `codex` leaves the `elixir-ls`
+MCP server in that client's configuration, where it cannot start.
 
 Debugging
 ---------
@@ -234,7 +289,12 @@ See the `mac` script for examples.
 
 Laptop functions such as `fancy_echo` and
 `gem_install_or_update`
-can be used in your `~/.laptop.local`.
+can be used in your `~/.laptop.local`,
+as can `feature_enabled`, for example `if feature_enabled ruby; then`.
+
+This file is shell, and it adds to the setup.
+To leave out something `mac` installs, use
+[`~/.laptop.conf`](#choose-what-to-set-up) instead.
 
 See the [wiki](https://github.com/thoughtbot/laptop/wiki)
 for more customization examples.
@@ -499,6 +559,15 @@ macOS. You can use the free and open source emulator [UTM].
 Tip: Make a fresh virtual machine with the installation of macOS completed and
 your user created and first launch complete. Then duplicate that machine to test
 the script each time on a fresh install that's ready to go.
+
+The feature flags have tests that need no VM.
+They run `mac` from a temporary copy with `brew`, `asdf`, `sudo`,
+and the other installers stubbed out, so nothing is installed.
+They prove what each flag selects, not that the installs work:
+
+```sh
+python3 spec/mac_features_test.py -v
+```
 
 **Changes to the agent configuration** — anything under `skills/`, `rules/`,
 `agents/`, or the per-client config directories — are tested by

@@ -209,6 +209,17 @@ and the findings: one case per defect the checker must catch, and cases for
 text that is Latin on purpose (`a la carte`, `(a)` list markers, emails) that
 it must pass. The payload CI job runs them beside the command policy tests.
 
+## Feature flag regression tests
+
+Run `python3 spec/mac_features_test.py -v`; it takes about a minute. Each case
+copies the tracked files to a temp directory and runs the real `mac` there with
+a temporary `HOME`, replacing `brew`, `asdf`, `gem`, `sudo`, and the other
+commands that would change the machine with stubs that log their arguments. The
+cases check which packages, languages, and links each flag selects, that
+`~/.laptop.conf` is parsed and never executed, and that a bad flag stops the run
+before anything changes. They say nothing about whether a real install works.
+The payload CI job runs them.
+
 ## Command policy regression tests
 
 Run `python3 spec/codex_policy_test.py -v` with Python 3.11 or newer and `jq`.
@@ -279,11 +290,11 @@ hand-edit, and a hand-edit desynchronizes the recorded hash.
 `.github/workflows/tests.yml` runs on push to `main`, every PR, and
 `workflow_dispatch`, as two independent jobs.
 
-**`payload`** — `ubuntu-latest`, seconds, no Homebrew. Shellchecks
+**`payload`** — `ubuntu-latest`, a few minutes, no Homebrew. Shellchecks
 `check-payload`, `run-trigger-evals`, and the three `gen-*` scripts,
-byte-compiles `scripts/lib/run_eval_local.py`, runs the command-hook and
-locale-checker regression tests (the latter on the runner's preinstalled Ruby),
-then runs `check-payload` (on PRs with `--since origin/<base>` for the
+byte-compiles `scripts/lib/run_eval_local.py`, runs the command-hook,
+locale-checker (on the runner's preinstalled Ruby), and feature-flag regression
+tests, then runs `check-payload` (on PRs with `--since origin/<base>` for the
 vendored-edit check). Closes with the spell check — `cspell` comes from npm,
 pinned to the major `mac` installs from Homebrew.
 

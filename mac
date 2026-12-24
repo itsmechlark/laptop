@@ -37,6 +37,137 @@ trap 'ret=$?; test $ret -ne 0 && printf "failed\n\n" >&2; exit $ret' EXIT
 
 set -e
 
+# Everything here can be left out with --no-<feature>; see usage.
+FEATURES="claude codex cursor ruby node python erlang elixir databases jira 1password gpg"
+SELECTED_FEATURES=""
+SKIPPED_FEATURES=""
+
+usage() {
+  cat <<EOF
+Usage: ./mac [--features=<name>,...] [--no-<name>]...
+
+Sets up everything unless told otherwise.
+
+  --features=<name>,...  Set up only these, plus the core tools.
+                         "all" is every feature; "core" is none of them.
+  --no-<name>            Leave this one out. Wins over --features.
+  --list-features        Print the feature names and exit.
+  -h, --help             Print this help and exit.
+
+Features: $FEATURES
+
+Without a feature flag, flags are read from ~/.laptop.conf, one per line.
+Skipping a feature never uninstalls it.
+EOF
+}
+
+usage_error() {
+  # shellcheck disable=SC2059
+  printf "$@" >&2
+  printf "\nRun './mac --help' for usage.\n" >&2
+  exit 2
+}
+
+require_known_feature() {
+  local known
+
+  for known in $FEATURES; do
+    if [ "$1" = "$known" ]; then
+      return 0
+    fi
+  done
+  usage_error "Unknown feature '%s'. Choose from: %s" "$1" "$FEATURES"
+}
+
+# Returns non-zero when the argument is not a feature flag.
+parse_feature_flag() {
+  local name names
+
+  case "$1" in
+    --features=*)
+      names="$(printf "%s" "${1#--features=}" | tr "," " ")"
+      if [ -z "$(printf "%s" "$names" | tr -d "[:space:]")" ]; then
+        usage_error "An empty --features= selects nothing. For the core tools alone, use --features=core."
+      fi
+      for name in $names; do
+        case "$name" in
+          all) SELECTED_FEATURES="$SELECTED_FEATURES $FEATURES" ;;
+          core) SELECTED_FEATURES="$SELECTED_FEATURES core" ;;
+          *)
+            require_known_feature "$name"
+            SELECTED_FEATURES="$SELECTED_FEATURES $name"
+            ;;
+        esac
+      done
+      ;;
+    --features)
+      usage_error "Join the names to the flag with '=': --features=claude,codex."
+      ;;
+    --no-*)
+      require_known_feature "${1#--no-}"
+      SKIPPED_FEATURES="$SKIPPED_FEATURES ${1#--no-}"
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+# Read as text, never sourced: ~/.laptop.local is the place for shell.
+read_feature_config() {
+  local line flag
+
+  fancy_echo "Reading feature flags from ~/.laptop.conf ..."
+  while read -r line || [ -n "$line" ]; do
+    for flag in $(printf "%s" "${line%%#*}" | tr "\r" " "); do
+      parse_feature_flag "$flag" ||
+        usage_error "In ~/.laptop.conf, only --features= and --no-<name> are allowed, not '%s'." "$flag"
+    done
+  done < "$HOME/.laptop.conf"
+}
+
+feature_enabled() {
+  case " $SKIPPED_FEATURES " in
+    *" $1 "*) return 1 ;;
+  esac
+  case " ${SELECTED_FEATURES:-$FEATURES} " in
+    *" $1 "*) return 0 ;;
+  esac
+  return 1
+}
+
+set -f # a feature list is split on spaces, and must not glob
+for arg in "$@"; do
+  case "$arg" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --list-features)
+      printf "%s\n" "$FEATURES" | tr " " "\n"
+      exit 0
+      ;;
+    *)
+      parse_feature_flag "$arg" || usage_error "Unknown option '%s'." "$arg"
+      ;;
+  esac
+done
+if [ -z "$SELECTED_FEATURES$SKIPPED_FEATURES" ] && [ -f "$HOME/.laptop.conf" ]; then
+  read_feature_config
+fi
+set +f
+
+if feature_enabled elixir && ! feature_enabled erlang; then
+  usage_error "elixir needs erlang. Add erlang, or leave elixir out with --no-elixir."
+fi
+
+fancy_echo "Setting up the core tools and these features:"
+for feature in $FEATURES; do
+  if feature_enabled "$feature"; then
+    printf "  %s\n" "$feature"
+  fi
+done
+
 if [ ! -d "$HOME/.bin/" ]; then
   mkdir "$HOME/.bin"
 fi
@@ -140,12 +271,13 @@ update_homebrew() {
 fancy_echo "Updating Homebrew formulae ..."
 update_homebrew
 
-brew tap atlassian/acli
-brew trust --formula atlassian/acli/acli
+if feature_enabled jira; then
+  brew tap atlassian/acli
+  brew trust --formula atlassian/acli/acli
+fi
 
-brew bundle --file=- <<EOF
-tap "atlassian/acli"
-
+brewfile() {
+  cat <<EOF
 # Unix
 brew "universal-ctags"
 brew "fzf"
@@ -169,26 +301,53 @@ brew "poppler"
 brew "libyaml" # should come after openssl
 brew "coreutils"
 brew "yarn"
-cask "gpg-suite-no-mail"
-
-# Databases
-brew "postgresql@17", restart_service: :changed
-brew "valkey", restart_service: :changed
 
 # Development Tools
-brew "atlassian/acli/acli"
 brew "actionlint"
 brew "agent-browser"
 brew "cspell"
-brew "elixir-ls"
 brew "gh"
 brew "gitleaks"
 brew "ripgrep"
 brew "trivy"
-cask "1password-cli"
-cask "claude-code"
-cask "codex"
 EOF
+
+  if feature_enabled databases; then
+    cat <<EOF
+
+# Databases
+brew "postgresql@17", restart_service: :changed
+brew "valkey", restart_service: :changed
+EOF
+  fi
+
+  if feature_enabled jira; then
+    cat <<EOF
+
+# Jira
+tap "atlassian/acli"
+brew "atlassian/acli/acli"
+EOF
+  fi
+
+  if feature_enabled elixir; then
+    printf '\nbrew "elixir-ls"\n'
+  fi
+  if feature_enabled gpg; then
+    printf '\ncask "gpg-suite-no-mail"\n'
+  fi
+  if feature_enabled 1password; then
+    printf '\ncask "1password-cli"\n'
+  fi
+  if feature_enabled claude; then
+    printf '\ncask "claude-code"\n'
+  fi
+  if feature_enabled codex; then
+    printf '\ncask "codex"\n'
+  fi
+}
+
+brewfile | brew bundle --file=-
 
 fancy_echo "Configuring asdf version manager ..."
 if [ ! -d "$HOME/.asdf" ]; then
@@ -212,11 +371,6 @@ add_or_update_asdf_plugin() {
 }
 
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-add_or_update_asdf_plugin "ruby" "https://github.com/asdf-vm/asdf-ruby.git"
-add_or_update_asdf_plugin "nodejs" "https://github.com/asdf-vm/asdf-nodejs.git"
-add_or_update_asdf_plugin "erlang" "https://github.com/asdf-vm/asdf-erlang.git"
-add_or_update_asdf_plugin "elixir" "https://github.com/asdf-vm/asdf-elixir.git"
-add_or_update_asdf_plugin "python" "https://github.com/asdf-community/asdf-python.git"
 
 install_asdf_language() {
   local language="$1"
@@ -229,25 +383,41 @@ install_asdf_language() {
   fi
 }
 
-fancy_echo "Installing latest Ruby ..."
-install_asdf_language "ruby"
-gem update --system
 number_of_cores=$(sysctl -n hw.ncpu)
-bundle config set --global jobs $((number_of_cores - 1))
 
-fancy_echo "Installing latest Node ..."
-install_asdf_language "nodejs"
+if feature_enabled ruby; then
+  fancy_echo "Installing latest Ruby ..."
+  add_or_update_asdf_plugin "ruby" "https://github.com/asdf-vm/asdf-ruby.git"
+  install_asdf_language "ruby"
+  gem update --system
+  bundle config set --global jobs $((number_of_cores - 1))
+fi
+
+if feature_enabled node; then
+  fancy_echo "Installing latest Node ..."
+  add_or_update_asdf_plugin "nodejs" "https://github.com/asdf-vm/asdf-nodejs.git"
+  install_asdf_language "nodejs"
+fi
 
 append_to_zshrc "export TURBO_CONCURRENCY=$number_of_cores"
 
-fancy_echo "Installing latest Python ..."
-install_asdf_language "python"
+if feature_enabled python; then
+  fancy_echo "Installing latest Python ..."
+  add_or_update_asdf_plugin "python" "https://github.com/asdf-community/asdf-python.git"
+  install_asdf_language "python"
+fi
 
-fancy_echo "Installing latest Erlang ..."
-install_asdf_language "erlang"
+if feature_enabled erlang; then
+  fancy_echo "Installing latest Erlang ..."
+  add_or_update_asdf_plugin "erlang" "https://github.com/asdf-vm/asdf-erlang.git"
+  install_asdf_language "erlang"
+fi
 
-fancy_echo "Installing latest Elixir ..."
-install_asdf_language "elixir"
+if feature_enabled elixir; then
+  fancy_echo "Installing latest Elixir ..."
+  add_or_update_asdf_plugin "elixir" "https://github.com/asdf-vm/asdf-elixir.git"
+  install_asdf_language "elixir"
+fi
 
 fancy_echo "Linking configuration ..."
 
@@ -268,6 +438,17 @@ symlink_path() {
   fi
 
   ln -s "$target" "$link"
+}
+
+# These links carry the client's sandbox and permission policy, so say so when a
+# client that is on the machine goes without them.
+warn_skipped_client() {
+  local command="$1" dir="$2"
+
+  if command -v "$command" > /dev/null || [ -d "$HOME/$dir" ]; then
+    fancy_echo "Skipping %s, which is on this machine: its policy in ~/%s is not set up or refreshed." \
+      "$command" "$dir"
+  fi
 }
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -313,41 +494,53 @@ for dir in standup out-of-scope lore specs plans prds slices adr handoffs traces
 done
 
 # Claude
-CLAUDE_GLOBAL_DIR="$HOME/.claude"
-mkdir -p "$CLAUDE_GLOBAL_DIR"
-symlink_path "$AGENTS_GLOBAL_DIR/AGENTS.md" "$CLAUDE_GLOBAL_DIR/CLAUDE.md"
-symlink_path "$AGENTS_GLOBAL_DIR/rules" "$CLAUDE_GLOBAL_DIR/rules"
-symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CLAUDE_GLOBAL_DIR/skills"
-# Subagent definitions. Cursor and Codex each get a rendered copy below
-# (ADR 0024, ADR 0025).
-symlink_path "$AGENTS_GLOBAL_DIR/agents" "$CLAUDE_GLOBAL_DIR/agents"
-symlink_path "$PROJECT_DIR/.claude/settings.json" "$CLAUDE_GLOBAL_DIR/settings.json"
-symlink_path "$PROJECT_DIR/.mcp.json" "$HOME/.mcp.json"
+if feature_enabled claude; then
+  CLAUDE_GLOBAL_DIR="$HOME/.claude"
+  mkdir -p "$CLAUDE_GLOBAL_DIR"
+  symlink_path "$AGENTS_GLOBAL_DIR/AGENTS.md" "$CLAUDE_GLOBAL_DIR/CLAUDE.md"
+  symlink_path "$AGENTS_GLOBAL_DIR/rules" "$CLAUDE_GLOBAL_DIR/rules"
+  symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CLAUDE_GLOBAL_DIR/skills"
+  # Subagent definitions. Cursor and Codex each get a rendered copy below
+  # (ADR 0024, ADR 0025).
+  symlink_path "$AGENTS_GLOBAL_DIR/agents" "$CLAUDE_GLOBAL_DIR/agents"
+  symlink_path "$PROJECT_DIR/.claude/settings.json" "$CLAUDE_GLOBAL_DIR/settings.json"
+  symlink_path "$PROJECT_DIR/.mcp.json" "$HOME/.mcp.json"
+else
+  warn_skipped_client "claude" ".claude"
+fi
 
 # Codex
-CODEX_GLOBAL_DIR="$HOME/.codex"
-mkdir -p "$CODEX_GLOBAL_DIR"
-symlink_path "$AGENTS_GLOBAL_DIR/AGENTS.md" "$CODEX_GLOBAL_DIR/AGENTS.md"
-symlink_path "$PROJECT_DIR/.codex/rules" "$CODEX_GLOBAL_DIR/rules"
-symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CODEX_GLOBAL_DIR/skills"
-# config.toml is git-ignored and machine-local: Codex needs an absolute path for
-# the 1Password Unix-socket rule (no ~ expansion), so generate it from the
-# tracked template, substituting the home-directory placeholder with $HOME.
-sed "s|__HOME__|$HOME|g" "$PROJECT_DIR/.codex/config.toml.template" > "$PROJECT_DIR/.codex/config.toml"
-symlink_path "$PROJECT_DIR/.codex/config.toml" "$CODEX_GLOBAL_DIR/config.toml"
-# Codex cannot read agents/*.md: it wants one TOML file per agent. Render the
-# set from the canonical Markdown — git-ignored generated output, like
-# .cursor/rules — then link that. Not into .codex/agents/: inside this repo that
-# is a project-scope agents directory for both Codex and Cursor.
-fancy_echo "Generating Codex agents from agents/ ..."
-sh "$PROJECT_DIR/scripts/gen-codex-agents" "$PROJECT_DIR/.codex/generated-agents"
-symlink_path "$PROJECT_DIR/.codex/generated-agents" "$CODEX_GLOBAL_DIR/agents"
+if feature_enabled codex; then
+  CODEX_GLOBAL_DIR="$HOME/.codex"
+  mkdir -p "$CODEX_GLOBAL_DIR"
+  symlink_path "$AGENTS_GLOBAL_DIR/AGENTS.md" "$CODEX_GLOBAL_DIR/AGENTS.md"
+  symlink_path "$PROJECT_DIR/.codex/rules" "$CODEX_GLOBAL_DIR/rules"
+  symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CODEX_GLOBAL_DIR/skills"
+  # config.toml is git-ignored and machine-local: Codex needs an absolute path for
+  # the 1Password Unix-socket rule (no ~ expansion), so generate it from the
+  # tracked template, substituting the home-directory placeholder with $HOME.
+  sed "s|__HOME__|$HOME|g" "$PROJECT_DIR/.codex/config.toml.template" > "$PROJECT_DIR/.codex/config.toml"
+  symlink_path "$PROJECT_DIR/.codex/config.toml" "$CODEX_GLOBAL_DIR/config.toml"
+  # Codex cannot read agents/*.md: it wants one TOML file per agent. Render the
+  # set from the canonical Markdown — git-ignored generated output, like
+  # .cursor/rules — then link that. Not into .codex/agents/: inside this repo that
+  # is a project-scope agents directory for both Codex and Cursor.
+  fancy_echo "Generating Codex agents from agents/ ..."
+  sh "$PROJECT_DIR/scripts/gen-codex-agents" "$PROJECT_DIR/.codex/generated-agents"
+  symlink_path "$PROJECT_DIR/.codex/generated-agents" "$CODEX_GLOBAL_DIR/agents"
+else
+  warn_skipped_client "codex" ".codex"
+fi
 
 # Cursor
-CURSOR_GLOBAL_DIR="$HOME/.cursor"
-mkdir -p "$CURSOR_GLOBAL_DIR"
-symlink_path "$PROJECT_DIR/.cursor/cli-config.json" "$CURSOR_GLOBAL_DIR/cli-config.json"
-symlink_path "$PROJECT_DIR/.cursor/hooks.json" "$CURSOR_GLOBAL_DIR/hooks.json"
+if feature_enabled cursor; then
+  CURSOR_GLOBAL_DIR="$HOME/.cursor"
+  mkdir -p "$CURSOR_GLOBAL_DIR"
+  symlink_path "$PROJECT_DIR/.cursor/cli-config.json" "$CURSOR_GLOBAL_DIR/cli-config.json"
+  symlink_path "$PROJECT_DIR/.cursor/hooks.json" "$CURSOR_GLOBAL_DIR/hooks.json"
+else
+  warn_skipped_client "cursor" ".cursor"
+fi
 
 # Local Overlay
 LOCAL_DIR="$AGENTS_DIR/local"
@@ -428,20 +621,22 @@ for entry in "$PROJECT_DIR/skills"/* "$PROJECT_DIR/rules"/*.md; do
   esac
 done
 
-# Cursor cannot read rules/*.md: it loads only .mdc and scopes with a bare
-# `globs:` string, not `paths:`. Render the .mdc set from the canonical rules —
-# git-ignored generated output, like .codex/config.toml — then link that.
-fancy_echo "Generating Cursor rules from rules/ ..."
-sh "$PROJECT_DIR/scripts/gen-cursor-rules" "$PROJECT_DIR/.cursor/rules"
-symlink_path "$PROJECT_DIR/.cursor/rules" "$CURSOR_GLOBAL_DIR/rules"
-symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CURSOR_GLOBAL_DIR/skills"
-# Cursor also reads ~/.claude/agents and ~/.codex/agents, but ~/.cursor/agents
-# outranks both, so this copy — Markdown, carrying readonly — wins any
-# same-name tie. It is rendered rather than linked because Cursor takes no
-# Claude model alias: the copy resets model to inherit and drops effort.
-fancy_echo "Generating Cursor agents from agents/ ..."
-sh "$PROJECT_DIR/scripts/gen-cursor-agents" "$PROJECT_DIR/.cursor/generated-agents"
-symlink_path "$PROJECT_DIR/.cursor/generated-agents" "$CURSOR_GLOBAL_DIR/agents"
+if feature_enabled cursor; then
+  # Cursor cannot read rules/*.md: it loads only .mdc and scopes with a bare
+  # `globs:` string, not `paths:`. Render the .mdc set from the canonical rules —
+  # git-ignored generated output, like .codex/config.toml — then link that.
+  fancy_echo "Generating Cursor rules from rules/ ..."
+  sh "$PROJECT_DIR/scripts/gen-cursor-rules" "$PROJECT_DIR/.cursor/rules"
+  symlink_path "$PROJECT_DIR/.cursor/rules" "$CURSOR_GLOBAL_DIR/rules"
+  symlink_path "$AGENTS_GLOBAL_DIR/skills" "$CURSOR_GLOBAL_DIR/skills"
+  # Cursor also reads ~/.claude/agents and ~/.codex/agents, but ~/.cursor/agents
+  # outranks both, so this copy — Markdown, carrying readonly — wins any
+  # same-name tie. It is rendered rather than linked because Cursor takes no
+  # Claude model alias: the copy resets model to inherit and drops effort.
+  fancy_echo "Generating Cursor agents from agents/ ..."
+  sh "$PROJECT_DIR/scripts/gen-cursor-agents" "$PROJECT_DIR/.cursor/generated-agents"
+  symlink_path "$PROJECT_DIR/.cursor/generated-agents" "$CURSOR_GLOBAL_DIR/agents"
+fi
 
 # Sandbox runtime (srt)
 # Machine-wide second-line sandbox for running unsafe commands, wrapped by the
@@ -454,7 +649,9 @@ symlink_path "$PROJECT_DIR/.cursor/generated-agents" "$CURSOR_GLOBAL_DIR/agents"
 # Both are guarded read-only in every client; see the parity section of
 # AGENTS.md and docs/adr/0015-second-line-sandbox-for-unsafe-commands.md.
 symlink_path "$PROJECT_DIR/srt-settings.json" "$HOME/.srt-settings.json"
-symlink_path "$PROJECT_DIR/bin/elixir-ls-mcp" "$HOME/.bin/elixir-ls-mcp"
+if feature_enabled elixir; then
+  symlink_path "$PROJECT_DIR/bin/elixir-ls-mcp" "$HOME/.bin/elixir-ls-mcp"
+fi
 symlink_path "$PROJECT_DIR/bin/srt" "$HOME/.bin/srt"
 
 # Trivy: the machine-wide config Trivy cannot discover on its own, plus the
@@ -466,13 +663,19 @@ symlink_path "$PROJECT_DIR/trivy.yaml" "$HOME/.config/trivy/trivy.yaml"
 symlink_path "$PROJECT_DIR/bin/trivy" "$HOME/.bin/trivy"
 
 # Root context map — optional, machine-local, git-ignored. Linked into ~/.agents
-# and every client only when it exists; copy .agents/references/CONTEXT-FORMAT.md
-# to .agents/CONTEXT.md to create one.
+# and every enabled client only when it exists; copy
+# .agents/references/CONTEXT-FORMAT.md to .agents/CONTEXT.md to create one.
 if [ -e "$AGENTS_DIR/CONTEXT.md" ]; then
   symlink_path "$AGENTS_DIR/CONTEXT.md" "$AGENTS_GLOBAL_DIR/CONTEXT.md"
-  symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CLAUDE_GLOBAL_DIR/CONTEXT.md"
-  symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CODEX_GLOBAL_DIR/CONTEXT.md"
-  symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CURSOR_GLOBAL_DIR/CONTEXT.md"
+  if feature_enabled claude; then
+    symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CLAUDE_GLOBAL_DIR/CONTEXT.md"
+  fi
+  if feature_enabled codex; then
+    symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CODEX_GLOBAL_DIR/CONTEXT.md"
+  fi
+  if feature_enabled cursor; then
+    symlink_path "$AGENTS_GLOBAL_DIR/CONTEXT.md" "$CURSOR_GLOBAL_DIR/CONTEXT.md"
+  fi
 fi
 
 if [ -f "$HOME/.laptop.local" ]; then
