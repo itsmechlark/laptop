@@ -986,6 +986,26 @@
   },
   "promptCacheTtl": "1h",
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-sonnet-5-6": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-6": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
   "autoCompactWindow": 500000,
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
@@ -1010,25 +1030,5 @@
     "soft_deny": [
       "$defaults"
     ]
-  },
-  "modelSettings": {
-    "claude-sonnet-5-6": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-5-6": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5-2": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-haiku-5-5": {
-      "autoCompactWindow": "auto"
-    }
   }
 }
