@@ -162,6 +162,14 @@ would otherwise be re-argued in every repo. Kept in `~/.agents/out-of-scope/` an
 never pruned. A rejection grounded in one codebase goes in that repository's own
 `.out-of-scope/` instead.
 
+**Roadmap document**:
+A repository's own page for one product capability, carrying a frontmatter
+`name` that slice lists and PRDs point at with `part-of: roadmap/<name>`. It is
+the top of the artifact chain where one exists. `explain` reads it, and no skill
+here writes one
+([a roadmap document tops the chain](docs/adr/20261226193420-a-roadmap-document-tops-the-artifact-chain.md)).
+_Avoid_: PRD, epic
+
 **Handoff file**:
 The dated record of where a session stopped and what the next one should pick
 up, written by `agent-handoff` to `docs/handoffs/` or to the `handoffs` global

@@ -147,8 +147,9 @@ implementer needs.
 ## The frontmatter
 
 Three keys, the same block a PRD, a plan, an ADR, and a lore note carry.
-`metadata.topic` is what threads them: a spec inherits it from the PRD or slice
-list it came from, and the plan written under this spec repeats it.
+`metadata.topic` is what threads them: a spec inherits it from the slice list,
+PRD, or roadmap document it came from, and the plan written under this spec
+repeats it.
 
 The two keys answer different questions, and neither stands in for the other.
 
@@ -165,7 +166,9 @@ The two keys answer different questions, and neither stands in for the other.
   slice behind it points at the index, `spec/<index-name>`. The index spec
   itself points at the whole list, `slice/<list-name>`, the one case where the
   list rather than a slice is the parent ([The index spec](#the-index-spec)). A
-  standalone spec omits it. It never repeats `topic`.
+  spec written straight from a roadmap document, with no slice list between
+  them, points at `roadmap/<name>`. A standalone spec omits it. It never repeats
+  `topic`.
 
 A link is a locator and nothing else, in frontmatter and in the body. Say what
 this spec changes about its parent in Problem Statement and Solution, where it
@@ -515,9 +518,9 @@ spec takes it without being superseded.
 ## Self-check before showing the draft
 
 - [ ] `description` is one line under 120 characters, and `metadata.topic`
-      matches the PRD or slice list this came from rather than being reinvented,
-      and `part-of` names the nearest parent: the slice, even when an index
-      spec sits beside its list
+      matches the slice list, PRD, or roadmap document this came from rather
+      than being reinvented, and `part-of` names the nearest parent: the slice,
+      even when an index spec sits beside its list
 - [ ] `name` and the filename slug say what the spec delivers, with no
       roadmap, slice, or spec number anywhere in either, an older list's own
       slice ID (`q8`, `s1a`) included — except an index spec, which takes its

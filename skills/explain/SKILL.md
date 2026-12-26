@@ -24,7 +24,7 @@ There are three readers: an engineer (the default), a newcomer with no foothold 
 - Onboarding: a new joiner, a contractor, or an agent needs the shape of an area
 - Not for judging the code — correctness, security, performance, and maintainability verdicts belong to `code-review`, and an adversarial defect hunt to `find-bugs`
 - Not for writing up requirements or a proposed change — that's `draft-prd`
-- Not for making the plan: choosing what to ship first or re-cutting what's left is `slice`'s, and an update on your own work this week is `standup`'s, which only the user starts (`/standup`)
+- Not for making the plan: re-cutting what's left of a feature is `slice`'s, ranking whole capabilities against each other is the owner's call and no skill makes it, and an update on your own work this week is `standup`'s, which only the user starts (`/standup`)
 - Not for changing anything, including the rename or doc comment the explanation makes obvious — that's `tdd`'s work, behind a test
 - Not for a term the code uses two ways (`domain-modeling`) or a question that is really about where a seam belongs (`codebase-design`)
 - Not for explaining a language feature, a library, or a stack trace in the abstract: those need no codebase read and no skill loaded
@@ -35,7 +35,7 @@ There are three readers: an engineer (the default), a newcomer with no foothold 
 You cannot ask who is reading, so decide from the request, checking in this order and stopping at the first that fits:
 
 1. **Newcomer** — the reader says they have never met the subject ("I've never touched this", "what even is `sidekiq`?", "explain it like I'm new to it"), or asks what a tool, library, or domain word *is* in this codebase rather than what one piece of it does. A code identifier in the request doesn't rule this out: the newcomer is technical, just not here yet. An engineer who already knows the area and wants one method traced is not a newcomer.
-2. **Product** — the request is phrased around what customers, guests, or staff do rather than around code, or asks outright for plain or non-technical language ("for a PM", "no code please", "does the product support…"), and names no code identifier. A question about the plan is product too, whoever asks it, unless it names a slice, spec, or decision by its ID or asks for the documents behind something.
+2. **Product** — the request is phrased around what customers, guests, or staff do rather than around code, or asks outright for plain or non-technical language ("for a PM", "no code please", "does the product support…"), and names no code identifier. A question about the plan is product too, whoever asks it, unless it names a file path, or a slice, spec, or decision by its ID, or asks for the documents behind something.
 3. **Engineer** — everything else, and the default. Past the newcomer check, any file path, class, or method name in the request means engineer whatever else it says, and a bare "how does checkout work?" with no signal stays engineer too. When the signals conflict or are thin, stay with the engineer.
 
 A register changes what the reader sees, not what you do: trace the code, read the history, follow the indirection. [Newcomer register](#newcomer-register) and [Product register](#product-register) below say how to deliver each.
@@ -89,9 +89,9 @@ Then deliver a **diagram** and a **summary**:
 
 ## Roadmap answer
 
-Read the plan's own records, not the commit log: the roadmap document for the capability, then the PRDs and slice lists whose `part-of` names it, the specs under those slices, and the decisions both the roadmap and the specs list. [ROADMAP.md](references/ROADMAP.md) has where to look, how the documents join, and the shape for each kind of question. Read it before searching.
+Read the plan's own records, not the commit log: the roadmap document for the capability first, then, as far down as the question needs, the PRDs and slice lists whose `part-of` names it, the specs under those slices, and the decisions both the roadmap and the specs list. A repository with no roadmap can still answer from the records it has. [ROADMAP.md](references/ROADMAP.md) has where to look, how the documents join, and the shape for each kind of question. Read it before searching.
 
-Answer first, in one sentence, then take the shape that reference gives for the question asked: an overview is grouped by stage, a question about one capability says where it stands and what it waits on. Close with **What I couldn't confirm**, when there is any, and one line naming the documents it came from.
+Answer first, in one sentence, then take the shape that reference gives for the question asked: an overview is grouped by stage, a question about one capability says where it stands and what it waits on. Close with **What I couldn't confirm**, when there is any, and, for a product reader, one line naming the documents it came from.
 
 ## Newcomer register
 
@@ -113,7 +113,7 @@ For a product reader, every sentence is in outcome language: what a person can d
 
 - **Explain the code in front of you, not the library it calls.** The failure is describing what a framework or gem *normally* does and skipping what this code does with it — an overridden callback, a monkey patch, a wrapper that swallows the return, a version whose behavior changed. When the path goes through a dependency, open the installed copy: that is the one that runs.
 
-- **Merged is not available.** A ticked slice, a merged pull request, or a document marked `done` says the code is in, never that people can use it. Call something available only when a record says it was released or switched on, and give no date the records don't give.
+- **Merged is not available.** A ticked slice, a merged pull request, or a document marked `done` never says that people can use it. Call something available only when a record says it was released or switched on, and "not released" only when a record says that; with neither, say it is built and you found no release record. Give no date the records don't give.
 
 - **Never edit, not even the one-line fix.** A typo, the rename that would settle the confusion you just described, a doc comment — all out of scope, and the read-only fork this skill runs in enforces it. Name what you found, say which skill owns it, and stop there.
 
