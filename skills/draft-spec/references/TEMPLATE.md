@@ -153,9 +153,10 @@ list it came from, and the plan written under this spec repeats it.
 The two keys answer different questions, and neither stands in for the other.
 
 - **`topic`** is a cluster key: "show me everything about this work." It is a
-  bare kebab-case word, not a pointer to any document, chosen once at the PRD or
-  slice list and copied unchanged by every artifact under it — PRD, slice list,
-  specs, plans, lore, ADRs. It is the only key that finds them across types.
+  bare kebab-case word, not a pointer to any document, chosen once at the
+  roadmap document, PRD, or slice list and copied unchanged by every artifact
+  under it — PRD, slice list, specs, plans, lore, ADRs. It is the only key that
+  finds them across types.
 - **`part-of`** is a parent pointer: "which document do I sit under." It is a
   type-qualified slug with one value, the nearest parent. A spec written for one
   slice of a list points at that slice, `slice/<list-name>#<id>`, even when an

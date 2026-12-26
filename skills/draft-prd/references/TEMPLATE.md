@@ -12,6 +12,7 @@ description: <one line, under 120 characters — when a reader should open this>
 metadata:
   status: draft
   topic: <the join key every artifact under this PRD will carry>
+  # part-of: roadmap/<name>      # only where the repo keeps roadmap documents: the one this belongs to
   tickets: []
   # supersedes: [prd/old-name]   # omit when not superseding; type-qualified slugs
   repo: <the repository's name — only in ~/.agents/prds/; delete this line in a repo's own docs/prds/>
@@ -75,6 +76,9 @@ This PRD is the top of a chain — the slice list cut from it, the specs written
 for those slices, the plans under those specs, and the lore notes that follow
 all carry the same `metadata.topic`. **Choose it here**, because everything
 downstream copies it, and a topic chosen twice is a chain that never joins.
+Where the repository keeps roadmap documents and one covers this work, that
+document is the top instead: point at it with `metadata.part-of: roadmap/<name>`,
+its frontmatter `name` rather than its filename, and copy its `topic`.
 Keep a roadmap number out of it (`native-registration`, not
 `r2-native-registration`): every artifact downstream carries the topic, so a
 number here spreads to all of them.

@@ -19,16 +19,25 @@ description: How the invite loop was cut into four slices, riskiest first.
 metadata:
   status: accepted
   topic: teammate-invites
+  # part-of: roadmap/workspace-collaboration   # only where the repo keeps roadmap documents
   tickets: []
   repo: billing-api     # only in ~/.agents/slices/; omit in a repo's own docs directory
 ---
 ```
 
-`metadata.topic` comes from the PRD when there is one, and every spec and plan
-written under these slices repeats it — that is what joins the chain. The
-`description` is required and short: one line, under 120 characters, no
-wrapping, saying when someone should open the list rather than what it is
-titled.
+`metadata.part-of` names the one roadmap document this list delivers, as
+`roadmap/<name>`, the document's frontmatter `name` and never its filename or
+number. Set it only where the repository keeps roadmap documents that carry a
+`name`. It is what lets someone go from a capability on the roadmap to the work
+under it, so a list that also touches a second capability still points at one
+and mentions the other in its body. The roadmap document does not list its slice
+lists back.
+
+`metadata.topic` comes from the roadmap document or the PRD when there is one,
+and every spec and plan written under these slices repeats it — that is what
+joins the chain. The `description` is required and short: one line, under 120
+characters, no wrapping, saying when someone should open the list rather than
+what it is titled.
 
 `metadata.status` moves through the lifecycle every planning artifact shares:
 `draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize

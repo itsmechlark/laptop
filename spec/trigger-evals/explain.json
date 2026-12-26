@@ -28,5 +28,14 @@
   {"query": "can restaurant staff refund part of a deposit today? i just need to know what the product does", "should_trigger": true},
   {"query": "how does the waitlist work from the guest's side, and what do staff see? explain it in plain language, i'm not technical", "should_trigger": true},
   {"query": "write up requirements for letting staff refund part of a deposit", "should_trigger": false},
-  {"query": "turn this customer feedback about late cancellations into a one-pager", "should_trigger": false}
+  {"query": "turn this customer feedback about late cancellations into a one-pager", "should_trigger": false},
+  {"query": "what's the ongoing and pending roadmap for the member app? i present to the board on thursday", "should_trigger": true},
+  {"query": "is the waitlist feature actually out yet or still being built? sales keeps asking me", "should_trigger": true},
+  {"query": "what's holding up the pilot, and who needs to decide it?", "should_trigger": true},
+  {"query": "why did we decide against swiping and matching? a partner asked and i couldn't answer", "should_trigger": true},
+  {"query": "which specs and ADRs are behind the group bookings item on our roadmap", "should_trigger": true},
+  {"query": "help me write a roadmap for next quarter, we don't have one yet", "should_trigger": false},
+  {"query": "we've got six features on the roadmap and two engineers. which do we ship first?", "should_trigger": false},
+  {"query": "write my standup update from what i pushed yesterday", "should_trigger": false},
+  {"query": "move the waitlist roadmap doc to done, we shipped it this morning", "should_trigger": false}
 ]
