@@ -596,7 +596,10 @@ that would create a worktree outside `git-worktree`, or an
 `experimental.cacheTtl` other than `5m` or `1h`. A skill or agent
 `description` that YAML would not read as written fails too: in an unquoted
 value ` #` starts a comment and drops the rest, `: ` starts a key, and an
-opening backtick or bracket is an indicator, not text. It also fails an
+opening backtick or bracket is an indicator, not text. So does a `$1` or any
+other numbered placeholder in a `SKILL.md`, even inside a code block, because
+Claude Code overwrites it with one of the invocation's words: use `$ARGUMENTS`,
+or a named variable in shell. It also fails an
 `autoCompactWindow` in `.claude/settings.json` that Claude Code would silently
 drop.
 

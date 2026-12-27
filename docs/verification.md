@@ -82,6 +82,16 @@ a table of inline cases, each labeled with what a YAML parser makes of it; the
 agents fixture then proves the agent loop reports it. The skill loop's own call
 has no fixture.
 
+The same loop fails a first-party `SKILL.md` that holds a numbered placeholder
+(`$0`, `$1`, and so on). Claude Code substitutes them across the whole body, code
+blocks included, and counts from zero: invoked with `alpha beta`, an awk
+`$1 > 12000` reached the model as `beta > 12000`. An escaped `\$1` fails too,
+since Codex and Cursor never unescape it. A body takes its input through
+`$ARGUMENTS`, and a shell example uses `"$@"` or a named variable. Files under
+`references/` are read from disk, not substituted, so they are not checked, and
+neither are the project-only skills in `.agents/skills/`. On a vendored skill
+the finding is a warning. The pattern is self-tested against inline cases.
+
 Claude Code's `autoCompactWindow` in `.claude/settings.json` must be absent,
 `"auto"`, or a whole number of at least 100,000. Claude Code drops any other
 value without a warning and compacts at the model's full window instead

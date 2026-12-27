@@ -162,6 +162,16 @@ description_yaml_trap() {
   '
 }
 
+# Claude Code replaces `$0`, `$1`, ... anywhere in a SKILL.md body with the
+# invocation's words, counting from zero and reaching into code fences. So `$1`
+# is the second word, and an awk field or a shell parameter in an example is
+# overwritten before the model reads it. `\$1` escapes it there and corrupts the
+# example on Codex and Cursor, which never unescape, so both forms are reported.
+# Reads a body on stdin; prints the offending line numbers, or nothing.
+positional_placeholder() {
+  grep -nE '[$][0-9]' | cut -d: -f1 | tr '\n' ' ' | sed 's/ $//'
+}
+
 skill_names() {
   for dir in skills/*/; do
     name=$(basename "$dir")
@@ -341,6 +351,30 @@ if [ "$failures" -eq "$yaml_trap_before" ]; then
   printf "  ok    all %s description cases read the way YAML reads them\n" "$yaml_trap_cases"
 fi
 
+# ------------------------------------------- positional placeholder self-test
+
+fancy_echo "Self-testing the positional placeholder check ..."
+
+placeholder_case() {
+  got=$(printf '%s\n' "$2" | positional_placeholder)
+  [ "$got" = "$1" ] ||
+    fail "positional placeholder check is broken: wanted '$1' for '$2', got '$got'"
+}
+
+placeholder_before=$failures
+# shellcheck disable=SC2016 # each case is the text of a skill body, unexpanded
+{
+  placeholder_case 1 'Target: `$1`'
+  placeholder_case 1 "awk '{print \$1}'"
+  placeholder_case 1 'link "$0"'
+  placeholder_case 1 'costs \$1.00'
+  placeholder_case '' 'Target: `$ARGUMENTS`'
+  placeholder_case '' 'for item in "$@"; do echo "$item"; done'
+}
+if [ "$failures" -eq "$placeholder_before" ]; then
+  printf "  ok    positional placeholders are found, escaped or not\n"
+fi
+
 # ------------------------------------------------- skill frontmatter & size
 
 fancy_echo "Checking skill frontmatter and size ..."
@@ -365,6 +399,15 @@ for name in $(skill_names); do
       warn "$md: description $desc_trap (vendored — re-vendor upstream)"
     else
       fail "$md: description $desc_trap; reword it or quote the value"
+    fi
+  fi
+
+  placeholder_lines=$(positional_placeholder <"$md")
+  if [ -n "$placeholder_lines" ]; then
+    if is_vendored "$name"; then
+      warn "$md: positional placeholder on line $placeholder_lines (vendored — re-vendor upstream)"
+    else
+      fail "$md: positional placeholder on line $placeholder_lines; Claude Code overwrites it with an argument — use \$ARGUMENTS, or a named variable in shell"
     fi
   fi
 
