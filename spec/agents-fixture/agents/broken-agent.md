@@ -1,6 +1,6 @@
 ---
 name: not-the-filename
-description: "Fixture for check-payload's self-test. Not an agent; it lives under spec/ and never ships."
+description: "Fixture for check-payload's self-test. Not an agent; it lives under spec/ and never ships. Quoted, so this #412 is text and not a comment."
 tools:
   - Read
   - Grep
@@ -19,10 +19,10 @@ experimental:
 
 # Agent definition fixture
 
-Sixteen deliberate violations across this file, `withheld-agent.md`,
+Seventeen deliberate violations across this file, `withheld-agent.md`,
 `granted-agent.md`, and the `nested/` directory beside them. `check-payload`
 scans this directory before it scans `agents/`: if it does not find exactly
-sixteen, the check itself is broken and the run fails loudly. Keep every line
+seventeen, the check itself is broken and the run fails loudly. Keep every line
 as it is. They are assertions, not prose.
 
 Twelve live in this file:
@@ -45,3 +45,7 @@ Twelve live in this file:
     outside `git-worktree`.
 12. Its `experimental.cacheTtl` is `2h`, not one of the `5m` or `1h` Claude
     Code accepts.
+
+One line here must stay quiet. The quoted description holds a hash mark after
+a space, and inside quotes that is text. If the comment check fires on it, the
+count reaches eighteen and the run fails.

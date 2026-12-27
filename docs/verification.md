@@ -51,7 +51,9 @@ The agent check reads `agents/*.md` the way each client does
 when `agents/` holds anything but flat `.md` files (Claude Code scans
 subdirectories; the generator does not), a name differs from its filename, the
 description is missing, a name or description is quoted or a block scalar (the
-generator copies both verbatim), `model` is neither a Claude Code alias nor
+generator copies both verbatim), a description holds ` #` or `: ` or opens with a
+YAML indicator such as a backtick or a bracket (YAML reads a comment, a key, or
+a tag there, so Claude Code does not get the description the file shows), `model` is neither a Claude Code alias nor
 `inherit`, `effort` is not a level Claude Code defines,
 `experimental.cacheTtl` is not `5m` or `1h`, the file
 sets `hooks`, `mcpServers`, or `permissionMode` (capability only Claude Code
@@ -68,6 +70,17 @@ into a temp dir and parses each file with Python's `tomllib`; without Python
 `scripts/gen-cursor-agents` and fails if a rendered `model` is not `inherit`,
 an `effort` survives, or `readonly` differs from the source
 ([ADR 0025](adr/0025-per-agent-models-are-claude-only.md)).
+
+The skill frontmatter check applies the same test to each `SKILL.md`
+description, where a ` #` costs more: the triggers and the boundary sentence
+past the cut never reach the model, and nothing errors. It follows a plain
+value onto its continuation lines and onto the line after `description:`, the
+form two vendored skills use. A skill may quote the value to keep the
+character; an agent may not, so it is reworded. On a vendored skill the finding
+is a warning. One function serves both loops and is self-tested first against
+a table of inline cases, each labeled with what a YAML parser makes of it; the
+agents fixture then proves the agent loop reports it. The skill loop's own call
+has no fixture.
 
 Claude Code's `autoCompactWindow` in `.claude/settings.json` must be absent,
 `"auto"`, or a whole number of at least 100,000. Claude Code drops any other
@@ -94,7 +107,7 @@ Seven checks self-test against fixtures carrying deliberate violations:
 invocability against `spec/invocability-fixture/SKILL.md` (four kinds),
 reference-reachability and anchors against `spec/orphan-fixture/` (two each),
 the srt shim form against `spec/srt-shim-fixture/srt` (two), agent
-definitions against `spec/agents-fixture/agents/` (sixteen), `.env`
+definitions against `spec/agents-fixture/agents/` (seventeen), `.env`
 parity against `spec/env-parity-fixture/` (four), and transcript privacy
 against `spec/transcript-privacy-fixture/` (four). A
 different count fails the run. Don't "fix" those fixtures; their violations are
@@ -129,7 +142,7 @@ than no fixture: it reports success.
 | `spec/orphan-fixture/skills/alpha/` | An unlinked reference and a fence-only one, beside a legally one-hop file | Must yield exactly 2 detections, or the run fails |
 | `spec/orphan-fixture/skills/alpha/SKILL.md` | A stale intra-file anchor and a stale cross-file one, beside an anchor that resolves | Must yield exactly 2 detections, or the run fails |
 | `spec/srt-shim-fixture/srt` | A bare-positional npx form (srt wraps itself) and no version pin | Must yield exactly 2 detections, or the run fails |
-| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory | Must yield exactly 16 detections, or the run fails |
+| `spec/agents-fixture/agents/` | At least one violation of each agent-definition kind, across three files and a nested directory, plus a quoted description holding ` #` that must not fire | Must yield exactly 17 detections, or the run fails |
 | `spec/env-parity-fixture/` | A `.env` entry dropped from the second list in a Claude-shaped and an `srt`-shaped file, a blanket `.env.*` that denies both templates, and a `.env.fixture` an unguarded glob would expand to | Must yield exactly 4 detections, or the run fails |
 | `spec/transcript-privacy-fixture/` | One transcript path left undenied in each of a Claude-, Codex-, Cursor-, and `srt`-shaped file, Codex's by mirroring Claude's read grant | Must yield exactly 4 detections, or the run fails |
 | `spec/trigger-evals/<skill>.json` | `[{"query": …, "should_trigger": …}, …]` | Shape, labels, and target skill — see below |

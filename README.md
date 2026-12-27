@@ -593,7 +593,10 @@ definition: a preloaded skill that is missing or flagged, a body that never
 names the `SKILL.md` it preloads, a read-only agent that Cursor would let write,
 a field that grants capability on Claude Code alone, an `isolation` field
 that would create a worktree outside `git-worktree`, or an
-`experimental.cacheTtl` other than `5m` or `1h`. It also fails an
+`experimental.cacheTtl` other than `5m` or `1h`. A skill or agent
+`description` that YAML would not read as written fails too: in an unquoted
+value ` #` starts a comment and drops the rest, `: ` starts a key, and an
+opening backtick or bracket is an indicator, not text. It also fails an
 `autoCompactWindow` in `.claude/settings.json` that Claude Code would silently
 drop.
 

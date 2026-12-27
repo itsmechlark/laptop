@@ -106,6 +106,62 @@ without_fences() {
   awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced' "$1"
 }
 
+# A plain (unquoted) YAML value is not read the way it is written in three
+# cases, and none shows up anywhere a person would look. Whitespace then "#"
+# starts a comment, so the client routes on the text before it. ": " starts a
+# key, so the value stops being text. And a value that opens with an indicator
+# (a backtick, a bracket, "&", "!", "*", "- ") is a tag, an alias, a
+# collection, or a parse error. Quoted values and `>` or `|` block scalars are
+# safe. A plain value is followed onto its indented continuation lines, and may
+# start on the line after `description:`.
+# Reads frontmatter on stdin; prints what is wrong, or nothing.
+description_yaml_trap() {
+  awk '
+    function opens(text) {
+      if (text ~ /^[[&!*{`@%]/ || text ~ /^[-?]([[:space:]]|$)/)
+        why = "opens with a YAML indicator — YAML does not read it as text"
+    }
+    function scan(text,   comment, key) {
+      comment = (text ~ /^#/) ? 1 : match(text, /[[:space:]]#/)
+      key = match(text, /:([[:space:]]|$)/)
+      if (key && (!comment || key < comment))
+        why = "holds \": \" — YAML reads a key there, not text"
+      else if (comment)
+        why = "holds \" #\" — YAML drops the rest as a comment"
+    }
+    finished { next }
+    !seen && /^description:/ {
+      seen = 1
+      value = $0
+      sub(/^description:[[:space:]]*/, "", value)
+      if (value == "") { pending = 1; next }
+      if (value ~ /^["\047>|]/) { finished = 1; next }
+      opens(value)
+      if (why == "") scan(value)
+      if (why != "") finished = 1; else continued = 1
+      next
+    }
+    pending || continued {
+      if ($0 == "") next
+      if ($0 !~ /^[[:space:]]/) { finished = 1; next }
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      if (line == "") next
+      if (pending) {
+        if (line ~ /^#/) next
+        pending = 0
+        if (line ~ /^["\047>|]/) { finished = 1; next }
+        opens(line)
+        if (why != "") { finished = 1; next }
+        continued = 1
+      }
+      scan(line)
+      if (why != "") finished = 1
+    }
+    END { if (why != "") print why }
+  '
+}
+
 skill_names() {
   for dir in skills/*/; do
     name=$(basename "$dir")
@@ -242,6 +298,49 @@ if [ "$collisions_only" = yes ]; then
   exit 0
 fi
 
+# ------------------------------------------- description YAML check self-test
+
+# description_yaml_trap prints nothing when it stops matching, which reads as a
+# clean payload. Each case is frontmatter as a client would receive it, with
+# the answer a YAML parser gives: cut at a comment, read as a key, or intact.
+fancy_echo "Self-testing the description YAML check ..."
+
+yaml_trap_case() {
+  yaml_trap_cases=$((yaml_trap_cases + 1))
+  got=$(printf '%b\n' "$2" | description_yaml_trap)
+  case "$1:$got" in
+    cut:*comment* | key:*key* | indicator:*indicator* | intact:) return 0 ;;
+  esac
+  fail "description YAML check is broken: wanted '$1' for '$2', got '${got:-nothing}'"
+}
+
+yaml_trap_before=$failures
+yaml_trap_cases=0
+yaml_trap_case cut 'description: Review PR #412 before merge'
+yaml_trap_case cut 'description:\n  Review PR #412 before merge'
+yaml_trap_case cut 'description: Review this change\n  and PR #412 before merge'
+yaml_trap_case cut 'description:  #412'
+yaml_trap_case key 'description: Sync skills. Optional argument: one name'
+yaml_trap_case key 'description:\n  Sync skills. Optional argument: one name'
+# shellcheck disable=SC2016 # the backtick is the case: it must reach awk as text
+yaml_trap_case indicator 'description: `code-review` runs first'
+yaml_trap_case indicator 'description: [Experimental] review a change'
+yaml_trap_case indicator 'description:\n  &anchor review a change'
+yaml_trap_case indicator 'description: - review a change'
+yaml_trap_case intact 'description: -review, at 10:30'
+yaml_trap_case intact 'description:\n  # a note above the value\n  plain text'
+yaml_trap_case intact 'description:\n  >-\n  Folded: PR #412 stays text'
+yaml_trap_case intact 'description: "Quoted: PR #412 stays text"'
+yaml_trap_case intact "description: 'Quoted: PR #412 stays text'"
+yaml_trap_case intact 'description:\n  "Quoted on the next line: PR #412"'
+yaml_trap_case intact 'description: >-\n  Folded: PR #412 stays text'
+yaml_trap_case intact 'description: issue#412 at 10:30, see https://example.com'
+yaml_trap_case intact 'description: plain text\nargument-hint: "[PR #412]: a number"'
+yaml_trap_case intact 'name: other #412\ndescription: plain text'
+if [ "$failures" -eq "$yaml_trap_before" ]; then
+  printf "  ok    all %s description cases read the way YAML reads them\n" "$yaml_trap_cases"
+fi
+
 # ------------------------------------------------- skill frontmatter & size
 
 fancy_echo "Checking skill frontmatter and size ..."
@@ -259,6 +358,15 @@ for name in $(skill_names); do
 
   [ -n "$fm_name" ] || fail "$md: frontmatter has no name"
   [ -n "$fm_desc" ] || fail "$md: frontmatter has no description"
+
+  desc_trap=$(frontmatter "$md" | description_yaml_trap)
+  if [ -n "$desc_trap" ]; then
+    if is_vendored "$name"; then
+      warn "$md: description $desc_trap (vendored — re-vendor upstream)"
+    else
+      fail "$md: description $desc_trap; reword it or quote the value"
+    fi
+  fi
 
   if [ -n "$fm_name" ] && [ "$fm_name" != "$name" ]; then
     fail "$md: name '$fm_name' does not match directory '$name'"
@@ -992,6 +1100,13 @@ scan_agents() {
       fi
     done
 
+    # Claude Code would route on the cut description while the generated
+    # copies, which take the line verbatim, carry all of it.
+    desc_trap=$(printf '%s\n' "$fm" | description_yaml_trap)
+    if [ -n "$desc_trap" ]; then
+      printf "%s: description %s; reword it\n" "$agent" "$desc_trap"
+    fi
+
     # `model` is Claude Code's: an alias or inherit. gen-cursor-agents resets it
     # to inherit and gen-codex-agents leaves it out, so a full model ID would be
     # pinned on Claude alone and age there unnoticed (ADR 0025).
@@ -1068,7 +1183,7 @@ scan_agents() {
 
 fancy_echo "Self-testing the agent definition check ..."
 
-# Sixteen deliberate violations across three files and a nested directory, at
+# Seventeen deliberate violations across three files and a nested directory, at
 # least one of each kind. If the check stopped firing, a broken definition
 # would pass exactly like a good one — and on Claude Code the commonest break,
 # a skipped preload, is invisible at runtime too.
@@ -1077,10 +1192,10 @@ if [ ! -d "$agents_fixture" ]; then
   fail "$agents_fixture is missing — the agent definition check cannot be self-verified"
 else
   detected=$(scan_agents "$agents_fixture" | wc -l | tr -d ' ')
-  if [ "$detected" -eq 16 ]; then
-    printf "  ok    fixture: all sixteen agent-definition violations detected\n"
+  if [ "$detected" -eq 17 ]; then
+    printf "  ok    fixture: all seventeen agent-definition violations detected\n"
   else
-    fail "agent definition check is broken: fixture yielded $detected of 16 expected detections"
+    fail "agent definition check is broken: fixture yielded $detected of 17 expected detections"
   fi
 fi
 
