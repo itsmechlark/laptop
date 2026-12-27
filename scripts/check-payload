@@ -1223,7 +1223,7 @@ else
       fail "$agent: gen-codex-agents produced no $stem.toml"
   done
   # TOML validity needs a parser; tomllib ships with Python 3.11+, which the
-  # command-policy tests already require. Absent, say so rather than pass.
+  # client policy tests already require. Absent, say so rather than pass.
   if python3 -c 'import tomllib' 2>/dev/null; then
     toml_report=$(python3 -I - "$codex_out" <<'PY'
 import pathlib, sys, tomllib

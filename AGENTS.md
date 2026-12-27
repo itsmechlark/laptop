@@ -23,7 +23,7 @@ Run from the repository root. Install the linters with
 | Lint the scripts | `shellcheck scripts/check-payload scripts/run-trigger-evals scripts/gen-cursor-rules scripts/gen-codex-agents scripts/gen-cursor-agents` (no exclusions) |
 | Compile the eval engine | `python3 -m py_compile scripts/lib/run_eval_local.py` |
 | Verify the payload | `sh scripts/check-payload` |
-| Hook regression tests | `python3 spec/codex_policy_test.py -v` (Python 3.11+ and `jq`) |
+| Client policy tests | `python3 spec/client_policy_test.py -v` (Python 3.11+ and `jq`) |
 | Locale checker tests | `python3 spec/check_locales_test.py -v` (`RUBY=/usr/bin/ruby` for Ruby 2.6) |
 | Feature flag tests | `python3 spec/mac_features_test.py -v` (stubs every installer; safe to run) |
 | Description overlap report | `sh scripts/check-payload --collisions` |
@@ -176,7 +176,7 @@ Both CI jobs enforce these; detail is in
   [Commands](#commands) are clean, and the eval engine byte-compiles.
 - `sh scripts/check-payload` exits zero. Warnings may stand; failures never
   do, payload included.
-- `python3 spec/codex_policy_test.py`, `python3 spec/check_locales_test.py`, and
+- `python3 spec/client_policy_test.py`, `python3 spec/check_locales_test.py`, and
   `python3 spec/mac_features_test.py` pass, and
   `cspell lint --no-progress --dot "**/*"` exits zero.
 - A change to `mac` is run on a fresh macOS VM. Say so plainly when you only

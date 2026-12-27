@@ -220,7 +220,7 @@ target locale file to a temp directory, runs
 `skills/translate-locales/scripts/check-locales`, and asserts the exit code
 and the findings: one case per defect the checker must catch, and cases for
 text that is Latin on purpose (`a la carte`, `(a)` list markers, emails) that
-it must pass. The payload CI job runs them beside the command policy tests.
+it must pass. The payload CI job runs them beside the client policy tests.
 
 ## Feature flag regression tests
 
@@ -233,9 +233,9 @@ cases check which packages, languages, and links each flag selects, that
 before anything changes. They say nothing about whether a real install works.
 The payload CI job runs them.
 
-## Command policy regression tests
+## Client policy regression tests
 
-Run `python3 spec/codex_policy_test.py -v` with Python 3.11 or newer and `jq`.
+Run `python3 spec/client_policy_test.py -v` with Python 3.11 or newer and `jq`.
 The payload CI job runs the same tests separately from `check-payload`.
 They load the tracked Codex template and Cursor hooks and pass synthetic tool
 input through their command hooks. The supplied commands are never executed;

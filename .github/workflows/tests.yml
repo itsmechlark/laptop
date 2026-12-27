@@ -25,8 +25,8 @@ jobs:
         # cannot run here.
         run: python3 -m py_compile scripts/lib/run_eval_local.py
 
-      - name: Test command policy hooks
-        run: python3 spec/codex_policy_test.py -v
+      - name: Test client policy
+        run: python3 spec/client_policy_test.py -v
 
       - name: Test the translate-locales checker
         # Runs on the runner's preinstalled Ruby; no setup action needed.

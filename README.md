@@ -578,7 +578,7 @@ shellcheck mac -e SC2039
 shellcheck scripts/check-payload scripts/gen-cursor-rules \
   scripts/gen-codex-agents scripts/gen-cursor-agents
 sh scripts/check-payload
-python3 spec/codex_policy_test.py -v
+python3 spec/client_policy_test.py -v
 python3 spec/check_locales_test.py -v
 ```
 
@@ -600,13 +600,13 @@ opening backtick or bracket is an indicator, not text. It also fails an
 `autoCompactWindow` in `.claude/settings.json` that Claude Code would silently
 drop.
 
-The command-policy tests require Python 3.11 or newer and `jq`. They feed
+The client policy tests require Python 3.11 or newer and `jq`. They feed
 synthetic commands to the Codex and Cursor hooks without executing those
 commands, checking multiline input, quoted text, and download-to-shell denials.
 Claude's worktree hooks and its `Monitor` guard are tested the same way,
 except that the `WorktreeCreate` hook runs `git` against a throwaway
 repository.
-Run one regression with `python3 spec/codex_policy_test.py
+Run one regression with `python3 spec/client_policy_test.py
 CodexPolicyTest.test_newline_does_not_hide_force_push`.
 
 The locale-checker tests drive the `translate-locales` skill's

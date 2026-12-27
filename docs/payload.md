@@ -32,7 +32,7 @@ scripts/                # verification tooling; each relocates to the repo root 
   run-trigger-evals     # runs spec/trigger-evals; needs a logged-in claude CLI
   lib/run_eval_local.py # trigger-eval engine: drives claude -p against installed skills
 spec/                   # verification tests and fixtures
-  codex_policy_test.py   # offline command-hook regressions (Python 3.11+ and jq)
+  client_policy_test.py  # Claude, Codex, and Cursor policy regressions (Python 3.11+ and jq)
   check_locales_test.py  # translate-locales checker regressions (needs ruby)
   mac_features_test.py   # mac feature-flag regressions; every installer stubbed
   rules-cases.txt       # path -> which rules/ load for it
