@@ -1,6 +1,6 @@
 ---
 name: update-provenance
-description: Reconcile this repo's derived skills and rules with the upstream sources recorded in skills-provenance.json and rules-provenance.json. Detects drift for `adapted` and `spec` sources, shows the upstream delta, and asks per subject which changes to port before bumping the recorded ref. Invoke to check whether derived skills or rules have drifted, after an upstream release, or on "update provenance" / "sync skills" / "sync rules". Optional argument: a single skill or rule name to limit the run to.
+description: Reconcile this repo's derived skills and rules with the upstream sources recorded in skills-provenance.json and rules-provenance.json. Detects drift for `adapted` and `spec` sources, shows the upstream delta, and asks per subject which changes to port before bumping the recorded ref. Invoke to check whether derived skills or rules have drifted, after an upstream release, or on "update provenance" / "sync skills" / "sync rules". Takes an optional argument, a single skill or rule name, to limit the run.
 argument-hint: "[skill-or-rule-name]"
 disable-model-invocation: true
 license: MIT

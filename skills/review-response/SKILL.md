@@ -1,6 +1,6 @@
 ---
 name: review-response
-description: Work through code review feedback you received — collect the comment threads, verify each one against the codebase before implementing it, push back with evidence where a suggestion is wrong, and draft the in-thread replies. Use for "address the feedback on PR #412", "respond to the review comments", "the reviewer says X but I don't think they're right", "how do I push back on this suggestion?", "these review comments contradict each other", "what is this comment even asking for?", "the reviewer replied to my reply", "what's still open on this PR?", or before implementing a suggestion you haven't checked. Not for judging someone else's change.
+description: Work through code review feedback you received — collect the comment threads, verify each one against the codebase before implementing it, push back with evidence where a suggestion is wrong, and draft the in-thread replies. Use for "address the feedback on PR 412", "respond to the review comments", "the reviewer says X but I don't think they're right", "how do I push back on this suggestion?", "these review comments contradict each other", "what is this comment even asking for?", "the reviewer replied to my reply", "what's still open on this PR?", or before implementing a suggestion you haven't checked. Not for judging someone else's change.
 argument-hint: "[PR URL or number, or the review feedback itself]"
 ---
 
