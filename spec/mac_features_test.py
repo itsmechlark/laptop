@@ -22,7 +22,7 @@ FEATURES = (
 
 # What each feature leaves behind: Brewfile entries, asdf plugins, paths in HOME.
 FOOTPRINT = {
-    "claude": ['cask "claude-code"', ".claude", ".mcp.json"],
+    "claude": ['cask "claude-code@latest"', ".claude", ".mcp.json"],
     "codex": ['cask "codex"', ".codex"],
     "cursor": [".cursor"],
     "ruby": ["asdf:ruby"],
@@ -158,7 +158,7 @@ class MacFeaturesTest(unittest.TestCase):
         self.run_ok()
         brewfile = self.read(self.brewfile_path)
         for package in (
-            "git", "claude-code", "codex", "elixir-ls", "postgresql@17", "valkey",
+            "git", "claude-code@latest", "codex", "elixir-ls", "postgresql@17", "valkey",
             "atlassian/acli/acli", "1password-cli", "gpg-suite-no-mail",
         ):
             self.assertIn(f'"{package}"', brewfile)
@@ -214,7 +214,7 @@ class MacFeaturesTest(unittest.TestCase):
             with self.subTest(args=args):
                 self.run_ok(*args)
                 brewfile = self.read(self.brewfile_path)
-                self.assertIn('cask "claude-code"', brewfile)
+                self.assertIn('cask "claude-code@latest"', brewfile)
                 self.assertNotIn('cask "codex"', brewfile)
 
     def test_context_map_links_only_into_enabled_clients(self):

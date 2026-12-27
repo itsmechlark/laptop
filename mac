@@ -340,7 +340,7 @@ EOF
     printf '\ncask "1password-cli"\n'
   fi
   if feature_enabled claude; then
-    printf '\ncask "claude-code"\n'
+    printf '\ncask "claude-code@latest"\n'
   fi
   if feature_enabled codex; then
     printf '\ncask "codex"\n'
