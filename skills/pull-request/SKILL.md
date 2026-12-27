@@ -8,7 +8,7 @@ argument-hint: "[optional note or context for the PR]"
 
 Turn a branch into a pull request a reviewer can act on: read the whole branch for the *why*, title it the way its lead commit reads, and write a description that explains the decision instead of narrating the diff.
 
-Note to fold in: `$1` — context for the description ("the flag defaults off", "builds on #1234"), never the literal title. A slice label or spec name in it stays out of the PR text.
+Note to fold in: `$ARGUMENTS` — context for the description ("the flag defaults off", "builds on #1234"), never the literal title. A slice label or spec name in it stays out of the PR text.
 
 **Don't open or update a PR unless explicitly asked.** Drafting a title and description for review is fine; creating or editing a PR publishes to the remote, so wait to be told — as with commits and pushes. A one-time approval covers that instance only.
 

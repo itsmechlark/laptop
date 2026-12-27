@@ -30,7 +30,7 @@ Turn a reviewer's comments into verified changes and honest replies: collect eve
 
 ### 1. Collect every item
 
-`$1` is the review target — a PR URL, a number, or the feedback pasted in directly. If nothing was supplied, ask which review; don't guess from the branch.
+Review target: `$ARGUMENTS` — a PR URL, a number, or the feedback pasted in directly. If nothing was supplied, ask which review; don't guess from the branch.
 
 Get the whole set before acting on any of it, and collect **threads**, not comments. A review is a conversation with state, and four things decide whether an item needs anything from you:
 

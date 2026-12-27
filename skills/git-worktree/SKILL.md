@@ -106,14 +106,15 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
    ```sh
    wt=<worktree-abs-path>
    main="$(dirname "$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir)")"
-   link() {   # $1: repo-relative path; a directory keeps its trailing slash
-     rel="${1%/}"
-     case "$rel" in ""|/*|..|../*|*/..|*/../*) return 0 ;; esac   # stay inside the repo
-     [ -e "$main/$rel" ] || [ -L "$main/$rel" ] || return 0
-     [ -e "$wt/$rel" ] && [ ! -L "$wt/$rel" ] && return 0         # never clobber a real path
-     git -C "$wt" check-ignore -q "$1" || return 0                # ignored on this branch too
-     mkdir -p "$wt/$(dirname "$rel")"
-     ln -sfn "$main/$rel" "$wt/$rel"
+   link() {   # repo-relative paths; a directory keeps its trailing slash
+     for item in "$@"; do
+       rel="${item%/}"
+       case "$rel" in ""|/*|..|../*|*/..|*/../*) continue ;; esac   # stay inside the repo
+       [ -e "$main/$rel" ] || [ -L "$main/$rel" ] || continue
+       [ -e "$wt/$rel" ] && [ ! -L "$wt/$rel" ] && continue         # never clobber a real path
+       git -C "$wt" check-ignore -q "$item" || continue             # ignored on this branch too
+       mkdir -p "$wt/$(dirname "$rel")" && ln -sfn "$main/$rel" "$wt/$rel"
+     done
    }
    git -C "$main" ls-files --others --ignored --exclude-standard --directory |
    while IFS= read -r entry; do
@@ -131,7 +132,7 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
    ```
    `--directory` collapses a wholly-ignored directory to one entry, so git never walks `node_modules` and an ignored `.claude/skills/` links as one directory. The allowlist keeps dependency and build directories out on purpose — a linked `node_modules` would break the worktree's own install in step 4.
 
-   **Keep the trailing slash when you check a directory.** The worktree doesn't have the directory yet, and git reads a nonexistent path as a file, so a dir-only pattern like `.claude/skills/` matches `.claude/skills/` and not `.claude/skills`. Passing `"$1"`, not `"$rel"`, to `check-ignore` is what makes the gate pass for a directory.
+   **Keep the trailing slash when you check a directory.** The worktree doesn't have the directory yet, and git reads a nonexistent path as a file, so a dir-only pattern like `.claude/skills/` matches `.claude/skills/` and not `.claude/skills`. Passing `"$item"`, not `"$rel"`, to `check-ignore` is what makes the gate pass for a directory.
 
    A symlink shares one source of truth, so linking is the default for `.env` files too. **Copy** instead when the worktree needs to diverge (e.g. an `.env` with its own port or database).
 

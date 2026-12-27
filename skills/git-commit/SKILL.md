@@ -8,7 +8,7 @@ argument-hint: "[optional note or context to fold into the message]"
 
 Turn a working tree into commits a future reader can follow: read the diff for the *why*, group it into changes that each stand on their own, stage each group precisely, and write a message that explains the decision rather than restating the code.
 
-Note to fold in: `$1` — context for the grouping and the message ("addressing review feedback", "flag the migration"), never the literal commit message.
+Note to fold in: `$ARGUMENTS` — context for the grouping and the message ("addressing review feedback", "flag the migration"), never the literal commit message.
 
 **Never commit or push unless explicitly told to.** If a task seems to call for a commit or push but you haven't been explicitly asked, ask first. A one-time approval covers only that instance — it doesn't grant standing permission.
 

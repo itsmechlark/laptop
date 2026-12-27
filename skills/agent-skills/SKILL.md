@@ -291,6 +291,12 @@ it. 500 lines is the hard ceiling for `SKILL.md`.
   contradicts it — the agent follows whichever it happens to load. Nothing
   detects this: the link is intact and both files are individually coherent. When
   you edit a rule, edit every file that states it, in the same pass.
+- **Take input through `$ARGUMENTS`, never a numbered placeholder.** Claude Code
+  replaces a dollar sign followed by a digit anywhere in the body, code blocks
+  included, and counts from zero, so "the first argument" written with a one is
+  the second word, and an awk field in an example gets overwritten. The backslash
+  escape works there alone; other hosts show it to the model as written. In shell
+  examples, use `"$@"` or a named variable, or move the snippet to `scripts/`.
 - **Never bundle credentials or secrets**, and don't write paths that only exist
   on your machine — skills are meant to travel.
 - **For independently distributed skills, avoid naming a sibling that may not be

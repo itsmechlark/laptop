@@ -194,7 +194,7 @@ These need nothing but a shell. Run from the rules directory:
 ```sh
 for f in *.md; do
   head -1 "$f" | grep -q '^---$' || echo "NO FRONTMATTER  $f"
-  wc -c < "$f" | awk -v f="$f" '$1 > 12000 { print "OVER 12KB      ", f }'
+  [ "$(wc -c < "$f")" -le 12000 ] || echo "OVER 12KB       $f"
 done
 ```
 

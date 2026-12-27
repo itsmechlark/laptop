@@ -65,7 +65,7 @@ For each `adapted` / `spec` source in scope:
   `ref`:
 
   ```sh
-  git ls-remote <url> HEAD | awk '{print $1}'
+  git ls-remote <url> HEAD | cut -f1
   ```
 
   Equal to `ref` → up to date, nothing to do. Different → drift; continue to

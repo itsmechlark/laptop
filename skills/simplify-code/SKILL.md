@@ -8,7 +8,7 @@ argument-hint: "[file, function, or fixed point (branch/tag/SHA) to simplify sin
 
 Make code easier to read and cheaper to run and change, while it keeps doing exactly what it did. Survey it through five lenses, then apply what holds up in small steps. Every edit is a refactor in the strict sense: behavior in, same behavior out, and a test run that says so.
 
-Target: `$1` — empty means uncommitted work.
+Target: `$ARGUMENTS` — empty means uncommitted work.
 
 Code is easiest to simplify from outside the context that wrote it. When you just wrote the target yourself, dispatch the `simplifier` subagent where the client has it, and wait for it before touching the tree again; otherwise follow this skill in place.
 
@@ -42,8 +42,8 @@ Code is easiest to simplify from outside the context that wrote it. When you jus
 
 Resolve what's in scope before reading code, and say what you resolved:
 
-- **A file or function in `$1`** — that is the whole scope, changed or not. The user asked for it.
-- **A fixed point in `$1`** — everything since the merge-base, committed or not: `git diff "$(git merge-base <ref> HEAD)" --name-status` plus `git ls-files --others --exclude-standard`. A `<ref>...HEAD` range reads commits only and misses the work on top of them.
+- **A file or function as the target** — that is the whole scope, changed or not. The user asked for it.
+- **A fixed point as the target** — everything since the merge-base, committed or not: `git diff "$(git merge-base <ref> HEAD)" --name-status` plus `git ls-files --others --exclude-standard`. A `<ref>...HEAD` range reads commits only and misses the work on top of them.
 - **Nothing** — uncommitted work: `git diff HEAD --name-status` *plus* `git status --porcelain`, because a new file never `git add`ed shows up in no diff.
 
 For the last two, simplify the changed hunks and what they directly touch, not the rest of each file. An empty set is a stop: ask what to simplify rather than widening to the whole file or the repo.
