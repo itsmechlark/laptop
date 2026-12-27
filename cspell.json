@@ -159,6 +159,7 @@
         "pluralizer",
         "plutil",
         "pnpmfile",
+        "pooler",
         "poppler",
         "poteto",
         "poweroff",
@@ -202,6 +203,7 @@
         "softwareupdate",
         "stackprof",
         "standups",
+        "subrequests",
         "subshell",
         "subshells",
         "superproject",
@@ -256,6 +258,7 @@
         "worklog",
         "worktree",
         "worktrees",
+        "xact",
         "xcstrings",
         "xhigh",
         "xstugo"

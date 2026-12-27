@@ -1,8 +1,8 @@
-# Boundaries: service contracts and configuration
+# Boundaries: service contracts, isolation, and configuration
 
-Read this when the map lists a service-to-service contract, or configuration
-and environment. For both, the changed repository can't tell you who reaches
-the code or what it receives, so read what decides that before hunting.
+Read this when the map lists service contracts and isolation, or configuration
+and environment. For all of them, the changed repository can't tell you who
+reaches the code or what it receives, so read what decides that before hunting.
 
 ## Read past the repository
 
@@ -33,18 +33,55 @@ Read the infrastructure from its code, never from the live system. `kubectl`, a
 cloud CLI, or `terraform plan` against a shared environment crosses the same
 line as any probe there.
 
-## Hunt: service-to-service contracts
+## Hunt: service contracts
 
-- An internal caller trusted for its network position alone
-- A shared credential, so "only service X calls this" holds nowhere
 - A deploy-order break: a new enum value, required field, or renamed param the
   other side rejects or silently drops until both have shipped to every cluster
   and region — and what the caller's retry ceiling does with the rejection
 - A stale value the producer repeats on every later call, such as an expired
   presigned URL
 - Nulls and absent fields the producer really sends
-- A synchronous call to a slow dependency that ties up both sides' workers
 - Tests stubbing a payload shape the producer never emits
+
+## Hunt: service isolation
+
+Ask what one service, environment, or tenant can read, change, or exhaust that
+belongs to another. The answer is in the credentials and the deployment, not the
+code's intent.
+
+It's a finding when this change creates, widens, or newly relies on the sharing
+and you can name what crosses: whose data, or whose outage. Sharing that was
+already there is context for rating the other findings, not one of its own.
+
+**Access**
+
+- An internal caller trusted for its network position alone, or for an identity
+  header (`X-Internal`, `X-User-Id`) that anyone who reaches the route can set
+- A service that reads or writes another's tables, bucket, or cache directly, so
+  the owner's checks never run and its schema can't change safely
+- One database role, API key, or IAM role shared by several services, or wider
+  than what this one does, so "only service X calls this" holds nowhere and a
+  compromise of the least protected reaches everything
+- A preview, staging, or CI environment bound to production's database, bucket,
+  queue, secrets, or upstream services, including a database branch that copies
+  production's data
+- Keys, topics, or paths in a shared cache, queue, or bucket with no service,
+  environment, or tenant prefix
+- An internal or admin route served by the public process, or a second public
+  hostname for the same service (a `workers.dev` or preview URL) that skips the
+  gateway holding the auth check
+- A query missing its tenant filter where nothing beneath it (a default scope,
+  row-level security) would catch the omission, or a tenant set as session state
+  that a pooled connection carries to the next request
+
+**Failure and load**
+
+- A slow or optional dependency called inline with no timeout or fallback, so it
+  ties up both sides' workers and its outage becomes this service's
+- One pool, queue, or quota shared by critical and bulk work, or by every tenant,
+  with no cap per tenant
+- A health check that fails when a shared dependency does, restarting every
+  instance at once
 
 ## Hunt: configuration and environment
 
