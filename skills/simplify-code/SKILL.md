@@ -43,7 +43,7 @@ Code is easiest to simplify from outside the context that wrote it. When you jus
 Resolve what's in scope before reading code, and say what you resolved:
 
 - **A file or function as the target** — that is the whole scope, changed or not. The user asked for it.
-- **A fixed point as the target** — everything since the merge-base, committed or not: `git diff "$(git merge-base <ref> HEAD)" --name-status` plus `git ls-files --others --exclude-standard`. A `<ref>...HEAD` range reads commits only and misses the work on top of them.
+- **A fixed point as the target** — everything since the merge-base, committed or not: `git diff "$(git merge-base <ref> HEAD)" --name-status` plus `git status --porcelain --untracked-files=all` for new files. A `<ref>...HEAD` range reads commits only and misses the work on top of them.
 - **Nothing** — uncommitted work: `git diff HEAD --name-status` *plus* `git status --porcelain`, because a new file never `git add`ed shows up in no diff.
 
 For the last two, simplify the changed hunks and what they directly touch, not the rest of each file. An empty set is a stop: ask what to simplify rather than widening to the whole file or the repo.
