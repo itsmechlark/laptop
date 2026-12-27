@@ -560,7 +560,7 @@ class ClaudeMonitorGuardTest(ClaudeHooksCase):
         self.assertIsNone(self.arm("a"))
         state = Path(self.tmp.name) / "claude-monitor-guard"
         (record,) = state.iterdir()
-        record.with_name(record.name + ".lock").mkdir()
+        record.with_name(record.name + ".lock").touch()
         self.assertEqual(self.arm("a"), "deny")
         self.assertFalse(record.with_name(record.name + ".lock").exists())
 
