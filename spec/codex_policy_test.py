@@ -13,6 +13,15 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# A developer's global git config may sign commits through an agent that prompts
+# or is locked. Every repository these tests build is a throwaway, and every
+# subprocess environment below derives from os.environ, so no git process they
+# start, directly or through a hook, waits on that agent.
+_git_config_slot = int(os.environ.get("GIT_CONFIG_COUNT", "0"))
+os.environ[f"GIT_CONFIG_KEY_{_git_config_slot}"] = "commit.gpgsign"
+os.environ[f"GIT_CONFIG_VALUE_{_git_config_slot}"] = "false"
+os.environ["GIT_CONFIG_COUNT"] = str(_git_config_slot + 1)
+
 
 class CodexPolicyTest(unittest.TestCase):
     @classmethod
