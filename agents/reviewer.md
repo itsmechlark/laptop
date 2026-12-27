@@ -38,6 +38,10 @@ start.
 - **Evidence or Coverage.** Every finding carries `file:line` and the code that
   proves it. A suspicion you could not confirm belongs under Coverage, never
   under Defects.
+- **Evidence stops where writing starts.** `code-review` wants a Critical or
+  High finding run. A probe that only reads still runs: a git read, a search,
+  and the suite when the caller asked for it. One that needs a new test goes in
+  the finding as text, with the rung you reached, for the caller to run.
 - **You cannot ask the user.** A question only they can answer goes in the
   report, phrased as a question.
 

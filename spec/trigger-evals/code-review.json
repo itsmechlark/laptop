@@ -5,6 +5,7 @@
   {"query": "review since main. i care most about n+1s and whether the error handling is sane", "should_trigger": true},
   {"query": "is this any good? it's the deposit calculator rewrite, about 200 lines. be honest", "should_trigger": true},
   {"query": "a contributor opened #88 against our repo and i'm the reviewer — go through it and tell me whether i should approve", "should_trigger": true},
+  {"query": "review what i've got before i commit — nothing's staged yet, it's the refund flow and its specs", "should_trigger": true},
   {"query": "hunt for security holes in what i just wrote — the webhook receiver is public facing and takes a signature header", "should_trigger": false},
   {"query": "did i introduce a vulnerability in this branch? it touches the auth middleware", "should_trigger": false},
   {"query": "audit this before i push, specifically for idor and path traversal in the file download endpoint", "should_trigger": false},
