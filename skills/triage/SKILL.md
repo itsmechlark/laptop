@@ -1,7 +1,7 @@
 ---
 name: triage
-description: Move issues and external PRs through a triage state machine — categorize, check for prior art, verify the claim, sharpen what's underspecified, and write agent-ready briefs. Works against GitHub (gh) or Jira (Atlassian MCP, falling back to acli). Use when asked to triage an issue or PR, work through the backlog, decide what needs attention, or turn a report into something an agent can pick up.
-argument-hint: "[item reference or request — e.g. '#42', 'HDR-1234', 'what needs my attention?']"
+description: Move issues and external PRs through a triage state machine — categorize, check for prior art, verify the claim, sharpen what's underspecified, and write agent-ready briefs. Works against GitHub (gh) or Jira (Atlassian MCP, falling back to acli), and starts from an error-tracker link (Bugsnag, Sentry) too. Use when asked to triage an issue, PR, or production error, work through the backlog, decide what needs attention, or turn a report into something an agent can pick up.
+argument-hint: "[item reference or request — e.g. '#42', 'HDR-1234', a Bugsnag link, 'what needs my attention?']"
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Move items that already exist on an issue tracker through a small state machine. Triage produces a **decision** — and, when the decision is "someone should build this", a brief precise enough to work from cold, days later.
 
-What to work: `$ARGUMENTS`. A bare `#42` resolves against the repository's tracker; a `PROJ-1234`-shaped key resolves against Jira; plain language picks an entry point below. Nothing at all means survey the queue.
+What to work: `$ARGUMENTS`. A bare `#42` resolves against the repository's tracker; a `PROJ-1234`-shaped key resolves against Jira; an error-tracker link is worked through [ERROR-TRACKER.md](references/ERROR-TRACKER.md); plain language picks an entry point below. Nothing at all means survey the queue.
 
 **An external PR is an issue with attached code** — same roles, same states, same machine. Deltas are marked *for a PR* throughout.
 
@@ -18,10 +18,11 @@ What to work: `$ARGUMENTS`. A bare `#42` resolves against the repository's track
 ## When to use this skill
 
 - Working an issue or an external PR that already exists on a tracker
+- Working a production error from its Bugsnag or Sentry link: whether it is already tracked, who is affected, and whether it needs a ticket
 - Surveying the queue — what is untriaged, what is stalled, what an agent could take unattended
 - Turning a vague report into an agent-ready brief with acceptance criteria that can fail
 - Recording a rejected enhancement so the same idea isn't re-litigated in six months
-- Not for filing a *fresh* bug from an error message or stack trace: that is a dedupe-and-create job against the tracker, and where the environment ships a plugin skill for it (an Atlassian bundle usually does), that skill owns the path
+- Not for filing a *fresh* bug from a pasted error message or stack trace with no error-tracker entry behind it: that is a dedupe-and-create job against the tracker, and where the environment ships a plugin skill for it (an Atlassian bundle usually does), that skill owns the path
 - Not for an enhancement that turns out to be an epic — `slice` cuts it, then triage the slices
 - Not for putting a whole agreed slice list onto the tracker for the first time — creating a set is an outward-facing write the user authorizes with the count in front of them, and triage works the items afterwards
 - Not for judging the code in an external PR beyond "does it do what it claims" — that's `code-review`
@@ -41,6 +42,7 @@ Switch to `acli` when the Atlassian MCP tools are missing, return an authorizati
 | --- | --- |
 | Read an item with its comments | `acli jira workitem view PROJ-1 --fields summary,description,status,issuetype,labels,comment --json` |
 | Search (JQL, closed items included) | `acli jira workitem search --jql '<JQL>' --fields key,summary,status,issuetype --json --paginate` |
+| Create an item (from an error group) | `acli jira workitem create --project PROJ --type Bug --summary "<title>" --description-file <file>`, plus `--parent <epic>` when there is one |
 | Comment | `acli jira workitem comment create --key PROJ-1 --body-file <file>` |
 | Move to a status | `acli jira workitem transition --key PROJ-1 --status "<status>" --yes` |
 | Add or remove a label | `acli jira workitem edit --key PROJ-1 --labels <l>` / `--remove-labels <l>` |
@@ -99,6 +101,7 @@ The maintainer invokes `/triage` and says what they want in plain language — i
 | --- | --- |
 | "What needs my attention?" | Survey the queue — the five buckets below |
 | "Let's look at #42" / "HDR-1234" | Run the workflow on one item |
+| A Bugsnag or Sentry link | Run the workflow on the error group, through [ERROR-TRACKER.md](references/ERROR-TRACKER.md) |
 | "Move #42 to ready-for-agent" | Quick override |
 | "What's ready for agents?" | List `ready-for-agent`, ordered by each brief's `Impact` line |
 
@@ -207,6 +210,7 @@ Everything settled during verification and sharpening goes under "established" �
 Read these as needed for the item in hand, not all upfront.
 
 - [QUEUE.md](references/QUEUE.md) — the five buckets, staleness, aging briefs, PR filtering, and ordering
+- [ERROR-TRACKER.md](references/ERROR-TRACKER.md) — starting from a production error: reading its events, finding an existing ticket, listing who is affected, and linking the two
 - [VERIFY.md](references/VERIFY.md) — the verification tiers, running an untrusted diff safely, UI reproduction, and what each tier permits
 - [AGENT-BRIEF.md](references/AGENT-BRIEF.md) — writing briefs that survive a changing codebase
 - [OUT-OF-SCOPE.md](references/OUT-OF-SCOPE.md) — the `.out-of-scope/` rejection knowledge base
