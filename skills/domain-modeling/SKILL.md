@@ -106,6 +106,7 @@ Settling vocabulary regularly exposes work this skill doesn't do. Hand it over r
 
 - A module boundary that turns out to be wrong — a secret sitting behind the wrong interface — goes to `codebase-design` to place the seam.
 - Renaming code to match a settled term is behavior-preserving work under the existing suite; it needs no skill loaded. Only where the identifier has no coverage does it go to `tdd` first, to characterize the behavior before the rename disturbs it.
+- A trust boundary — who may call this, or what must hold between tenants — goes to `security-model`, which asks the owner before writing anything down.
 - A feature the discussion reveals needs a full specification before anyone implements it goes to `draft-spec`.
 
 Leaving with a sharper glossary and a named next step is a complete outcome.

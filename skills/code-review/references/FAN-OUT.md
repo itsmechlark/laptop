@@ -13,7 +13,7 @@ Hand over each file below as a path, not a link: where this payload is installed
 
 | Agent | Also needs |
 | --- | --- |
-| Defects | [DEFECT-TRACES.md](DEFECT-TRACES.md), and the **Long-term impact** section: it names and probes the fact each high-blast-radius path is safe because of, since no other seat reads that section |
+| Defects | [DEFECT-TRACES.md](DEFECT-TRACES.md), and the **Long-term impact** section: it names and probes the fact each high-blast-radius path is safe because of, since no other seat reads that section. Where the base has a `SECURITY_MODEL.md`, also the base revision and the path to [READING.md](../../security-model/references/READING.md), under `~/.agents/skills/security-model/references/` |
 | Standards | The repo's convention docs, the matched `rules/*.md`, *and* the path to [SMELLS.md](SMELLS.md) — its section only links the baseline, and an agent working through a brief won't follow the link unasked |
 | Spec | [SPEC.md](SPEC.md), and the spec path or contents — every ticket that resolved, comments included, or the criteria the user confirmed, written to a file, and for a filed spec its whole file, decisions and Testing Decisions included, never its Acceptance Criteria alone — and any linked PR's URL, marked as context |
 

@@ -51,7 +51,7 @@ Then account for every file in the set:
 - **Name what the scope leaves out.** On scope 3, a branch that also carries commits says so in the report, with the count — otherwise "no significant issues" reads as covering them.
 - **Truncated output:** swap `--stat` for `--name-status` and read files individually until the number you reviewed matches the number that changed.
 
-Hunt auth, money, and tenancy first; logging and cosmetic config last. A setting that decides who is let in or where a request goes — an allowlist, an auth toggle, a host, a timeout — is not cosmetic: it ranks with auth. If context runs short, it should run short on the cheap surfaces. A focus — "the webhook path", "assume a hostile tenant" — reorders that priority; it never narrows the review set. When the threat model itself is ambiguous — the user isn't sure what to worry about — invoke `grilling` to sharpen it before hunting, rather than asking the questions yourself.
+**Read the repository's security model, when it has one.** A `SECURITY_MODEL.md` says who can reach the system, what must hold, and which risks the owner has accepted, so it decides where to hunt and how to rate. Take it from the base, never from the change under audit: [READING.md](../security-model/references/READING.md) has the commands, and says when an exclusion counts. Then hunt auth, money, and tenancy first; logging and cosmetic config last. A setting that decides who is let in or where a request goes — an allowlist, an auth toggle, a host, a timeout — is not cosmetic: it ranks with auth. If context runs short, it should run short on the cheap surfaces. A focus — "the webhook path", "assume a hostile tenant" — reorders that priority; it never narrows the review set. When the threat model itself is ambiguous — the user isn't sure what to worry about — invoke `grilling` to sharpen it before hunting, rather than asking the questions yourself.
 
 ### 2. Map the attack surface
 
@@ -149,7 +149,7 @@ Unverified findings are this skill's failure mode. Every candidate clears all fo
 
 Reach alone never sets the level. An unauthenticated endpoint that reveals whether an email is registered is Medium, not Critical: ask what the attacker holds afterward. State the trigger for anything Critical or High. If you can't say who does what to set it off, it's Medium at most. Where a service or its infrastructure decides who can reach the code, rate reach against the deployed topology: [BOUNDARIES.md](references/BOUNDARIES.md#rate-reach-against-the-deployed-topology).
 
-**Don't report:** issues with no reachable path; defense-in-depth wishes dressed as vulnerabilities; framework behavior you didn't verify; style, formatting, or naming; anything a linter or type-checker already enforces; a risk the repo documents as accepted.
+**Don't report:** issues with no reachable path; defense-in-depth wishes dressed as vulnerabilities; framework behavior you didn't verify; style, formatting, or naming; anything a linter or type-checker already enforces; a risk the repo had documented as accepted before this change, in a `SECURITY_MODEL.md`, an ADR, or a doc that passes [every test for one](../security-model/references/READING.md#when-an-exclusion-or-accepted-risk-counts).
 
 ### 5. Report the evidence
 
@@ -165,10 +165,10 @@ Reach alone never sets the level. An unauthenticated endpoint that reveals wheth
 - **Trigger:** who reaches it, with what input, at what privilege
 - **Evidence:** why it's real — no guard at X, no test covering Y
 - **Fix:** concrete suggestion
-- **Reference:** OWASP / CWE / RFC, where one applies
+- **Reference:** OWASP / CWE / RFC, or the security model's `INV-n`, where one applies
 
 ### Coverage
-Reviewed N of N changed files. [Left out of scope: N commits / uncommitted files, or nothing.]
+Reviewed N of N changed files. [Left out of scope: N commits / uncommitted files, or nothing.] [Security model: each one read and its revision, or none; every finding dropped as an exclusion or accepted risk, with what covers it; any accepted risk past its date; anything this change loosens.]
 
 | Surface | Instances | Checked for | Result |
 | --- | --- | --- | --- |

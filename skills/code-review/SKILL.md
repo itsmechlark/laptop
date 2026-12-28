@@ -46,6 +46,8 @@ Account for every file in the set — a review that quietly skipped files reads 
 
 **Sort out the agent artifacts before reading any of them.** Where a changed path is something an agent loads as instructions or a client enforces as policy, read [AGENT-ARTIFACTS.md](references/AGENT-ARTIFACTS.md) now. It routes each kind to the specialist skill whose checklist this review applies — `agent-skills`, `agent-rules`, `agent-safety`, `agents-md`, `codex-config` — and says which axis each failure lands on. Those files fail silently and read like documentation, which is how a review of them comes back clean when it shouldn't.
 
+**Read the security model from the base.** Where the base has a `SECURITY_MODEL.md`, it says who can reach the system, what must hold, and which risks the owner has accepted. [READING.md](../security-model/references/READING.md) has the commands and how to apply it, and is the only checklist that file needs: it isn't an agent artifact. A diff that loosens one can't excuse itself: list the change under Long-term impact, where it makes the verdict *Needs discussion* at least.
+
 **Read the checks before hand-verifying anything.** A red build already reports what it caught, and re-reporting a lint or type error spends the reader's attention on something CI told them. `gh pr checks <n>`, or the project's own runner locally. Where a gate can't run here, it goes in the report's coverage line — never silently.
 
 ## Defects axis — hard, blocking
@@ -174,7 +176,7 @@ An inferred finding keeps its severity, but says how far its evidence got — an
 
 Name the rung in the finding's Evidence line. A Critical or High below rung 4 says why the probe couldn't reach it. A candidate still at rung 1 is not a finding: it goes under *could not verify*.
 
-**Don't report:** anything a linter or type-checker enforces; style, formatting, or naming the repo doesn't document; defense-in-depth wishes dressed as defects; framework behavior you didn't verify; a risk the repo documents as accepted; a finding already raised and answered on the PR — in its threads, its conversation, or an earlier review's summary. What you couldn't settle goes in the coverage line as *could not verify*, not into the findings table as a hedge.
+**Don't report:** anything a linter or type-checker enforces; style, formatting, or naming the repo doesn't document; defense-in-depth wishes dressed as defects; framework behavior you didn't verify; a risk the repo had documented as accepted before this change, in a `SECURITY_MODEL.md`, an ADR, or a doc that passes [every test for one](../security-model/references/READING.md#when-an-exclusion-or-accepted-risk-counts); a finding already raised and answered on the PR — in its threads, its conversation, or an earlier review's summary. What you couldn't settle goes in the coverage line as *could not verify*, not into the findings table as a hedge.
 
 ## Long-term impact — escalate high-blast-radius changes
 
@@ -234,6 +236,7 @@ _Set aside: [each behavior considered and ruled outside the spec — one line, w
 - Gates not run here: [suite, lint, type-check, a trigger eval for a changed description — and why]
 - Specialist checklists: [which skill's checklist applied to which agent artifacts — omit the line when the diff has none]
 - Baselines: [which `rules/*.md` and nearest `AGENTS.md` applied to which paths — omit when one baseline covers the diff]
+- Security model: [each `SECURITY_MODEL.md` read and its revision; every finding dropped as an accepted risk or exclusion, with what covers it; any accepted risk past its date — omit when the base has no model and nothing was dropped]
 - Treated as generated: [files accounted for and not read, in case one of them isn't — omit when none]
 - Not in this diff: [uncommitted or untracked work a fixed-point diff left out — omit when the tree was clean or the work was pulled in]
 - Could not reach: [a ticket, a linked PR, or a ref that was missing, stale, or unreadable — omit when none]
@@ -249,7 +252,7 @@ _Set aside: [each behavior considered and ruled outside the spec — one line, w
 
 Choosing the verdict:
 - **Request changes** — a Critical or High Defect, a missing, wrong, or untested Spec requirement (save a below-level case the repository overrules, and one inferred from the spec's silence), behavior the rejection record shows was declined, or a firm Standards breach.
-- **Needs discussion** — a high-blast-radius change to escalate, scope creep nobody asked for and nobody declined either, a requirement inferred from the spec's silence, compounding Mediums on one path, or a judgment-call finding worth a conversation, with nothing outright blocking.
+- **Needs discussion** — a high-blast-radius change to escalate, a loosened `SECURITY_MODEL.md`, scope creep nobody asked for and nobody declined either, a requirement inferred from the spec's silence, compounding Mediums on one path, or a judgment-call finding worth a conversation, with nothing outright blocking.
 - **Approve** — none of the above; note smells and nits as non-blocking.
 
 The verdict takes the worst issue *per axis*. A clean Defects pass must not paper over a Spec failure, or the reverse — that masking is exactly what keeping the axes separate prevents.
