@@ -18,5 +18,7 @@
   {"query": "fix the NoMethodError on the availability endpoint, no idea what is causing it", "should_trigger": true},
   {"query": "write a benchmark suite for the availability endpoint we can run in CI", "should_trigger": false},
   {"query": "app/models/reservation.rb is 800 lines and everything touches it. help me restructure it", "should_trigger": false},
-  {"query": "root cause analysis is done — the diff gate skips the field entirely. file it in lore with the anchors", "should_trigger": false}
+  {"query": "root cause analysis is done — the diff gate skips the field entirely. file it in lore with the anchors", "should_trigger": false},
+  {"query": "CI is failing on PR #388, figure out what broke and get it fixed", "should_trigger": false},
+  {"query": "the main branch build has been red since this morning, find out why", "should_trigger": true}
 ]

@@ -18,5 +18,9 @@
   {"query": "i need to revert the commit that broke the availability cache, it's somewhere in last week's merges", "should_trigger": false},
   {"query": "push this branch to origin", "should_trigger": false},
   {"query": "add a changelog entry for the deposit refund fix", "should_trigger": false},
-  {"query": "who last touched app/models/reservation.rb and why", "should_trigger": false}
+  {"query": "who last touched app/models/reservation.rb and why", "should_trigger": false},
+  {"query": "update PR 412 from develop and sort out whatever conflicts come up", "should_trigger": false},
+  {"query": "CI is failing on PR #388, figure out what broke and get it fixed", "should_trigger": false},
+  {"query": "my pull request says it can't be merged automatically because of conflicts with the base, fix that", "should_trigger": false},
+  {"query": "the main branch build has been red since this morning, find out why", "should_trigger": false}
 ]

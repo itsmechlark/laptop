@@ -1,14 +1,14 @@
 ---
 name: pull-request
-description: Write and open a pull request — its title and description. Use when opening, drafting, or editing a PR, or composing a PR title/description. Covers the workflow (understand → title → description → self-check → open → report), voice and tone, the Conventional Commits title, the Reasoning/Summary body template, the significance filter that keeps Summary from listing every change, behavior-change tables, testing as test-code coverage rather than test runs, risks/rollout, and optional issue links.
-argument-hint: "[optional note or context for the PR]"
+description: Write and open a pull request — its title and description — and keep an open one mergeable. Use when opening, drafting, or editing a PR, or composing a PR title/description, and for upkeep on an existing PR — "update PR 412 from develop", "my PR has conflicts", "CI is failing on this PR, fix it". Covers the workflow (understand → title → description → self-check → open → report), voice and tone, the Conventional Commits title, the Reasoning/Summary body template, the significance filter that keeps Summary from listing every change, behavior-change tables, testing as test-code coverage rather than test runs, risks/rollout, and optional issue links.
+argument-hint: "[optional note or context for the PR, or the PR to update or fix]"
 ---
 
 # Pull requests
 
 Turn a branch into a pull request a reviewer can act on: read the whole branch for the *why*, title it the way its lead commit reads, and write a description that explains the decision instead of narrating the diff.
 
-Note to fold in: `$ARGUMENTS` — context for the description ("the flag defaults off", "builds on #1234"), never the literal title. A slice label or spec name in it stays out of the PR text.
+Note to fold in: `$ARGUMENTS` — context for the description ("the flag defaults off", "builds on #1234"), never the literal title. When it asks to update an open PR from its base or fix its checks, go straight to [step 8](#8-keep-an-open-pr-mergeable). A slice label or spec name in it stays out of the PR text.
 
 **Don't open or update a PR unless explicitly asked.** Drafting a title and description for review is fine; creating or editing a PR publishes to the remote, so wait to be told — as with commits and pushes. A one-time approval covers that instance only.
 
@@ -25,11 +25,12 @@ PRs are for the **engineering team** (AGENTS.md §3, *Jira vs. Pull Requests —
 - Editing an existing PR's body because the work changed under review
 - Fixing a title a semantic-PR check rejected
 - Splitting a branch that was built wide into a set of narrow, reviewable PRs — [SPLITTING.md](references/SPLITTING.md)
+- Bringing an open PR up to date with its base, resolving its conflicts, or getting its failing checks fixed — [UPKEEP.md](references/UPKEEP.md)
 - Not for grouping working changes into commits, writing a commit message, or naming a branch — that's `git-commit`
 - Not for judging the code in the diff — that's `code-review`, or `find-bugs` for an adversarial security pass
 - Not for answering review comments you received — that's `review-response`
-- Not for pushing, rebasing, resolving conflicts, or diagnosing a CI failure
-- Not for merging, enabling auto-merge, or watching an open PR's checks go green
+- Not for pushing, rebasing, or resolving conflicts on a branch that has no PR and isn't about to get one, nor for CI that is failing on the default branch — that's `root-cause`
+- Not for merging, enabling auto-merge, or waiting on an open PR's checks
 
 ## Workflows
 
@@ -49,7 +50,7 @@ Read the commits and diff for the *why*. A description explains a set of changes
 - `git diff --name-only origin/<base>...HEAD` — the files this PR touches
 - `gh pr list --state open --json number,headRefName,title` — then `gh pr view <n> --json files` for the siblings that plausibly overlap, not every open PR. A repo's open list is mostly unrelated work and dependency bumps; the ones worth a call are the other slices of this set, which the slice list or the branch-name prefix already names.
 
-Overlap with an **unmerged** sibling is a merge conflict in waiting, even when neither PR depends on the other's behavior. Surface the choice rather than opening blind: **stack** this PR on the sibling's branch (`--base <sibling-branch>`, [SPLITTING.md](references/SPLITTING.md)), **serialize** — open as a draft, state the merge order in Risks & rollout, and rebase once the sibling lands — or go back to `slice` and **re-cut** so one slice owns the shared file. Overlap with an **already-merged** sibling that isn't in your base means the branch is stale: rebase onto the updated base before opening.
+Overlap with an **unmerged** sibling is a merge conflict in waiting, even when neither PR depends on the other's behavior. Surface the choice rather than opening blind: **stack** this PR on the sibling's branch (`--base <sibling-branch>`, [SPLITTING.md](references/SPLITTING.md)), **serialize** — open as a draft, state the merge order in Risks & rollout, and merge the base in once the sibling lands — or go back to `slice` and **re-cut** so one slice owns the shared file. Overlap with an **already-merged** sibling that isn't in your base means the branch is stale: update it before opening, by rebasing if it was never pushed and by merging the base in if it was ([UPKEEP.md](references/UPKEEP.md#2-update-from-the-base)).
 
 ### 2. Write the title
 
@@ -102,6 +103,15 @@ Only after you've been asked to. Then:
 ### 7. Report what you did
 
 Share the PR URL. Name any spec or slice you marked, or left alone and why ("spec still `accepted` — the retry path isn't in this PR", "slice S2 done, list still open", "edit to `docs/specs/…` is uncommitted"). If you made a judgment call worth knowing about ("opened as a draft — CI still running", "based on `develop`, not `main`", "dropped three Summary bullets the diff already covers"), say so in a sentence.
+
+### 8. Keep an open PR mergeable
+
+Two jobs, whenever they come up in the PR's life: **update it from its base**, and **fix its failing checks**. Follow [UPKEEP.md](references/UPKEEP.md) for both.
+
+- **Asked for either one, start there.** Steps 1 to 7 don't run first.
+- **Editing an existing PR, look before you finish.** Read its merge state and checks once. If it conflicts with its base or a check has failed, say which in the report and offer to fix it. Being a few commits behind isn't worth an offer.
+- **Just opened one, don't.** Its checks have only started. Say they're running, and that you can fix what fails when they finish.
+- **Never start either job unasked.** Both change the branch and end in a push.
 
 ## Description format
 
@@ -267,6 +277,7 @@ What's specific to a PR body is the reader's position: they have the diff and do
 
 - [SPLITTING.md](references/SPLITTING.md) — turning one wide branch into a set of narrow PRs: deciding the set, cutting each off the default branch, when to stack and how to keep a stack landable, and sequencing cleanup last. Read it when the work in hand is more than one PR; the workflow above covers a single PR.
 - [SPEC-AND-SLICE.md](references/SPEC-AND-SLICE.md) — locating the spec and slice list a branch implements, when a spec is met and a criterion verified, and where the status edit lands. Read it when step 5 applies.
+- [UPKEEP.md](references/UPKEEP.md) — updating an open PR from its base, resolving the conflicts, deciding whether a failing check is this PR's fault, and fixing it. Read it when step 8 applies.
 
 ## Attribution
 
