@@ -87,7 +87,7 @@ Then check every hit the way a teammate's clone would see it. Run it from inside
 git -C "$(git rev-parse --show-toplevel)" ls-files --error-unmatch -- docs/specs/<file>.md >/dev/null 2>&1 && echo tracked
 ```
 
-A file that exists is not enough; an uncommitted or ignored one is absent from a teammate's clone. When a sibling fails the check and the note is in the repo's `lore/`, the note carries no slice ID, spec name, ADR reference, or `~/.agents` path, and the template's `part-of` and `adrs` lines are deleted. `tickets`, `prs`, and `topic` stay, and the sibling's `topic` is the one to copy so the maintainer's own grep still joins them. A full URL the team can open, such as a Confluence page or an ADR in another repository, may appear in the body as a plain link, but never as a bare ID.
+A file that exists is not enough; an uncommitted or ignored one is absent from a teammate's clone. When a sibling fails the check and the note is in the repo's `lore/`, the note carries no slice ID, spec name, ADR reference, or `~/.agents` path, and the template's `part-of` and `adrs` lines are deleted. In a note that has frontmatter ([step 4](#4-write-it)), `tickets`, `prs`, and `topic` stay, and the sibling's `topic` is the one to copy so the maintainer's own grep still joins them. A full URL the team can open, such as a Confluence page or an ADR in another repository, may appear in the body as a plain link, but never as a bare ID.
 
 ### 3. Pick the kind and check for a predecessor
 
@@ -99,6 +99,8 @@ Then look for what this note continues:
 grep -l 'topic: <topic>' <directory from gate 1>/*.md
 ```
 
+Where the notes carry no frontmatter there is no `topic` to match, so search the filenames and headings for the ticket key and the subject instead. Leave a predecessor found that way unedited: it has no status to flip, and the new note's lead paragraph names it.
+
 In `~/.agents/lore/`, count only hits whose `metadata.repo` is this repository: the same `topic` can belong to another project there.
 
 A match means the earlier note gets `metadata.status: superseded` and this one lists it in `metadata.supersedes` — the arc is the value, so never edit the predecessor's body to hold the new finding.
@@ -107,9 +109,23 @@ The link is deliberately one-directional: the successor names the predecessor, a
 
 ### 4. Write it
 
-Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` directly in the directory gate 1 settled on, and draft it there: a draft is not a temporary file, whatever the host says about where those go. Take the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`, or a legacy slice ID such as `q8` or `s1a`), at the start or the end: `catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`. `KINDS.md` has the rule.
+**In a repository's own `lore/`, match the notes already there.** Before copying the template, list the five newest with their first lines:
 
-Fill the frontmatter, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
+```sh
+find "<directory from gate 1>" -maxdepth 1 -name '[0-9]*.md' | sort | tail -5 |
+  while read -r f; do echo "${f##*/}: $(head -1 "$f")"; done
+```
+
+- **No first line is `---`:** this note has no frontmatter either. Drop the template's whole `---` block and start at the `#` heading. The ticket key goes in the heading as well as the filename, and a note that replaces an earlier one names that file in its lead paragraph.
+- **The filenames use another date pattern**, such as `20261209-1432-…`: use theirs.
+- **They disagree with each other:** follow the majority of the five.
+- **Nothing is listed, or the directory is `~/.agents/lore/`:** use the template's frontmatter and the filename below as they are.
+
+Say in one line that you matched the directory. The body rules below apply either way.
+
+Copy [templates/lore-note.md](templates/lore-note.md) to `<YYYYMMDDHHMMSS>-<kebab-slug>.md` directly in the directory gate 1 settled on, and draft it there: a draft is not a temporary file, whatever the host says about where those go. Take the timestamp from `date +%Y%m%d%H%M%S` and never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets` when the note has frontmatter. Never put a roadmap number, slice ID, or other ordinal in the slug or the frontmatter `name` (`s2`, `slice-1`, `r4-1`, or a legacy slice ID such as `q8` or `s1a`), at the start or the end: `catalog-write-traps-in-q8` is `profile-field-catalog-write-traps`. `KINDS.md` has the rule.
+
+Fill the frontmatter if the note has any, then the lead paragraph, then only the sections that have something in them. **Omit every empty section** — a heading with nothing under it is the filler this skill exists to prevent (AGENTS.md §8).
 
 Five rules decide the prose:
 
@@ -153,6 +169,7 @@ Do not commit it. The note is part of the change and gets staged with everything
 | The repo has no `lore/` | Write to `~/.agents/lore/` with `metadata.repo`, and say that's where it went. Don't create the repo directory and don't substitute `docs/` — whether the repo gets one is the team's call, not this note's. |
 | The repo has `lore/`, but its specs, slice lists, or ADRs live in `~/.agents`, another repo, or a tracker | Cite none of them by ID, name, number, or local path, and delete `part-of` and `adrs`. A full URL the team can open is fine in the body. Keep `tickets`, `prs`, and `topic`. Say in one line which siblings you left out and why. |
 | The finding is worth 3,000 words | Then it isn't a note. Say so — a subsystem reference has a different lifetime and needs a home that gets updated in place, which a dated file never gets. |
+| The repo's existing notes have no frontmatter | Neither does yours. Match them and say so ([step 4](#4-write-it)). |
 | Two notes for one piece of work, hours apart | One supersedes the other. Pick the one that turned out to be true, flip the other, and link them by `topic`. |
 | Unsure whether it's lore or an ADR | Apply the three ADR tests (hard to reverse, surprising, real trade-off). All three hold → ADR via `domain-modeling`. Any missing → lore. |
 | Unsure whether it's lore or the PR description | Ask which one outlives the branch and is readable with no network. If the answer is "either", it's the PR's. |

@@ -65,7 +65,7 @@ invented here. With no spec or plan on the machine, `topic` is chosen here.
 
 ### The lore directory's existing convention wins
 
-Read what is already in `lore/` before writing the first note. Where the notes
+Read what is already in `lore/` before writing any note. Where the notes
 there carry a different frontmatter shape, or none, **match them and say so** —
 a directory holding two conventions gives a future reader no way to tell which
 one to follow, and this shape is not worth that. Adopt it in a directory these
