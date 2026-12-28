@@ -139,6 +139,16 @@ tool firing), and writes to git-ignored `artifacts/trigger-evals/`.
 `check-payload --collisions` is the cheap neighbor: a vocabulary-overlap report,
 not a trigger prediction.
 
+## Reviewing your own change
+
+The checks here settle form: a link resolves, a policy matches its counterpart,
+a hook gives the expected answer. They can't tell that a skill's instructions
+are wrong. The `self-review` project skill covers that part, and an agent runs
+it on its own diff before reporting. It checks each stated fact at its source,
+runs each command as written from the places it is likeliest to break, tries a
+changed skill with a fresh agent, and compares a guard's old and new behavior
+on commands that really ran against stubs.
+
 ## `spec/` — the fixtures, and how they're kept honest
 
 `spec/` holds everything `check-payload` reads rather than derives. Fixtures are
@@ -288,7 +298,9 @@ configuration loading and runtime permission checks when changing that policy.
 TOML alike. Pass `--dot` or you check almost nothing that matters: without it
 the payload under `.agents/`, `.claude/`, `.codex/`, `.cursor/`, and `.github/`
 is skipped. Git-ignored output stays out via `useGitignore`, and `.git/` itself
-via `ignorePaths`.
+via `ignorePaths`. Vendored bodies under `.agents/skills/` stay out too. The
+project-only skills there are ours, so they are checked: `ignorePaths` names each
+one as an exception, and a new one is added to it.
 
 The `payload` job runs it on every push and PR, so a misspelling fails the build
 instead of landing. Run it locally first anyway — `mac` installs `cspell`, and

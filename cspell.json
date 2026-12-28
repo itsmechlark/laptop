@@ -4,8 +4,7 @@
     "language": "en-US",
     "useGitignore": true,
     "ignorePaths": [
-        ".agents/skills",
-        ".claude/skills",
+        ".agents/skills/!(self-review|update-provenance)/**",
         ".git/**",
         "artifacts/**",
         "node_modules/**"

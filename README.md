@@ -624,6 +624,10 @@ a matching `## Attribution` section last in the file, one bullet per recorded
 source in the recorded order. `check-payload` fails when the two disagree, so
 write them together rather than leaving one as a follow-up.
 
+None of these can tell whether a skill's instructions are right. An AI agent
+working here runs the `self-review` skill in `.agents/skills/` on its own changes
+first; the steps are worth following by hand too.
+
 **Spelling** is checked separately, across every file rather than just the
 payload:
 
