@@ -1,0 +1,22 @@
+[
+  {"query": "write a security model for this repo so our reviews stop guessing what matters", "should_trigger": true},
+  {"query": "threat model this service — it sits behind the gateway but the webhook route is public", "should_trigger": true},
+  {"query": "what actually counts as a vulnerability in this codebase? i want it written down for whoever reviews it", "should_trigger": true},
+  {"query": "every review flags the availability endpoint as missing auth. it's public on purpose, how do we record that so it stops", "should_trigger": true},
+  {"query": "put self-xss on the admin notes field out of scope for security reviews", "should_trigger": true},
+  {"query": "we've accepted the risk of having no rate limit on the health check. record it where reviewers will see it, with an expiry", "should_trigger": true},
+  {"query": "SECURITY_MODEL.md still says everything goes through one api gateway and we dropped that in the spring. check what else is stale", "should_trigger": true},
+  {"query": "the accepted risk on csv exports ran out last month and we've fixed it since. take it out of the security model", "should_trigger": true},
+  {"query": "document our trust boundaries — who can call what, and what has to hold between tenants", "should_trigger": true},
+  {"query": "add a separate security model for packages/sdk, it runs inside customers' apps so the rules are different", "should_trigger": true},
+  {"query": "hunt for security holes in what i just wrote — the webhook receiver is public facing and takes a signature header", "should_trigger": false},
+  {"query": "did i introduce a vulnerability in this branch? it touches the auth middleware", "should_trigger": false},
+  {"query": "is this safe to merge? it changes how we check session cookies", "should_trigger": false},
+  {"query": "update SECURITY.md with the new address for reporting vulnerabilities", "should_trigger": false},
+  {"query": "add a tool allowlist and an approval gate before our support agent can send email", "should_trigger": false},
+  {"query": "sales and the api mean different things by 'trusted partner'. settle on one and put it in the glossary", "should_trigger": false},
+  {"query": "write an ADR for why we terminate tls at the load balancer", "should_trigger": false},
+  {"query": "audit our github actions workflows, i'm worried about pull_request_target", "should_trigger": false},
+  {"query": "poke holes in my plan to replace passwords with magic links before i build it", "should_trigger": false},
+  {"query": "a customer says they can see another tenant's invoices. find out why", "should_trigger": false}
+]

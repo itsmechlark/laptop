@@ -26,5 +26,7 @@
   {"query": "review what i've got before i commit — nothing's staged yet, it's the refund flow and its specs", "should_trigger": false},
   {"query": "review the rules directory before i commit it — a couple of these globs look way too broad", "should_trigger": false},
   {"query": "does the name field have to match the folder name? validate this skill for me", "should_trigger": false},
-  {"query": "add a tool allowlist and an approval gate before our support agent can send email", "should_trigger": false}
+  {"query": "add a tool allowlist and an approval gate before our support agent can send email", "should_trigger": false},
+  {"query": "threat model this service — it sits behind the gateway but the webhook route is public", "should_trigger": false},
+  {"query": "every review flags the availability endpoint as missing auth. it's public on purpose, how do we record that so it stops", "should_trigger": false}
 ]

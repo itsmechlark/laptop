@@ -847,6 +847,32 @@
         }
       ]
     },
+    "security-model": {
+      "sources": [
+        {
+          "origin": "getsentry/skills",
+          "type": "github",
+          "url": "https://github.com/getsentry/skills",
+          "path": "skills/security-model",
+          "relationship": "adapted",
+          "license": "Apache-2.0",
+          "ref": "6bc9c0e69772c3511c424a063e78f396566927dd",
+          "reviewed": "2026-12-28",
+          "note": "Rewritten in our own words around the same workflow. Taken: SECURITY_MODEL.md rather than SECURITY.md, exposure settled before severity, 'Enforced by' against 'Monitored by', permanent INV-n numbers, the finding-class table, explicit parent overrides, review-by dates, Unresolved suppressing nothing, suspected gaps and open questions kept out of the file, reading policy from the base revision, and a stale-name check. consuming-policy.md became references/READING.md, which find-bugs and code-review link instead of each carrying a pasted block. DELIBERATE DIVERGENCE, do not restore on reconcile: the Python resolver (three git commands and a shell loop cover list, resolve, and check; its hidden-character warning went with it), the component map (the part that goes stale fastest, and find-bugs builds its own map from the diff), and the Sentry specifics (Warden, uv, the security team's CODEOWNERS entry). Added here: an ADR or doc that accepts a risk is held to the same tests as an exclusion, a code comment never is one, and every suppressed finding is listed in the report."
+        },
+        {
+          "origin": "openai/codex-security",
+          "type": "github",
+          "url": "https://github.com/openai/codex-security",
+          "path": "plugins/codex-security/skills/define-security-policy",
+          "relationship": "adapted",
+          "license": "Apache-2.0",
+          "ref": "4d94a682fa8ca001a28f2b342e2a9834b2ab9ecf",
+          "reviewed": "2026-12-28",
+          "note": "The lineage reaches us through getsentry's skill, itself adapted from this one, and nothing was taken from here that is not also there. Pinned so a change to the original is noticed. It writes SECURITY.md, which is deliberately not followed (see the ADR on the security model's filename)."
+        }
+      ]
+    },
     "sharpen-prose": {
       "sources": [
         {
