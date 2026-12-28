@@ -17,6 +17,7 @@ Extra context from the invocation: `$ARGUMENTS`.
 - Auditing existing translations for defects a reader cannot see — a renamed placeholder, a Latin letter inside a Cyrillic word, a translated ICU keyword, a plural set the runtime will not pick
 - Not for moving hardcoded strings into the i18n layer: that is ordinary code work, and this skill starts once the source-locale keys exist
 - Not for README, docs, or marketing pages: those are prose, with no key structure to preserve
+- Not for a message to or from a colleague — that's `team-message`
 
 ## Gotchas
 

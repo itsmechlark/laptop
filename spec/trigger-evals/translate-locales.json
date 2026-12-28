@@ -18,5 +18,7 @@
   {"query": "tighten up the wording of this error message in en.yml so it reads less robotic", "should_trigger": false},
   {"query": "set up i18next in our new Vite app with namespaces and lazy loading", "should_trigger": false},
   {"query": "convert this Python data processing script to Ruby", "should_trigger": false},
-  {"query": "the en.yml file has duplicate keys and the YAML won't parse, fix it", "should_trigger": false}
+  {"query": "the en.yml file has duplicate keys and the YAML won't parse, fix it", "should_trigger": false},
+  {"query": "fix and translate my reply to Japanese: Thanks for checking, we will look the export file tomorrow and tell you the result", "should_trigger": false},
+  {"query": "can you translate this in English without losing the product terms? クーポンを発行したのに、一覧に出てきません", "should_trigger": false}
 ]

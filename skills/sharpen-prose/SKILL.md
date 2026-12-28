@@ -19,7 +19,7 @@ Draft to work on: `$ARGUMENTS`. If nothing came with the invocation, ask for the
 - Another skill is about to show a draft it wrote for publishing — apply [the drafting-skill pass](#the-drafting-skill-pass)
 - Another skill is drafting its own artifact and needs a pattern it can't name — read [PATTERNS.md](references/PATTERNS.md) directly, without this workflow
 
-Not for writing a draft from scratch. A PRD is `draft-prd`, an engineering spec is `draft-spec`, a commit message is `git-commit`, a PR description is `pull-request`, a status update is `standup`, a tracker comment is `triage`, a review reply is `review-response`. Each produces its own artifact against its own template; this skill only edits prose that already exists.
+Not for writing a draft from scratch. A PRD is `draft-prd`, an engineering spec is `draft-spec`, a commit message is `git-commit`, a PR description is `pull-request`, a status update is `standup`, a tracker comment is `triage`, a review reply is `review-response`, a Slack message to a colleague is `team-message`. Each produces its own artifact against its own template; this skill only edits prose that already exists.
 
 ## Two modes
 
@@ -88,7 +88,7 @@ In both modes, say what you deliberately left alone when the author might expect
 
 AGENTS.md §8 (*Writing for a human reader*) is the always-on standard that governs every artifact the other skills produce, and it stays the thing they cite. This skill is two things §8 is not: the long-form taxonomy behind it, and the capability of editing prose somebody else wrote.
 
-So there are three ways in. A person brings a draft and this skill edits it. A skill whose draft is about to be published under the user's name — `pull-request`, `review-response`, `triage`, and `code-review` when it posts on someone else's PR — reads the pass below and applies it first. Any other drafting skill that suspects a pattern it can't name reads [PATTERNS.md](references/PATTERNS.md) for the full list. §8 is the contract; this is the reference behind it.
+So there are three ways in. A person brings a draft and this skill edits it. A skill whose draft is about to be published under the user's name — `pull-request`, `review-response`, `triage`, `team-message` for a long message, and `code-review` when it posts on someone else's PR — reads the pass below and applies it first. Any other drafting skill that suspects a pattern it can't name reads [PATTERNS.md](references/PATTERNS.md) for the full list. §8 is the contract; this is the reference behind it.
 
 ### The drafting-skill pass
 

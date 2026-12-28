@@ -24,6 +24,7 @@ Audience and cadence: `$ARGUMENTS`. If nothing came with the invocation, [Step 1
 - "What do I say about this at standup?" when part of the stretch went badly
 - A progress report after a week where the plan changed
 - Not for the artifacts with their own audience and format: a commit message, a PR description, a tracker comment
+- Not for a one-off Slack message or reply, or for translating one — that's `team-message`
 - Not for deciding what to do next, or for re-planning work that slipped — this reports, it doesn't replan
 - Not for a retro, a performance review, or a client proposal
 

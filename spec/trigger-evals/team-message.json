@@ -1,0 +1,22 @@
+[
+  {"query": "improve this message for the ops team: pls check the printer list again, two of them is missing since yesterday and we dont know why", "should_trigger": true},
+  {"query": "fix and translate my reply to Japanese: Thanks for checking, we will look the export file tomorrow and tell you the result", "should_trigger": true},
+  {"query": "translate this reply from Ops: 昨日の夕方からメニューの写真が表示されません。急ぎではないです", "should_trigger": true},
+  {"query": "compose a slack message for the payments team asking for a code review, with a sentence or two on why it matters", "should_trigger": true},
+  {"query": "draft a message in both English and Japanese asking support to try the import again, with the steps", "should_trigger": true},
+  {"query": "can you translate this in English without losing the product terms? クーポンを発行したのに、一覧に出てきません", "should_trigger": true},
+  {"query": "how should I word this to our PM in slack: we can't make the friday date because the vendor API changed", "should_trigger": true},
+  {"query": "this table doesn't paste properly into slack, reshape it so I can send it to the channel", "should_trigger": true},
+  {"query": "fix the grammar on this before I send it to my teammate: the report are finish but the last page still have wrong total", "should_trigger": true},
+  {"query": "write a short heads-up for #support that the export will be down tonight from 22:00 to 23:00", "should_trigger": true},
+  {"query": "fill in the missing translations in ja.yml compared to en.yml", "should_trigger": false},
+  {"query": "translate the locale keys changed on this branch into Japanese and Korean", "should_trigger": false},
+  {"query": "translate this README into Japanese for our Tokyo team", "should_trigger": false},
+  {"query": "write the PR description for this branch", "should_trigger": false},
+  {"query": "address the review comments on PR 412 and draft the replies", "should_trigger": false},
+  {"query": "write a commit message for the changes I just made", "should_trigger": false},
+  {"query": "turn this customer feedback into a PRD the product manager can use", "should_trigger": false},
+  {"query": "what does 'hold' mean in this codebase? product and the API seem to use it differently", "should_trigger": false},
+  {"query": "add a job that posts to our slack channel when a deploy fails", "should_trigger": false},
+  {"query": "what happens when a customer cancels a booking after the deposit is taken?", "should_trigger": false}
+]
