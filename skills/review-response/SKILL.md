@@ -122,6 +122,8 @@ Plan the commits as you go — one per item, grouped the way `git-commit` descri
 
 ### 6. Report the response, then ask
 
+Read [the drafting-skill pass](../sharpen-prose/SKILL.md#the-drafting-skill-pass) and apply it to the draft replies first, so the wording in the report is the wording that gets posted.
+
 Report again before anything is published: every item worked, the fix that landed, the draft reply, what was verified and what couldn't be, what's still outstanding and on whom, and which threads are eligible to resolve. Same numbering as the first report — [REPORTS.md](references/REPORTS.md).
 
 Then ask whether to commit, push, post, and resolve — as one explicit question, not an announcement. Resolving a thread is a publish action like the rest, and it sits behind the same gate and the rule below.
@@ -137,7 +139,7 @@ Write like an engineer discussing a change with a teammate, not like a subordina
 - Don't hedge a position you've verified. Distinguish real uncertainty from politeness.
 - Stay neutral when pushing back. Defensiveness reads as a status contest, and the reviewer stops raising things.
 - Keep it short. Don't restate the diff or the review thread back at someone who wrote it.
-- When a draft reads wrong and §8 doesn't name the tell, look it up in the `sharpen-prose` skill's [PATTERNS.md](../sharpen-prose/references/PATTERNS.md) — the pattern list only, not that skill's edit workflow. A genuinely open question closing a pushback is not a rhetorical setup: [REPLIES.md](references/REPLIES.md) ends pushback that way on purpose, and cutting it turns the reply into a refusal.
+- The prose pass in [step 6](#6-report-the-response-then-ask) tightens a reply without changing its position. A genuinely open question closing a pushback is not a rhetorical setup: [REPLIES.md](references/REPLIES.md) ends pushback that way on purpose, and cutting it turns the reply into a refusal.
 
 **Never draft a reply that is validation with no technical content.** "You're absolutely right!", "Great point!", "Let me implement that now" — each is a reply that could have been a fix. The test is whether the reply carries the fix or a reasoned position; if it carries neither, it's empty. Courtesy riding along with substance is fine. [REPLIES.md](references/REPLIES.md) has the worked contrast.
 

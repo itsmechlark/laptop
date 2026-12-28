@@ -16,6 +16,7 @@ Draft to work on: `$ARGUMENTS`. If nothing came with the invocation, ask for the
 - Someone brings a draft — a post, an email, a README, a design doc, a talk abstract — and wants it tightened, sharpened, or de-slopped
 - Someone asks whether their writing reads as AI-generated, or what is wrong with it
 - Filler, hedging, or a closing flourish needs to come out of prose that is otherwise fine
+- Another skill is about to show a draft it wrote for publishing — apply [the drafting-skill pass](#the-drafting-skill-pass)
 - Another skill is drafting its own artifact and needs a pattern it can't name — read [PATTERNS.md](references/PATTERNS.md) directly, without this workflow
 
 Not for writing a draft from scratch. A PRD is `draft-prd`, an engineering spec is `draft-spec`, a commit message is `git-commit`, a PR description is `pull-request`, a status update is `standup`, a tracker comment is `triage`, a review reply is `review-response`. Each produces its own artifact against its own template; this skill only edits prose that already exists.
@@ -87,7 +88,19 @@ In both modes, say what you deliberately left alone when the author might expect
 
 AGENTS.md §8 (*Writing for a human reader*) is the always-on standard that governs every artifact the other skills produce, and it stays the thing they cite. This skill is two things §8 is not: the long-form taxonomy behind it, and the capability of editing prose somebody else wrote.
 
-So there are two ways in, and only one of them runs this workflow. A person brings a draft and this skill edits it. Or one of the drafting skills listed above hits its own self-check step, suspects a pattern it can't name, and reads [PATTERNS.md](references/PATTERNS.md) for the full list. §8 is the contract; this is the reference behind it.
+So there are three ways in. A person brings a draft and this skill edits it. A skill whose draft is about to be published under the user's name — `pull-request`, `review-response`, `triage`, and `code-review` when it posts on someone else's PR — reads the pass below and applies it first. Any other drafting skill that suspects a pattern it can't name reads [PATTERNS.md](references/PATTERNS.md) for the full list. §8 is the contract; this is the reference behind it.
+
+### The drafting-skill pass
+
+For a skill editing its own draft before the user sees it. Apply [How to edit](#how-to-edit), then the gate, with these differences:
+
+- **Nothing is asked and nothing is announced.** Skip the mode choice, the three questions, and the **What changed** section, including the checklist line that asks for it. The user sees the finished draft.
+- **The draft is generated, so cut hard.** Sentences the user dictated are the exception: keep their wording and fix only grammar.
+- **Leave the evidence and the structure alone.** Quotes, code, commands, error text, links, identifiers, numbers, a template's headings and checkboxes, and comment labels such as `nitpick (non-blocking):` stay as written. So does a stated uncertainty, and a closing question that is really being asked.
+- **Edit the file in place** when the draft is in one, so the text shown is the text posted.
+- **One pass.** After the user asks for a change, run it again on the sentences that changed, not on the whole draft.
+
+A reply of a sentence or two needs only a read against [PATTERNS.md](references/PATTERNS.md), not the full gate.
 
 ## Gotchas
 

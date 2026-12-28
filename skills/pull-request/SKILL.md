@@ -65,7 +65,7 @@ Follow [Description format](#description-format) for the structure and [Voice an
 
 ### 4. Self-check
 
-Read your own body once before posting:
+Read [the drafting-skill pass](../sharpen-prose/SKILL.md#the-drafting-skill-pass) and apply it to the body file, for a new PR and a rewritten body alike. Then read the result once before showing or posting it:
 
 - Title is Conventional Commits, ≤50 characters (72 hard cap), with the issue key if the project uses one.
 - Every Summary bullet passes the filter — behavior, contract, or non-obvious decision — and the rest are cut.
@@ -211,7 +211,7 @@ Failure modes, the flag gating the change and its default, migration and rollbac
 
 ## Voice and tone
 
-An engineer briefing a teammate, not a language model: no hype adjectives, no throat-clearing ("This PR aims to"), no narrating the diff back, varied sentence length, and body prose as ordinary paragraphs with no hard-wrapped lines. AGENTS.md §8 (*Writing for a human reader*) is the full standard and applies to every artifact, not just this one. When the body reads wrong and §8 doesn't name the tell, look it up in the `sharpen-prose` skill's [PATTERNS.md](../sharpen-prose/references/PATTERNS.md) — the pattern list only, not that skill's edit workflow.
+An engineer briefing a teammate, not a language model: no hype adjectives, no throat-clearing ("This PR aims to"), no narrating the diff back, varied sentence length, and body prose as ordinary paragraphs with no hard-wrapped lines. AGENTS.md §8 (*Writing for a human reader*) is the full standard and applies to every artifact, not just this one. The pass in [step 4](#4-self-check) is what holds the body to it.
 
 What's specific to a PR body is the reader's position: they have the diff and don't have your reasoning. Write the half they can't get from the code.
 

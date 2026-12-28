@@ -264,6 +264,12 @@ inline comments, show them, and wait for a yes. A one-time approval covers that
 instance only — the same gate `pull-request` holds on opening a PR and
 `review-response` holds on posting a reply.
 
+**Sharpen the draft first.** Read
+[the drafting-skill pass](../../sharpen-prose/SKILL.md#the-drafting-skill-pass)
+and apply it to the summary and the comments before the cold read below, so the
+cold reader sees the wording that will post. The labels and the five parts of a
+finding (§5) are structure, and stay.
+
 **Read the draft cold before the user sees it.** The review is a document headed
 to readers who weren't in this conversation, so it gets a `cold-read` pass
 (AGENTS.md §4, *Definition of Done*). Everything settled while reviewing — which
