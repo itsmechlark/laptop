@@ -580,6 +580,7 @@ shellcheck scripts/check-payload scripts/gen-cursor-rules \
 sh scripts/check-payload
 python3 spec/client_policy_test.py -v
 python3 spec/check_locales_test.py -v
+python3 spec/trigger_evals_test.py -v
 ```
 
 All must exit zero before you open a pull request; CI runs them on every PR in
@@ -617,6 +618,10 @@ The locale-checker tests drive the `translate-locales` skill's
 directory, one case per defect it must catch or legitimate text it must pass.
 They need `ruby`; set `RUBY=/usr/bin/ruby` to run them on the macOS system
 Ruby (2.6), the oldest one the script supports.
+
+The trigger-eval tests drive `scripts/run-trigger-evals` with a stand-in for the
+`claude` CLI, so they need no login and spend no tokens. They prove which sets
+it runs and which results it trusts, not that any description works.
 
 A skill or rule adapted from someone else's work has to carry both halves of its
 provenance: an entry in `skills-provenance.json` or `rules-provenance.json`, and
@@ -667,7 +672,10 @@ belongs in a `cspell:ignore` comment beside the line it excuses.
 * `spec/trigger-evals/*.json` — query sets for whether a skill's description
   fires on the requests it should. These need a live model, so they are not part
   of CI — run them with `sh scripts/run-trigger-evals` (all sets) or
-  `sh scripts/run-trigger-evals slice` (one), with a logged-in `claude` CLI. To
+  `sh scripts/run-trigger-evals slice` (one), with a logged-in `claude` CLI.
+  After changing a description, `sh scripts/run-trigger-evals --changed` runs
+  only the sets whose last result is out of date, and `--list` shows which those
+  are without running anything. To
   iterate on a single query, set `EVAL_QUERY` to a substring of it —
   `EVAL_QUERY="party size" sh scripts/run-trigger-evals domain-modeling` runs
   only the matching queries and writes to `<skill>.subset.json`, leaving the

@@ -89,7 +89,7 @@ Weigh what comes back. Confirm a finding before acting on it, and turn down the 
 
 Fix what you found, or describe the exact fix when you were asked only to review. Make an improvement when it is small and belongs to this change. Name the rest in the report instead of growing the diff.
 
-Then run the gates in `AGENTS.md`'s Done section, in parallel, **after the last edit**. A result from before it doesn't count. Trigger evals need the user's terminal, so give them the exact command.
+Then run the gates in `AGENTS.md`'s Done section, in parallel, **after the last edit**. A result from before it doesn't count. Trigger evals need the user's terminal: `sh scripts/run-trigger-evals --list` says which are due, so give them the `--changed` command naming the ones you touched.
 
 Stop when a pass turns up nothing that would change what a user gets. More passes than that make the text longer, not better.
 

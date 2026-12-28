@@ -36,6 +36,10 @@ jobs:
         # Every installer is stubbed, so this needs neither macOS nor Homebrew.
         run: python3 spec/mac_features_test.py -v
 
+      - name: Test the trigger-eval runner
+        # `claude` is stubbed, so this needs no login and spends no tokens.
+        run: python3 spec/trigger_evals_test.py -v
+
       - name: Check payload (pull request)
         if: github.event_name == 'pull_request'
         # Passed through env rather than interpolated into the command: a ref

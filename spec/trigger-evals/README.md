@@ -97,10 +97,41 @@ git-ignored `artifacts/trigger-evals/`:
 ```sh
 sh scripts/run-trigger-evals            # every set
 sh scripts/run-trigger-evals slice      # just one
+sh scripts/run-trigger-evals --changed  # only sets whose last result is out of date
+sh scripts/run-trigger-evals --list     # what --changed would run, and why
 ```
 
+`--changed` is the one to run after editing a description or a query set.
+`--list` runs nothing and needs no login, so it works in an agent's sandbox too.
+Names narrow either one: `--changed slice explain`.
+
+A saved result stops counting when:
+
+- the skill's description or the set's queries or labels have changed since; an
+  edit to the skill's body doesn't matter, because it has no part in triggering
+- any of its calls failed or timed out
+- nothing in it fired, not even on the queries that should: either the description
+  never works or the skill never loaded, and the result can't say which
+- it came from another model, or from fewer runs per query, than this run asks
+  for, so a cheap `EVAL_MODEL=haiku` pass never stands in for the real one
+- it predates these checks, or was never made
+
+A result that still stands is never replaced by one that doesn't. A haiku pass
+over a measured set, or a rerun that loses its connection, goes to
+`<skill>.other.json` instead.
+
+Results are per checkout, so on a new machine every set is due. Each set is saved
+as it finishes: stop a long `--changed` run with Ctrl-C, and the next one picks up
+at the set it was on. A sibling's rewrite doesn't make a set due. Where two skills
+share a query pool, the sibling's own set carries the same queries, and a steal
+shows up there.
+
 `RUNS_PER_QUERY` (default 3), `EVAL_MODEL` (default `sonnet`), and
-`QUERY_TIMEOUT` (default 120s per query) override the defaults.
+`QUERY_TIMEOUT` (default 120s per query) override the defaults. A run in which
+any call failed exits non-zero.
+
+The runner refuses a skill whose description differs from the installed one, as
+it does from a worktree: the result would be filed under text that never ran.
 
 ## Driving the engine by hand
 
@@ -118,11 +149,10 @@ python3 scripts/lib/run_eval_local.py \
 **Do not reach for `CLAUDE_CONFIG_DIR` to keep your installed skills out of a
 run.** Credential discovery is scoped to the config dir: `claude -p` under a
 fresh one exits `Not logged in · Please run /login` even with a valid keychain
-grant, and every query then returns a silent miss that looks like a description
-failure. Seeding the throwaway dir with the account state from `~/.claude.json`
-does not fix it; only copying the live OAuth token into every temp dir would,
-which is not worth doing. The engine's `run_single_query` docstring carries the
-longer version.
+grant, so every query fails. Seeding the throwaway dir with the account state
+from `~/.claude.json` does not fix it; only copying the live OAuth token into
+every temp dir would, which is not worth doing. The engine's `run_single_query`
+docstring carries the longer version.
 
 **Testing a description you have not shipped.** `--description` overrides the
 text and installs a temporary probe skill carrying it, so a candidate is

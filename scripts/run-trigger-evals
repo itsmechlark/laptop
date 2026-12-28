@@ -4,20 +4,13 @@
 # descriptions of the skills they name, measuring whether a description makes
 # Claude auto-invoke the skill.
 #
-# It drives scripts/lib/run_eval_local.py, which for each query installs a real,
-# model-invocable skill at <tmp>/.claude/skills/<unique-name>/SKILL.md, runs
-# `claude -p` from that throwaway project, and records a trigger when the
-# streamed Skill/Read tool_use names that skill. Two properties keep the
-# measurement honest:
-#   * a fresh CLAUDE_CONFIG_DIR per query, so the maintainer's *personal* skills
-#     (~/.claude/skills, symlinked here by `mac`) do not load and steal the
-#     trigger from an identically described skill under test; and
+# It drives scripts/lib/run_eval_local.py, which for each query runs `claude -p`
+# from an empty throwaway project and records a trigger when the streamed Skill
+# tool_use names the skill under test. Two properties keep it honest:
+#   * the skill is measured where it is installed, in ~/.claude/skills, so its
+#     siblings load and compete for the query as they do in real use; and
 #   * --disallowedTools on the doing-tools (Bash/Edit/Write/...), so headless
 #     Claude reaches for a skill instead of just performing the task with Bash.
-# The earlier harness (from the skill-creator plugin) instead dropped a
-# .claude/commands/<name>.md *command* file; commands are `/slash`-only, never
-# offered to the Skill tool, so it detected nothing on Claude Code 2.1.x — a
-# universal null result. See git history for the migration.
 #
 # This is the one tier of verification that needs a live model: it shells out to
 # `claude -p` once per query per run, so it needs an authenticated CLI, network
@@ -28,6 +21,10 @@
 # Usage (from anywhere — it relocates to the repository root itself):
 #   sh scripts/run-trigger-evals                 # every set in spec/trigger-evals
 #   sh scripts/run-trigger-evals slice explain   # only the named ones
+#   sh scripts/run-trigger-evals --changed       # only sets whose last result no
+#                                                # longer stands (names narrow it)
+#   sh scripts/run-trigger-evals --list          # what --changed would run, and
+#                                                # why; runs nothing, needs no login
 #   EVAL_QUERY="party size" sh scripts/run-trigger-evals domain-modeling
 #                                                # only queries matching a substring
 # Env: RUNS_PER_QUERY (default 3), EVAL_MODEL (default sonnet),
@@ -39,6 +36,13 @@
 # `claude -p` stderr is appended to artifacts/trigger-evals/<skill>.stderr.log so
 # a run of errors can never masquerade as "0% triggers". A subset run (EVAL_QUERY)
 # writes to <skill>.subset.json instead, leaving the full-set artifact intact.
+#
+# --changed compares each saved result with the description and queries as they
+# are now. A result also stops counting when some of its calls failed, when nothing
+# in it fired, or when it came from another model or fewer runs than this one asks
+# for. Each set is saved as it finishes, so an interrupted --changed run picks up
+# where it stopped. A result that still stands is never replaced by one that
+# doesn't: that one goes to <skill>.other.json.
 
 set -u
 
@@ -53,15 +57,17 @@ cd "$(dirname "$0")/.." || exit 2
 
 sets_dir=spec/trigger-evals
 out_dir=artifacts/trigger-evals
-runs_per_query=${RUNS_PER_QUERY:-3}
-model=${EVAL_MODEL:-sonnet}
+default_runs=3
+default_model=sonnet
+runs_per_query=${RUNS_PER_QUERY:-$default_runs}
+model=${EVAL_MODEL:-$default_model}
 
 # Measure with the model the maintainer actually works in. Haiku answers a
 # surprising share of these queries directly instead of reaching for a skill,
 # which reads as a description failure when it is really a model difference.
 #
 # The timeout has to move with the model, and generously: a query that runs long
-# returns a silent False, indistinguishable from "did not trigger". Sonnet
+# counts as a failed call, and one of those keeps the whole set due. Sonnet
 # settles in ~6s from the eval's empty temp project, so 120s is slack for a
 # stall, not a budget — the stream loop exits the moment `message_stop` arrives,
 # so a high ceiling costs nothing on queries that behave.
@@ -81,6 +87,26 @@ die() {
   exit 1
 }
 
+# ------------------------------------------------------------ arguments
+
+changed_only=false
+list_only=false
+names=""
+for arg in "$@"; do
+  case $arg in
+    '') die "empty set name" ;;
+    --changed) changed_only=true ;;
+    --list) list_only=true ;;
+    -*) die "unknown option: $arg (expected --changed or --list)" ;;
+    *) names="$names $arg" ;;
+  esac
+done
+
+# A filtered run is never saved as a set's result, so it can't bring one up to date.
+if [ -n "$query_filter" ] && { $changed_only || $list_only; }; then
+  die "EVAL_QUERY runs part of a set, so it cannot be combined with --changed or --list"
+fi
+
 # ------------------------------------------------------------ preflight
 
 # Check the version, not just the name: an asdf shim with no version selected
@@ -91,11 +117,59 @@ command -v python3 >/dev/null || die "python3 not found"
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null ||
   die "python3 must be 3.10+ and resolvable (got: $(python3 --version 2>&1 | tr '\n' ' '))"
 command -v jq >/dev/null || die "jq not found"
-command -v claude >/dev/null || die "the claude CLI is not on PATH"
 
 [ -f "$helper" ] || die "helper not found at $helper"
 [ -d "$sets_dir" ] || die "no $sets_dir here — run from the laptop repo"
 [ -d skills ] || die "no skills/ here — run from the laptop repo"
+
+# ------------------------------------------------------------- selection
+
+if [ -z "$names" ]; then
+  names=$(for f in "$sets_dir"/*.json; do
+    [ -f "$f" ] && basename "$f" .json
+  done)
+fi
+[ -n "$names" ] || die "no eval sets found in $sets_dir"
+
+# Before any call is paid for: a typo in the last name must not surface after the
+# sets ahead of it have run.
+for name in $names; do
+  [ -f "$sets_dir/$name.json" ] || die "no eval set at $sets_dir/$name.json"
+  [ -f "skills/$name/SKILL.md" ] || die "no skill at skills/$name"
+done
+
+# Say why a result no longer stands, or nothing when it does.
+due_reason() {
+  # $1 set name  $2 result file  $3 model  $4 runs per query
+  python3 "$helper" --due-against "$2" \
+    --eval-set "$sets_dir/$1.json" --skill-path "skills/$1" \
+    --model "$3" --runs-per-query "$4"
+}
+
+if $changed_only || $list_only; then
+  due=""
+  due_calls=0
+  fancy_echo "Checking which results still stand ..."
+  for name in $names; do
+    reason=$(due_reason "$name" "$out_dir/$name.json" "$model" "$runs_per_query") ||
+      die "could not check the last result for $name"
+    [ -n "$reason" ] || continue
+    printf "  %-20s %s\n" "$name" "$reason"
+    due="$due $name"
+    due_calls=$((due_calls + $(jq length "$sets_dir/$name.json") * runs_per_query))
+  done
+  if [ -z "$due" ]; then
+    printf "  Nothing to run — every result is current.\n"
+    exit 0
+  fi
+  printf "\n%s set(s) due, %s calls to %s.\n" "$(echo "$due" | wc -w | tr -d ' ')" "$due_calls" "$model"
+  $list_only && exit 0
+  names=$due
+fi
+
+# ----------------------------------------------------------------- login
+
+command -v claude >/dev/null || die "the claude CLI is not on PATH"
 
 # `claude -p` inherits this shell's credentials. Check before spending a run:
 # every query would otherwise fail identically and read as 0% triggers. jq's
@@ -117,15 +191,6 @@ case $probe in
 esac
 
 # ------------------------------------------------------------------- run
-
-if [ $# -gt 0 ]; then
-  names=$*
-else
-  names=$(for f in "$sets_dir"/*.json; do
-    [ -f "$f" ] && basename "$f" .json
-  done)
-fi
-[ -n "$names" ] || die "no eval sets found in $sets_dir"
 
 mkdir -p "$out_dir"
 failed=0
@@ -152,13 +217,18 @@ run_helper() {
   fi
 }
 
+# Whether a result stands for the settings a plain run uses.
+stands() {
+  # $1 set name  $2 result file
+  stands_reason=$(due_reason "$1" "$2" "$default_model" "$default_runs") &&
+    [ -z "$stands_reason" ]
+}
+
 cmd_model=""
 [ -n "$model" ] && cmd_model="--model $model"
 
 for name in $names; do
   set_file="$sets_dir/$name.json"
-  [ -f "$set_file" ] || die "no eval set at $set_file"
-  [ -f "skills/$name/SKILL.md" ] || die "no skill at skills/$name"
 
   # Subset runs write to their own artifact so a partial run never overwrites the
   # canonical full-set result and read later as complete.
@@ -185,17 +255,36 @@ for name in $names; do
 
   : >"$stderr_log"
 
-  if run_helper "$set_file" "skills/$name" "$stderr_log" >"$json_out"; then
-    jq -r '"  \(.summary.passed)/\(.summary.total) queries as labeled"' \
-      "$json_out" 2>/dev/null ||
-      printf "  (could not read a summary from %s)\n" "$json_out"
+  # Written aside first, so neither an interrupted run nor a worse one costs a
+  # result that still stands.
+  if run_helper "$set_file" "skills/$name" "$stderr_log" >"$json_out.partial"; then
+    kept=false
+    if [ -z "$query_filter" ] && stands "$name" "$json_out" &&
+      ! stands "$name" "$json_out.partial"; then
+      kept=true
+      mv "$json_out.partial" "$out_dir/$name.other.json"
+      json_out="$out_dir/$name.other.json"
+    else
+      mv "$json_out.partial" "$json_out"
+    fi
+    jq -r '"  \(.summary.passed)/\(.summary.total) queries as labeled"' "$json_out"
     # Tally triggers to power the null-result guard below.
-    fired=$(jq '[.results[].triggers] | add // 0' "$json_out" 2>/dev/null)
-    case $fired in '' | *[!0-9]*) fired=0 ;; esac
+    fired=$(jq '[.results[].triggers] | add // 0' "$json_out")
     total_fired=$((total_fired + fired))
-    completed=$((completed + 1))
+    errors=$(jq '.summary.errors' "$json_out")
+    if [ "$errors" -gt 0 ]; then
+      printf "  %s of %s calls failed, so this result does not count — see %s\n" \
+        "$errors" "$(jq '[.results[].runs] | add' "$json_out")" "$stderr_log"
+      failed=$((failed + 1))
+    else
+      completed=$((completed + 1))
+    fi
+    if $kept; then
+      printf "  kept the last result, which still stands; this one is %s\n" "$json_out"
+    fi
   else
-    printf "  FAILED — see %s and %s\n" "$json_out" "$stderr_log"
+    rm -f "$json_out.partial"
+    printf "  FAILED — see the error above and %s\n" "$stderr_log"
     failed=$((failed + 1))
   fi
 done
@@ -222,16 +311,15 @@ if [ -n "$query_filter" ]; then
 fi
 
 # Null-result guard. A trigger scores only when `claude -p` emits the Skill/Read
-# tool_use on our uniquely named temp skill. If not one query — positive or
-# negative — fired across every set that ran, the measurement is broken, not the
-# descriptions: project .claude/skills discovery, the stream-json shape, or auth
-# has drifted, or every `claude -p` errored (now visible in the stderr logs).
-# Fail loudly rather than let a void run read as description bugs.
+# tool_use on the skill under test. If not one query — positive or negative —
+# fired across every set that ran, the measurement is broken, not the
+# descriptions: skill discovery or the stream-json shape has drifted. Fail loudly
+# rather than let a void run read as description bugs.
 if [ "$completed" -gt 0 ] && [ "$total_fired" -eq 0 ]; then
   printf "\nNULL RESULT — no query triggered a skill across the %s set(s) that ran.\n" "$completed"
   printf "This is a broken measurement, not a description problem. Check the\n"
-  printf "stderr logs in %s/, confirm project .claude/skills discovery still\n" "$out_dir"
-  printf "works on this Claude Code version, then re-run. Do not edit any\n"
+  printf "stderr logs in %s/, confirm this Claude Code version still loads\n" "$out_dir"
+  printf "the skills in ~/.claude/skills, then re-run. Do not edit any\n"
   printf "description off these artifacts.\n"
   exit 1
 fi

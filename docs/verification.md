@@ -134,8 +134,10 @@ Trigger behavior belongs to the eval sets in `spec/trigger-evals/`, which need
 `claude -p` (credentials, network, tokens) — run from a terminal before
 shipping a description change, never in CI. `sh scripts/run-trigger-evals`
 checks `claude auth status` first, drives `scripts/lib/run_eval_local.py`
-(installs a real temp skill under a fresh `CLAUDE_CONFIG_DIR`, detects `Skill`
-tool firing), and writes to git-ignored `artifacts/trigger-evals/`.
+(measures the skill where it is installed, detects the `Skill` tool firing), and
+writes to git-ignored `artifacts/trigger-evals/`. After a description change, run
+it with `--changed`, which skips every set whose last result still stands;
+`--list` says which are due without a login or a model.
 `check-payload --collisions` is the cheap neighbor: a vocabulary-overlap report,
 not a trigger prediction.
 
@@ -253,6 +255,15 @@ cases check which packages, languages, and links each flag selects, that
 before anything changes. They say nothing about whether a real install works.
 The payload CI job runs them.
 
+## Trigger-eval runner tests
+
+Run `python3 spec/trigger_evals_test.py -v` with Python 3.10 or newer and `jq`.
+Each case runs the real runner and engine in a temporary repository, with
+`claude` replaced by a stub that answers from the query text, so no tokens are
+spent. They cover which sets `--changed` picks, which saved results count, and
+that a failed, interrupted, or empty run is never taken for a measurement. They
+say nothing about whether a description triggers. The payload CI job runs them.
+
 ## Client policy regression tests
 
 Run `python3 spec/client_policy_test.py -v` with Python 3.11 or newer and `jq`.
@@ -336,8 +347,8 @@ hand-edit, and a hand-edit desynchronizes the recorded hash.
 **`payload`** — `ubuntu-latest`, a few minutes, no Homebrew. Shellchecks
 `check-payload`, `run-trigger-evals`, and the three `gen-*` scripts,
 byte-compiles `scripts/lib/run_eval_local.py`, runs the command-hook,
-locale-checker (on the runner's preinstalled Ruby), and feature-flag regression
-tests, then runs `check-payload` (on PRs with `--since origin/<base>` for the
+locale-checker (on the runner's preinstalled Ruby), feature-flag, and
+trigger-eval runner regression tests, then runs `check-payload` (on PRs with `--since origin/<base>` for the
 vendored-edit check). Closes with the spell check — `cspell` comes from npm,
 pinned to the major `mac` installs from Homebrew.
 

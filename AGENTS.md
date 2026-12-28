@@ -26,6 +26,8 @@ Run from the repository root. Install the linters with
 | Client policy tests | `python3 spec/client_policy_test.py -v` (Python 3.11+ and `jq`) |
 | Locale checker tests | `python3 spec/check_locales_test.py -v` (`RUBY=/usr/bin/ruby` for Ruby 2.6) |
 | Feature flag tests | `python3 spec/mac_features_test.py -v` (stubs every installer; safe to run) |
+| Trigger-eval runner tests | `python3 spec/trigger_evals_test.py -v` (stubs `claude`; spends no tokens) |
+| Trigger evals due | `sh scripts/run-trigger-evals --list` (reads only; `--changed` runs them, from a terminal) |
 | Description overlap report | `sh scripts/check-payload --collisions` |
 | Spelling | `cspell lint --no-progress --dot "**/*"` |
 | Run the provisioner | `sh mac 2>&1 \| tee ~/laptop.log` — mutates the machine; keep the log |
@@ -181,13 +183,15 @@ checks a machine can run.
   [Commands](#commands) are clean, and the eval engine byte-compiles.
 - `sh scripts/check-payload` exits zero. Warnings may stand; failures never
   do, payload included.
-- `python3 spec/client_policy_test.py`, `python3 spec/check_locales_test.py`, and
-  `python3 spec/mac_features_test.py` pass, and
+- `python3 spec/client_policy_test.py`, `python3 spec/check_locales_test.py`,
+  `python3 spec/mac_features_test.py`, and `python3 spec/trigger_evals_test.py`
+  pass, and
   `cspell lint --no-progress --dot "**/*"` exits zero.
 - A change to `mac` is run on a fresh macOS VM. Say so plainly when you only
   linted it; shellcheck passing is not a run.
 - A changed skill `description` runs its trigger eval in `spec/trigger-evals/`
-  when one exists. It needs a terminal, so say so when you skipped it.
+  when one exists. It needs a terminal, so when you can't run it, give the user
+  `sh scripts/run-trigger-evals --changed <name>` and say it wasn't run.
 
 ## References
 

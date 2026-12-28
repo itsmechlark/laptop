@@ -25,31 +25,47 @@ Self-contained on purpose: it does NOT import from the external skill-creator
 package, so the check no longer depends on a harness that has drifted out from
 under it.
 
-Output is the same JSON shape the old harness emitted, with two additions:
-`mechanism` (so an artifact records how it was measured) and `stderr_log`.
+Output is the same JSON shape the old harness emitted, plus what `--due-against`
+needs to tell whether a saved result still stands: `mechanism`, `model`,
+`runs_per_query`, and `summary.errors`. It also names the `stderr_log`.
 """
 
 import argparse
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 
+# How a result was measured, when it was the shipped description that ran.
+INSTALLED = "installed-skill"
+
+
+# Set on Ctrl-C. A call that starts just as the signal lands never receives it,
+# so each one checks this and stops itself.
+interrupted = threading.Event()
+
+
+class QueryError(Exception):
+    """A `claude -p` call that ended without an answer, so it measured nothing."""
+
+
 def parse_skill_md(skill_path: Path) -> tuple[str, str, str]:
     """Return (name, description, full_content) for a SKILL.md.
 
     Inlined rather than imported from the skill-creator package: the whole point
-    of this rewrite is to stop depending on that harness. Handles single-line
-    descriptions and YAML block scalars (>, |, >-, |-), which is all the repo's
-    SKILL.md files use.
+    of this rewrite is to stop depending on that harness. A description may run
+    over several lines in any YAML form; its lines are joined with spaces, which
+    is close enough to compare one version with another.
     """
     content = (skill_path / "SKILL.md").read_text()
     lines = content.split("\n")
@@ -73,16 +89,13 @@ def parse_skill_md(skill_path: Path) -> tuple[str, str, str]:
         if line.startswith("name:"):
             name = line[len("name:"):].strip().strip('"').strip("'")
         elif line.startswith("description:"):
-            value = line[len("description:"):].strip()
-            if value in (">", "|", ">-", "|-"):
-                cont: list[str] = []
+            parts = [line[len("description:"):].strip()]
+            while i + 1 < len(fm) and (not fm[i + 1].strip() or fm[i + 1][0] in " \t"):
                 i += 1
-                while i < len(fm) and (fm[i].startswith("  ") or fm[i].startswith("\t")):
-                    cont.append(fm[i].strip())
-                    i += 1
-                description = " ".join(cont)
-                continue
-            description = value.strip('"').strip("'")
+                parts.append(fm[i].strip())
+            if re.fullmatch(r"[>|][-+0-9]*(\s+#.*)?", parts[0]):
+                del parts[0]
+            description = " ".join(filter(None, parts)).strip('"').strip("'")
         i += 1
 
     return name, description, content
@@ -117,6 +130,37 @@ def _write_probe_skill(root: Path, probe_name: str, description: str) -> Path:
     return skill_dir
 
 
+def _stream_events(process: subprocess.Popen, timeout: int):
+    """Yield each stream-json event until `claude` closes its output."""
+    fd = process.stdout.fileno()
+    deadline = time.time() + timeout
+    buffer = b""
+    while True:
+        if interrupted.is_set():
+            raise QueryError("interrupted")
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            raise QueryError(f"no answer within {timeout}s")
+        ready, _, _ = select.select([fd], [], [], min(1.0, remaining))
+        if not ready:
+            if process.poll() is None:
+                continue
+            # A child that outlives claude can hold the pipe open forever.
+            chunk = b""
+        else:
+            chunk = os.read(fd, 8192)
+        *lines, buffer = (buffer + chunk).split(b"\n")
+        if not chunk:
+            lines.append(buffer)
+        for line in lines:
+            try:
+                yield json.loads(line.decode("utf-8", errors="replace"))
+            except json.JSONDecodeError:
+                continue
+        if not chunk:
+            return
+
+
 def run_single_query(
     query: str,
     skill_name: str,
@@ -128,6 +172,9 @@ def run_single_query(
     use_probe: bool = False,
 ) -> bool:
     """Run one query and report whether the skill under test fired.
+
+    Raises QueryError when the call failed or timed out: that is no evidence
+    about the description, and must not be mistaken for a miss.
 
     Runs against the DEFAULT config dir. An earlier version pointed
     CLAUDE_CONFIG_DIR at a throwaway directory to keep the maintainer's
@@ -204,102 +251,74 @@ def run_single_query(
                 env=env,
             )
 
-            triggered = False
-            start_time = time.time()
-            buffer = ""
             pending_tool_name = None
             accumulated_json = ""
 
             try:
-                while time.time() - start_time < timeout:
-                    if process.poll() is not None:
-                        remaining = process.stdout.read()
-                        if remaining:
-                            buffer += remaining.decode("utf-8", errors="replace")
-                        break
+                for event in _stream_events(process, timeout):
+                    # Early detection from partial stream events: the model
+                    # emits the tool_use block before the tool executes.
+                    if event.get("type") == "stream_event":
+                        se = event.get("event", {})
+                        se_type = se.get("type", "")
 
-                    ready, _, _ = select.select([process.stdout], [], [], 1.0)
-                    if not ready:
-                        continue
+                        if se_type == "content_block_start":
+                            cb = se.get("content_block", {})
+                            if cb.get("type") == "tool_use":
+                                tool_name = cb.get("name", "")
+                                if tool_name in watched_tools:
+                                    pending_tool_name = tool_name
+                                    accumulated_json = ""
+                                else:
+                                    # An allowed non-Skill tool (Glob/Grep)
+                                    # can precede the Skill call; ignore it
+                                    # and keep watching rather than scoring a
+                                    # false miss on the first tool. The run
+                                    # ends as "not triggered" only at
+                                    # message_stop/result below.
+                                    pending_tool_name = None
 
-                    chunk = os.read(process.stdout.fileno(), 8192)
-                    if not chunk:
-                        break
-                    buffer += chunk.decode("utf-8", errors="replace")
+                        elif se_type == "content_block_delta" and pending_tool_name:
+                            delta = se.get("delta", {})
+                            if delta.get("type") == "input_json_delta":
+                                accumulated_json += delta.get("partial_json", "")
+                                # Substring match on the whole input JSON
+                                # covers both Skill (`skill`: name) and Read
+                                # (`file_path`: .../<target_name>/SKILL.md).
+                                # Safe as a substring test: no skill name in
+                                # skills/ is a substring of another.
+                                if target_name in accumulated_json:
+                                    return True
 
-                    while "\n" in buffer:
-                        line, buffer = buffer.split("\n", 1)
-                        line = line.strip()
-                        if not line:
-                            continue
-                        try:
-                            event = json.loads(line)
-                        except json.JSONDecodeError:
-                            continue
+                        elif se_type in ("content_block_stop", "message_stop"):
+                            if pending_tool_name:
+                                return target_name in accumulated_json
+                            if se_type == "message_stop":
+                                return False
 
-                        # Early detection from partial stream events: the model
-                        # emits the tool_use block before the tool executes.
-                        if event.get("type") == "stream_event":
-                            se = event.get("event", {})
-                            se_type = se.get("type", "")
+                    # Fallback: full assistant message (no partial stream).
+                    elif event.get("type") == "assistant":
+                        message = event.get("message", {})
+                        for content_item in message.get("content", []):
+                            if content_item.get("type") != "tool_use":
+                                continue
+                            tool_name = content_item.get("name", "")
+                            tool_input = content_item.get("input", {})
+                            if tool_name == "Skill":
+                                return target_name in tool_input.get("skill", "")
+                            return "Read" in watched_tools and tool_name == "Read" \
+                                and target_name in tool_input.get("file_path", "")
 
-                            if se_type == "content_block_start":
-                                cb = se.get("content_block", {})
-                                if cb.get("type") == "tool_use":
-                                    tool_name = cb.get("name", "")
-                                    if tool_name in watched_tools:
-                                        pending_tool_name = tool_name
-                                        accumulated_json = ""
-                                    else:
-                                        # An allowed non-Skill tool (Glob/Grep)
-                                        # can precede the Skill call; ignore it
-                                        # and keep watching rather than scoring a
-                                        # false miss on the first tool. The run
-                                        # ends as "not triggered" only at
-                                        # message_stop/result below.
-                                        pending_tool_name = None
-
-                            elif se_type == "content_block_delta" and pending_tool_name:
-                                delta = se.get("delta", {})
-                                if delta.get("type") == "input_json_delta":
-                                    accumulated_json += delta.get("partial_json", "")
-                                    # Substring match on the whole input JSON
-                                    # covers both Skill (`skill`: name) and Read
-                                    # (`file_path`: .../<target_name>/SKILL.md).
-                                    # Safe as a substring test: no skill name in
-                                    # skills/ is a substring of another.
-                                    if target_name in accumulated_json:
-                                        return True
-
-                            elif se_type in ("content_block_stop", "message_stop"):
-                                if pending_tool_name:
-                                    return target_name in accumulated_json
-                                if se_type == "message_stop":
-                                    return False
-
-                        # Fallback: full assistant message (no partial stream).
-                        elif event.get("type") == "assistant":
-                            message = event.get("message", {})
-                            for content_item in message.get("content", []):
-                                if content_item.get("type") != "tool_use":
-                                    continue
-                                tool_name = content_item.get("name", "")
-                                tool_input = content_item.get("input", {})
-                                if tool_name == "Skill" and target_name in tool_input.get("skill", ""):
-                                    triggered = True
-                                elif "Read" in watched_tools and tool_name == "Read" \
-                                        and target_name in tool_input.get("file_path", ""):
-                                    triggered = True
-                                return triggered
-
-                        elif event.get("type") == "result":
-                            return triggered
+                    elif event.get("type") == "result":
+                        if event.get("is_error"):
+                            raise QueryError(event.get("result") or "claude reported an error")
+                        return False
             finally:
                 if process.poll() is None:
                     process.kill()
                     process.wait()
 
-            return triggered
+            raise QueryError("claude ended without a result")
         finally:
             if stderr_log and err_dst is not subprocess.DEVNULL:
                 err_dst.close()
@@ -332,33 +351,45 @@ def run_eval(
     # shared state — its env dict, temp dirs, and probe name are all per-call.
     with ThreadPoolExecutor(max_workers=num_workers) as executor:
         future_to_info = {}
-        for item in eval_set:
-            for run_idx in range(runs_per_query):
-                future = executor.submit(
-                    run_single_query,
-                    item["query"],
-                    skill_name,
-                    description,
-                    timeout,
-                    extra_flags,
-                    stderr_log,
-                    model,
-                    use_probe,
-                )
-                future_to_info[future] = (item, run_idx)
-
         query_triggers: dict[str, list[bool]] = {}
         query_items: dict[str, dict] = {}
-        for future in as_completed(future_to_info):
-            item, _ = future_to_info[future]
-            query = item["query"]
-            query_items[query] = item
-            query_triggers.setdefault(query, [])
-            try:
-                query_triggers[query].append(future.result())
-            except Exception as e:  # noqa: BLE001 - surface, never swallow
-                print(f"Warning: query failed: {e}", file=sys.stderr)
-                query_triggers[query].append(False)
+        errors = 0
+        try:
+            for item in eval_set:
+                for run_idx in range(runs_per_query):
+                    future = executor.submit(
+                        run_single_query,
+                        item["query"],
+                        skill_name,
+                        description,
+                        timeout,
+                        extra_flags,
+                        stderr_log,
+                        model,
+                        use_probe,
+                    )
+                    future_to_info[future] = (item, run_idx)
+
+            for future in as_completed(future_to_info):
+                item, _ = future_to_info[future]
+                query = item["query"]
+                query_items[query] = item
+                query_triggers.setdefault(query, [])
+                try:
+                    query_triggers[query].append(future.result())
+                except Exception as e:  # noqa: BLE001 - surface, never swallow
+                    print(f"Warning: query failed: {e}", file=sys.stderr)
+                    if stderr_log:
+                        with open(stderr_log, "a") as log:
+                            log.write(f"\nquery failed: {e} :: {query[:80]!r}\n")
+                    errors += 1
+                    query_triggers[query].append(False)
+        except KeyboardInterrupt:
+            # Leaving the `with` block waits for every queued call, so without
+            # this Ctrl-C would go on spending tokens.
+            interrupted.set()
+            executor.shutdown(wait=False, cancel_futures=True)
+            raise
 
     for query, triggers in query_triggers.items():
         item = query_items[query]
@@ -383,15 +414,73 @@ def run_eval(
     return {
         "skill_name": skill_name,
         "description": description,
-        "mechanism": "probe-skill" if use_probe else "installed-skill",
+        "mechanism": "probe-skill" if use_probe else INSTALLED,
+        "model": model,
+        "runs_per_query": runs_per_query,
         "stderr_log": stderr_log,
         "results": results,
         "summary": {
             "total": total,
             "passed": passed,
             "failed": total - passed,
+            "errors": errors,
         },
     }
+
+
+def installed_mismatch(skill_name: str, description: str) -> str | None:
+    """Say why the installed skill is not the one described, if it isn't.
+
+    The default mode measures whatever `~/.claude/skills` holds. From a second
+    checkout or a worktree that can be another version of the skill, and the
+    result would be recorded against a description that never ran.
+    """
+    config_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    installed = config_dir / "skills" / skill_name
+    try:
+        _, installed_description, _ = parse_skill_md(installed)
+    except FileNotFoundError:
+        return f"{skill_name} is not installed at {installed}"
+    except (OSError, ValueError) as e:
+        return f"cannot read the installed {skill_name}: {e}"
+    if installed_description != description:
+        return f"this description differs from the installed one at {installed}"
+    return None
+
+
+def due_reason(
+    saved_path: Path, eval_set: list[dict], description: str, model: str | None, runs_per_query: int
+) -> str | None:
+    """Say why a saved result no longer stands for this skill, or None if it does."""
+    if not saved_path.exists():
+        return "never measured"
+    try:
+        saved = json.loads(saved_path.read_text())
+        summary = saved["summary"]
+        if saved.get("mechanism") != INSTALLED or "errors" not in summary:
+            return "last result came from an older runner"
+        saved_labels = {r["query"]: r["should_trigger"] for r in saved["results"]}
+        fired = sum(r["triggers"] for r in saved["results"])
+        saved_description, saved_model = saved["description"], saved["model"]
+        saved_runs, errors = saved["runs_per_query"], summary["errors"]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "last result is unreadable"
+
+    if saved_description != description:
+        return "description changed"
+    if saved_labels != {item["query"]: item["should_trigger"] for item in eval_set}:
+        return "queries changed"
+    if errors:
+        return f"{errors} call{'' if errors == 1 else 's'} failed last time"
+    if not fired:
+        # Either the description never works or the skill never loaded, and the
+        # result can't say which.
+        return "nothing fired last time"
+    if saved_model != model:
+        return f"last measured with {saved_model or 'the default model'}"
+    if saved_runs < runs_per_query:
+        return f"last measured with {saved_runs} run{'' if saved_runs == 1 else 's'} per query"
+    return None
 
 
 def main():
@@ -422,6 +511,14 @@ def main():
              "the doing-tools so the model must reach for a skill instead of "
              "executing the task directly (headless Claude otherwise just runs "
              "Bash and never invokes the Skill tool).",
+    )
+    parser.add_argument(
+        "--due-against",
+        type=Path,
+        default=None,
+        metavar="RESULT",
+        help="Run nothing. Print why the saved RESULT no longer stands for this skill, "
+             "or nothing when it does.",
     )
     parser.add_argument("--verbose", action="store_true", help="Print progress to stderr")
     args = parser.parse_args()
@@ -454,6 +551,22 @@ def main():
     description = args.description or original_description
     extra_flags = [f for f in args.claude_flags.split("|") if f != ""]
 
+    if args.due_against:
+        reason = due_reason(
+            args.due_against, eval_set, description, args.model, args.runs_per_query
+        )
+        if reason:
+            print(reason)
+        return
+
+    # An override is measured through its own probe, so only the shipped text
+    # has to match what is installed.
+    if args.description is None:
+        mismatch = installed_mismatch(name, description)
+        if mismatch:
+            print(f"Error: {mismatch}", file=sys.stderr)
+            sys.exit(1)
+
     if args.verbose:
         print(f"Evaluating (real skill): {description[:100]}", file=sys.stderr)
 
@@ -472,6 +585,12 @@ def main():
         # live in ~/.claude/skills and can be measured where it sits.
         use_probe=args.description is not None,
     )
+
+    if args.description is None:
+        mismatch = installed_mismatch(name, description)
+        if mismatch:
+            print(f"Error: the skill changed during the run: {mismatch}", file=sys.stderr)
+            sys.exit(1)
 
     if args.verbose:
         summary = output["summary"]

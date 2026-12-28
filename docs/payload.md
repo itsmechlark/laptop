@@ -35,6 +35,7 @@ spec/                   # verification tests and fixtures
   client_policy_test.py  # Claude, Codex, and Cursor policy regressions (Python 3.11+ and jq)
   check_locales_test.py  # translate-locales checker regressions (needs ruby)
   mac_features_test.py   # mac feature-flag regressions; every installer stubbed
+  trigger_evals_test.py  # run-trigger-evals regressions; claude stubbed, no tokens spent
   rules-cases.txt       # path -> which rules/ load for it
   agents-fixture/       # every agent-definition violation; proves the check fires
   invocability-fixture/ # deliberate violations; proves the check still fires
