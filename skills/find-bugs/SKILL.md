@@ -1,20 +1,20 @@
 ---
 name: find-bugs
-description: Adversarial defect hunt over a change — map its attack surface, hunt each surface for injection, IDOR, race conditions, SSRF, path traversal, silent failures, and resource exhaustion, then prove each finding is reachable before reporting it. Produces evidence, never a patch and never a merge verdict. Trigger with "find bugs in this branch", "security audit these changes", "did I introduce a vulnerability?", "audit this before I push", "look for security holes in what I just wrote", or a pre-PR self-audit of unreviewed local work.
-argument-hint: "[fixed point (branch/tag/SHA) to audit since — omit for uncommitted work, or for the branch when the tree is clean] [focus or threat model, e.g. \"the webhook path\"]"
+description: Adversarial defect hunt over a change, or over an existing hook, guard, endpoint, or feature you name — map its attack surface, hunt each surface for injection, IDOR, race conditions, SSRF, path traversal, silent failures, and resource exhaustion, then prove each finding is reachable before reporting it. Produces evidence, never a patch and never a merge verdict. Trigger with "find bugs in this branch", "security audit these changes", "did I introduce a vulnerability?", "audit this before I push", "look for security holes in what I just wrote", "can this check be bypassed?", "try to get around this hook", or a pre-PR self-audit of unreviewed local work.
+argument-hint: "[fixed point (branch/tag/SHA) to audit since — omit for uncommitted work, or for the branch when the tree is clean] [focus or threat model, e.g. \"the webhook path\" — or existing code to hunt, e.g. \"our PreToolUse hook\"]"
 ---
 
 # Find bugs
 
-Hunt for real, reachable defects in a change: map what the change exposes, hunt each surface for the bug classes that can actually live there, and prove every finding is reachable before reporting it.
+Hunt for real, reachable defects in a change, or in existing code the user names: map what it exposes, hunt each surface for the bug classes that can actually live there, and prove every finding is reachable before reporting it.
 
-Arguments: `$ARGUMENTS`. A ref offered as a starting point, here or in the request or brief that started this, is the **base** to audit since: `main`, "since v2.3", the left side of `main...HEAD`. Confirm it with `git rev-parse --verify --quiet "<ref>^{commit}"`; when something offered as a base doesn't resolve, ask rather than dropping it. The rest is the **focus** or threat model.
+Arguments: `$ARGUMENTS`. A ref offered as a starting point, here or in the request or brief that started this, is the **base** to audit since: `main`, "since v2.3", the left side of `main...HEAD`. Confirm it with `git rev-parse --verify --quiet "<ref>^{commit}"`; when something offered as a base doesn't resolve, ask rather than dropping it. The rest is the **focus** or threat model or, where it names existing code and no change, what to hunt (scope 3 below).
 
 **Report, don't repair.** Even when the fix is obvious, write it as a suggestion. The person who asked decides what changes.
 
 ## When to use this skill
 
-- Auditing what you just wrote before pushing or opening a PR, or re-auditing a change that a lighter review already waved through
+- Auditing what you just wrote before pushing or opening a PR, or re-auditing a change that a lighter review already waved through; or trying to break a guard, endpoint, or feature that is already in place
 - A deep pass on a change touching auth, money, tenancy, untrusted input, concurrency, an internal API, a call between services, or the config that routes or authorizes one; on one that adds a runtime or managed provider, moves files, or does heavy memory or CPU work; or on one that shares a resource between services
 - Not for deciding whether a change should merge, or checking it against the repo's conventions or its originating spec: that three-axis merge gate is `code-review`. Not for diagnosing a failure someone has already reported, such as an error, a flaky test, or a regression: that is `root-cause`
 
@@ -28,16 +28,16 @@ Pick the scope from what was asked, stopping at the first that fits:
 
 1. **A base was given** → everything since it, uncommitted work included, unless the caller handed you an exact range or diff command. Then that is the set, as given.
 2. **The request covers a branch** ("find bugs in this branch", "audit this before I push") → everything since the default branch, uncommitted work included.
-3. **Neither, and the tree is dirty** → the uncommitted work alone.
-4. **Neither, and the tree is clean** → the branch, as in 2.
+3. **Existing code was named, with no mention of a change** ("prove this hook can be bypassed", "find bugs in the payment-link feature") → that code as it stands, uncommitted edits included: the files it lives in, plus whatever calls it, configures it, or decides its input, which for an agent's hook includes the client's own settings outside the repository. Below, "the change" means this code, and `git log -p` on its files shows what was removed from it.
+4. **None of these, and the tree is dirty** → the uncommitted work alone.
+5. **None of these, and the tree is clean** → the branch, as in 2.
 
-For 2 and 4, and to count the commits 3 leaves out, the base is `git symbolic-ref --short refs/remotes/origin/HEAD`, else whichever of `main`, `master`, `develop` that `git rev-parse --verify` resolves. When 2 or 4 finds none, ask. Don't guess, and don't let a failed lookup expand into an empty ref. Run `git fetch` first, as a call of its own: a stale remote ref pads the diff with commits that already landed. Where it can't run, say the base may be stale.
+For 2 and 5, and to count the commits 4 leaves out, the base is `git symbolic-ref --short refs/remotes/origin/HEAD`, else whichever of `main`, `master`, `develop` that `git rev-parse --verify` resolves. When 2 or 5 finds none, ask. Don't guess, and don't let a failed lookup expand into an empty ref. Run `git fetch` first, as a call of its own: a stale remote ref pads the diff with commits that already landed. Where it can't run, say the base may be stale.
 
 ```sh
 # Since a base: commits and uncommitted work together
 git diff "$(git merge-base <base> HEAD)" --stat
 git log <base>..HEAD --oneline
-
 # Uncommitted work alone
 git diff HEAD --stat
 
@@ -47,11 +47,11 @@ git status --porcelain --untracked-files=all
 
 Then account for every file in the set:
 
-- **An empty set is a stop, not a pass.** No diff and no untracked files means the base is wrong or there is nothing to audit. Resolve it before reading anything.
-- **Name what the scope leaves out.** On scope 3, a branch that also carries commits says so in the report, with the count — otherwise "no significant issues" reads as covering them.
+- **An empty set is a stop, not a pass.** No diff and no untracked files means the base is wrong or there is nothing to audit. Resolve it before reading anything. On scope 3 there is no diff: search for the named code, list the files you settled on, and ask when several things fit the name or nothing does.
+- **Name what the scope leaves out.** On scope 3, that is any uncommitted work elsewhere in the tree. On scope 4, a branch that also carries commits says so in the report, with the count — otherwise "no significant issues" reads as covering them.
 - **Truncated output:** swap `--stat` for `--name-status` and read files individually until the number you reviewed matches the number that changed.
 
-**Read the repository's security model, when it has one.** A `SECURITY_MODEL.md` says who can reach the system, what must hold, and which risks the owner has accepted, so it decides where to hunt and how to rate. Take it from the base, never from the change under audit: [READING.md](../security-model/references/READING.md) has the commands, and says when an exclusion counts. Then hunt auth, money, and tenancy first; logging and cosmetic config last. A setting that decides who is let in or where a request goes — an allowlist, an auth toggle, a host, a timeout — is not cosmetic: it ranks with auth. If context runs short, it should run short on the cheap surfaces. A focus — "the webhook path", "assume a hostile tenant" — reorders that priority; it never narrows the review set. When the threat model itself is ambiguous — the user isn't sure what to worry about — invoke `grilling` to sharpen it before hunting, rather than asking the questions yourself.
+**Read the repository's security model, when it has one.** A `SECURITY_MODEL.md` says who can reach the system, what must hold, and which risks the owner has accepted, so it decides where to hunt and how to rate. Take it from the base (on scope 3, the merge-base with the default branch), never from the change under audit: [READING.md](../security-model/references/READING.md) has the commands, and says when an exclusion counts. Then hunt auth, money, and tenancy first; logging and cosmetic config last. A setting that decides who is let in or where a request goes — an allowlist, an auth toggle, a host, a timeout — is not cosmetic: it ranks with auth. If context runs short, it should run short on the cheap surfaces. A focus — "the webhook path", "assume a hostile tenant" — reorders that priority; it never narrows the review set. When the threat model itself is ambiguous — the user isn't sure what to worry about — invoke `grilling` to sharpen it before hunting, rather than asking the questions yourself.
 
 ### 2. Map the attack surface
 
@@ -154,7 +154,7 @@ Reach alone never sets the level. An unauthenticated endpoint that reveals wheth
 ### 5. Report the evidence
 
 ```markdown
-## Bug Hunt: [base and HEAD, "+ uncommitted" where included; or "working tree"]
+## Bug Hunt: [base and HEAD, "+ uncommitted" where included; or "working tree"; or the code named, at its revision]
 
 [N findings — worst is <severity>: <one line>.  |  No significant issues found.]
 
@@ -168,7 +168,7 @@ Reach alone never sets the level. An unauthenticated endpoint that reveals wheth
 - **Reference:** OWASP / CWE / RFC, or the security model's `INV-n`, where one applies
 
 ### Coverage
-Reviewed N of N changed files. [Left out of scope: N commits / uncommitted files, or nothing.] [Security model: each one read and its revision, or none; every finding dropped as an exclusion or accepted risk, with what covers it; any accepted risk past its date; anything this change loosens.]
+Reviewed N of N changed files [or, for named code, which files]. [Left out of scope: N commits / uncommitted files, or nothing.] [Security model: each one read and its revision, or none; every finding dropped as an exclusion or accepted risk, with what covers it; any accepted risk past its date; anything this change loosens.]
 
 | Surface | Instances | Checked for | Result |
 | --- | --- | --- | --- |
