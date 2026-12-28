@@ -757,6 +757,116 @@ class ClaudeSandboxedLoginGuardTest(ClaudeHooksCase):
                 self.assertIn(f"{command} *", excluded)
 
 
+class ClaudeImplicitPostGuardTest(ClaudeHooksCase):
+    def reason(self, command, env=None):
+        for hook in self.bash_hooks:
+            if "gh api sends POST" not in hook:
+                continue
+            stdout = self.run_hook(hook, {"tool_input": {"command": command}}, env=env).stdout
+            if stdout.strip():
+                return json.loads(stdout)["hookSpecificOutput"]["permissionDecisionReason"]
+        return ""
+
+    def test_a_field_without_a_method_is_denied(self):
+        for command in (
+            "gh api repos/o/r/issues/1/comments -f body=hi",
+            "gh api -F body=@note.md repos/o/r/issues/1/comments",
+            "gh api repos/o/r/issues --raw-field title=bug",
+            "gh api --input payload.json repos/o/r/issues",
+            "gh api repos/o/r/issues -fa=b",
+            "/opt/homebrew/bin/gh api repos/o/r/issues -f title=bug",
+            "timeout -s KILL 5 gh api repos/o/r/issues -f title=bug",
+            'gh api repos/o/r/issues -f title="stop --method=POST"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn("sends POST", self.reason(command))
+
+    def test_a_safe_call_does_not_excuse_the_one_beside_it(self):
+        for command in (
+            "gh api graphql -f query=q && gh api repos/o/r/issues -f title=bug",
+            "gh api --method GET x -f a=b\ngh api repos/o/r/issues -f title=bug",
+        ):
+            with self.subTest(command=command):
+                self.assertIn("sends POST", self.reason(command))
+
+    def test_text_a_shell_would_run_is_denied(self):
+        for command in (
+            "bash -c 'gh api x -f a=b'",
+            "eval 'gh api x -f a=b'",
+            "echo 'gh api x -f a=b' | sh",
+            "sh <<'EOF'\ngh api x -f a=b\nEOF",
+            "cat <<EOF\n$(gh api x -f a=b)\nEOF",
+            "echo 'x -f a=b' | xargs gh api",
+            'args="x -f a=b"; gh api $args',
+            "gh api $(echo x -f a=b)",
+            "echo $'it\\'s'; gh api x -f a=b; echo 'x'",
+            'echo "$(case a in a) gh api x -f a=b;; esac)"',
+            'x="gh api x -f a=b"; $x',
+            "trap 'gh api x -f a=b' EXIT",
+            "env -S 'gh api x -f a=b'",
+            "git -c alias.z='!gh api x -f a=b' z",
+            "python3 -c 'import os; os.system(\"gh api x -f a=b\")'",
+            "cat > run.py <<'EOF'\n# gh api x -f a=b\nEOF\npython3 run.py",
+            "echo 'gh api x -f a=b' > run; . ./run",
+            "git log --format='gh api x -f a=b' --'output'=.git/config; git diff",
+            "git commit -m 'gh api x -f a=b'",
+            "rg --pre=sh 'gh api x -f a=b' run",
+            "git grep -O'gh api x -f a=b' word",
+        ):
+            with self.subTest(command=command):
+                self.assertIn("sends POST", self.reason(command))
+
+    def test_shell_syntax_that_is_easy_to_misread_hides_nothing(self):
+        for command in (
+            "# step one \\\ngh api x -f a=b",
+            "echo a\\\\\ngh api x -f a=b",
+            "cat <<'EOF'\nfoo \\\nEOF\ngh api x -f a=b",
+            "cat <<'END-OF-FILE'\nhi\nEND-OF-FILE\ngh api x -f a=b",
+            "cat <<!\ndon't\n!\ngh api x -f a=b",
+            "cat <<EOF\n\tEOF\ndon't\nEOF\ngh api x -f a=b",
+            "(( y = 1 << x ))\ngh api x -f a=b",
+            'echo "$(echo hi # :)\ngh api x -f a=b)"',
+            """echo "${x:-"'"}"; gh api x -f a=b""",
+            "cat <(echo hi)#x; gh api x -f a=b",
+            "=gh api x -f a=b",
+            'gh api x -f a=b -t "-X"',
+            'echo "$path[path[\\$(gh api x -f a=b)]]"',
+            "grep x n & gh api x -f a=b",
+            "grep x n\\\n; gh api x -f a=b",
+        ):
+            with self.subTest(command=command):
+                self.assertIn("sends POST", self.reason(command))
+
+    def test_text_that_only_mentions_the_call_is_unaffected(self):
+        for command in (
+            "grep -rn 'gh api x -f a=b' skills",
+            "grep -rn 'gh api x -f' skills 2>/dev/null | head -5",
+            'rg "gh api x -f a=b" docs && wc -l README.md',
+            "cd docs; grep -n 'gh api .* -f ' *.md",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_reads_and_explicit_methods_are_unaffected(self):
+        for command in (
+            "gh api repos/o/r/pulls/1/comments",
+            "gh api --method POST repos/o/r/issues -f title=bug",
+            "gh api -X POST repos/o/r/issues -f title=bug",
+            "gh api graphql -f query=q",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_it_still_denies_when_python_cannot_start(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stub = Path(directory) / "python3"
+            stub.write_text("#!/bin/sh\nexit 126\n")
+            stub.chmod(0o755)
+            env = {**os.environ, "PATH": f"{directory}:{os.environ['PATH']}"}
+            self.assertIn("sends POST", self.reason("gh api x -f a=b", env=env))
+            self.assertEqual("", self.reason("gh pr view 1", env=env))
+
+
 class ClaudeInstallGateTest(ClaudeHooksCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
