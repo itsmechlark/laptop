@@ -23,10 +23,12 @@ commands do not expose.
 
 ## Gotchas
 
-- **Never pipe or redirect `gh` under the Claude Code / Codex sandbox.** A pipe,
-  redirect, or `$(...)` re-sandboxes the command, which then cannot reach the
-  keychain holding the token. Keep it a single bare command and shape output with
-  `gh`'s own flags. Full triage: `~/.agents/references/SANDBOX.md`.
+- **Never pipe, redirect, or wrap `gh` under the Claude Code sandbox.** A pipe,
+  a redirect (`2>/dev/null` included), a heredoc, a loop, a leading `cd`, or a
+  `$(...)` or backtick anywhere in the call re-sandboxes the command, which then
+  cannot reach the keychain holding the token. A hook denies these. Keep it a
+  single bare command and shape output with `gh`'s own flags; `2>&1` is fine.
+  Full triage: `~/.agents/references/SANDBOX.md`.
 - **A field flag turns `gh api` into a POST.** `gh api` is GET by default but
   sends POST the moment you add `-f`/`-F`/`--field`/`--raw-field`/`--input`, so
   `gh api … -f body=…` is a mutating write. Make it explicit — `gh api --method
@@ -35,10 +37,14 @@ commands do not expose.
 - **For complex POST bodies, write to `$TMPDIR` and use `--input`.** Piping a
   body into `gh api` (`echo '…' | gh api --input -`) re-sandboxes `gh` under an
   exclusion-list harness, breaking keychain access. Instead write the JSON with
-  `printf` or `jq` to a temp file, then pass it bare:
+  `printf` or `jq` to a temp file and print its path:
   ```sh
-  jq -n '{body: $b}' --arg b "$body" > "$TMPDIR/gh-body.json"
-  gh api --method POST repos/{owner}/{repo}/issues --input "$TMPDIR/gh-body.json"
+  jq -n '{body: $b}' --arg b "$body" > "$TMPDIR/gh-body.json"; echo "$TMPDIR/gh-body.json"
+  ```
+  Then pass that path literally, in a call of its own. `$TMPDIR` names a
+  different directory outside the sandbox, so `gh` would not find the file:
+  ```sh
+  gh api --method POST repos/{owner}/{repo}/issues --input <printed path>
   ```
   `--input` reads the whole request body from the file; it is incompatible with
   `-f`/`-F` field flags (use one or the other).

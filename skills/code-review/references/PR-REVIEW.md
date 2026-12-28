@@ -324,8 +324,9 @@ Three ways to submit, in increasing commitment:
 Omit `event` and the review is created in `PENDING` state; it notifies no one
 until submitted, which makes it the honest place to park a drafted review.
 
-```sh
-gh api repos/<owner>/<repo>/pulls/<n>/reviews --method POST --input - <<'JSON'
+Write the payload to a file under `$TMPDIR` with the file tool:
+
+```json
 {
   "body": "<summary>",
   "comments": [
@@ -333,7 +334,13 @@ gh api repos/<owner>/<repo>/pulls/<n>/reviews --method POST --input - <<'JSON'
      "body": "issue: this query runs once per row — see the loop above."}
   ]
 }
-JSON
+```
+
+Then pass its resolved path, in a call of its own. A heredoc puts `gh` back in
+the sandbox without its login:
+
+```sh
+gh api --method POST repos/<owner>/<repo>/pulls/<n>/reviews --input <absolute path>
 ```
 
 **Comment review** — the same call with `"event": "COMMENT"`, which publishes.

@@ -67,8 +67,11 @@ Then try for run history, because half the cost axis is unprovable without it:
 
 ```sh
 gh run list --limit 20
-gh run view "$(gh run list --limit 1 --json databaseId --jq '.[0].databaseId')" --log-failed
+gh run view <run-id> --log-failed
 ```
+
+Take the ID from the list. Nesting one `gh` call inside the other with `$(…)`
+puts both back in the sandbox without their login.
 
 **Without shell or `gh`, say so in the report's first line** — "Static analysis
 only; no run history" — and drop the measured-savings column rather than

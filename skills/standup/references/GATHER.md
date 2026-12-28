@@ -190,9 +190,13 @@ work a teammate is most likely to be waiting on:
 
 ```sh
 gh pr list --author "@me" --state all --limit 10
-gh pr list --search "reviewed-by:@me updated:>=$(date -v-3d +%Y-%m-%d)" --state all
+gh pr list --search "reviewed-by:@me updated:>=<YYYY-MM-DD>" --state all
 gh issue list --assignee "@me" --state open --limit 10
 ```
+
+Get the date from its own call first (`date -v-3d +%Y-%m-%d` for three days ago)
+and write it in. A `$(date …)` inside the `gh` call puts `gh` back in the sandbox
+without its login.
 
 `gh` may not be installed or authenticated. Check once with `gh auth status`; if
 it fails, say so in one line and move on to the question. Never block the update

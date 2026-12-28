@@ -188,16 +188,22 @@ reviewer has to reconcile two lists by hand.
 
 ```sh
 # Reply inside an inline comment's thread (needs the comment id).
-gh api repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replies \
+gh api --method POST repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replies \
   -f body='Fixed — the bound was inclusive. See 3f2a1c9.'
 
+# The same, for a reply with backticks or more than a sentence.
+gh api --method POST repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replies \
+  -F body=@<absolute path to reply.md>
+
 # Reply to the PR as a whole: the summary after working through a review.
-gh pr comment <n> --body-file "$TMPDIR/summary.md"
+gh pr comment <n> --body-file <absolute path to summary.md>
 ```
 
-Write anything longer than a sentence to a file under `$TMPDIR` and pass
-`--body-file`. Shell quoting mangles backticks, code fences, and apostrophes,
-and the macOS sandbox blocks `/tmp`. On a non-GitHub host, the equivalent is
+Run each as a call of its own. Write anything longer than a sentence, or with a
+backtick in it, to a file under `$TMPDIR`, and pass the file's resolved path:
+outside the sandbox `$TMPDIR` names a different directory. Shell quoting mangles
+code fences and apostrophes, and a backtick anywhere in the call puts `gh` back
+in the sandbox without its login. On a non-GitHub host, the equivalent is
 `glab` or the platform's API — same threads, different command.
 
 **Don't resolve the thread on the reviewer's behalf.** Resolving hides it, and
