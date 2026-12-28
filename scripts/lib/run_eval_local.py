@@ -170,6 +170,7 @@ def run_single_query(
     stderr_log: str | None = None,
     model: str | None = None,
     use_probe: bool = False,
+    claude: str = "claude",
 ) -> bool:
     """Run one query and report whether the skill under test fired.
 
@@ -220,7 +221,7 @@ def run_single_query(
         watched_tools = ("Skill", "Read") if use_probe else ("Skill",)
 
         cmd = [
-            "claude",
+            claude,
             "-p", query,
             "--output-format", "stream-json",
             "--verbose",
@@ -338,6 +339,7 @@ def run_eval(
     trigger_threshold: float = 0.5,
     model: str | None = None,
     use_probe: bool = False,
+    claude: str = "claude",
 ) -> dict:
     """Run the full eval set and return results in the harness's JSON shape."""
     results = []
@@ -367,6 +369,7 @@ def run_eval(
                         stderr_log,
                         model,
                         use_probe,
+                        claude,
                     )
                     future_to_info[future] = (item, run_idx)
 
@@ -503,6 +506,7 @@ def main():
     parser.add_argument("--runs-per-query", type=int, default=3, help="Runs per query")
     parser.add_argument("--trigger-threshold", type=float, default=0.5, help="Trigger-rate threshold")
     parser.add_argument("--model", default=None, help="Model for claude -p (default: user's configured model)")
+    parser.add_argument("--claude", default="claude", help="The claude executable to run")
     parser.add_argument("--stderr-log", default=None, help="File to append every claude -p stderr to")
     parser.add_argument(
         "--claude-flags",
@@ -584,6 +588,7 @@ def main():
         # Only a description override needs a probe: the shipped text is already
         # live in ~/.claude/skills and can be measured where it sits.
         use_probe=args.description is not None,
+        claude=args.claude,
     )
 
     if args.description is None:

@@ -675,7 +675,8 @@ belongs in a `cspell:ignore` comment beside the line it excuses.
   `sh scripts/run-trigger-evals slice` (one), with a logged-in `claude` CLI.
   After changing a description, `sh scripts/run-trigger-evals --changed` runs
   only the sets whose last result is out of date, and `--list` shows which those
-  are without running anything. To
+  are without running anything. Set `EVAL_CLAUDE` to run them through an alias
+  of yours that starts `claude`. To
   iterate on a single query, set `EVAL_QUERY` to a substring of it —
   `EVAL_QUERY="party size" sh scripts/run-trigger-evals domain-modeling` runs
   only the matching queries and writes to `<skill>.subset.json`, leaving the

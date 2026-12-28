@@ -34,9 +34,11 @@ args = sys.argv[1:]
 if args[:2] == ["auth", "status"]:
     print(json.dumps({{"loggedIn": True}}))
     sys.exit()
+with open(os.environ["STUB_LOG"] + ".calls", "a") as log:
+    log.write(json.dumps([os.environ.get("TOKEN"), args[:args.index("-p")]]) + "\\n")
 query = args[args.index("-p") + 1]
 if query.startswith("reply with exactly"):
-    print(json.dumps({{"result": "OK"}}))
+    print(json.dumps({{"result": "OK", "modelUsage": {{"model-behind-sonnet": {{}}}}}}))
     sys.exit()
 with open(os.environ["STUB_LOG"], "a") as log:
     log.write(query + "\\n")
@@ -75,6 +77,8 @@ stream({{"type": "message_stop"}})
 emit({{"type": "result", "subtype": "success", "is_error": False, "result": "done"}})
 """
 
+SHELLS = [shell for shell in ("bash", "zsh") if shutil.which(shell)]
+
 
 class TriggerEvalsTest(unittest.TestCase):
     def setUp(self):
@@ -103,7 +107,7 @@ class TriggerEvalsTest(unittest.TestCase):
         (stubs / "claude").write_text(CLAUDE_STUB)
         (stubs / "claude").chmod(0o755)
         self.env = {
-            **{k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"},
+            **{k: v for k, v in os.environ.items() if k not in ("CLAUDE_CONFIG_DIR", "EVAL_CLAUDE")},
             "HOME": str(home),
             "PATH": f"{stubs}{os.pathsep}{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
             "STUB_LOG": str(self.stub_log),
@@ -304,10 +308,13 @@ class TriggerEvalsTest(unittest.TestCase):
         self.assertEqual((self.results / "alpha.json").read_text(), before)
 
     def test_an_interrupted_run_stops_at_once_and_resumes_at_the_unfinished_set(self):
+        self.assert_stops_on_ctrl_c()
+
+    def assert_stops_on_ctrl_c(self, **env):
         self.write_set("beta", {"fire beta": True, "hang beta": False})
         with subprocess.Popen(
             ["sh", str(self.repo / "scripts" / "run-trigger-evals"), "--changed"],
-            env={**self.env, "RUNS_PER_QUERY": "20"},
+            env={**self.env, "RUNS_PER_QUERY": "20", **env},
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             start_new_session=True,
@@ -324,7 +331,7 @@ class TriggerEvalsTest(unittest.TestCase):
             finally:
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGKILL)
-        output = self.run_evals("--list", RUNS_PER_QUERY="20")
+        output = self.run_evals("--list", RUNS_PER_QUERY="20", **env)
         self.assertRegex(output, r"beta +never measured")
         self.assertNotIn("alpha", output)
 
@@ -338,6 +345,165 @@ class TriggerEvalsTest(unittest.TestCase):
         self.write_set("alpha", {"fire alpha": True, "unterminated alpha": False})
         self.run_evals("alpha")
         self.assertIn("Nothing to run", self.run_evals("--list", "alpha"))
+
+    # ---- EVAL_CLAUDE
+
+    # What an alias like the maintainer's does: look a credential up, then run
+    # claude with settings of its own. `work` goes through another alias, and
+    # `task` is a function.
+    ALIASES = """
+alias gateway='TOKEN="$(echo x >>"$HOME/lookups"; echo secret)" claude --settings="$HOME/my settings.json"'
+alias work="gateway --note=\\"it's [1m]\\""
+task() { TOKEN=from-task claude --task; }
+alias unrelated='echo hello'
+""" + r"""
+odd() { claude $'--note=ends\n' '' 'back\slash' '$HOME *'; }
+tidy() { claude --first; echo tidied; claude --second; }
+onward() { claude; echo done; }
+"""
+
+    def use_shell(self, shell):
+        """Start clean, with the aliases loaded by this interactive shell."""
+        home = Path(self.env["HOME"])
+        (home / {"bash": ".bashrc", "zsh": ".zshrc"}[shell]).write_text(self.ALIASES)
+        self.env["SHELL"] = shutil.which(shell)
+        for path in (home / "lookups", Path(f"{self.stub_log}.calls")):
+            path.unlink(missing_ok=True)
+        shutil.rmtree(self.results, ignore_errors=True)
+        self.queries_sent()
+        return home
+
+    def calls(self):
+        """The distinct (credential, leading arguments) claude was called with."""
+        lines = Path(f"{self.stub_log}.calls").read_text().splitlines()
+        return {(token, *args) for token, args in map(json.loads, lines)}
+
+    def test_an_alias_runs_every_call_after_one_credential_lookup(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                output = self.run_evals("alpha", EVAL_CLAUDE="gateway")
+                self.assertIn("sonnet is model-behind-sonnet", output)
+                self.assertEqual(self.queries_sent(), ["fire alpha", "ignore alpha"])
+                self.assertEqual(self.calls(), {("secret", f"--settings={home}/my settings.json")})
+                self.assertEqual((home / "lookups").read_text(), "x\n")
+
+    def test_an_alias_of_an_alias_and_a_function_both_work(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                self.run_evals("alpha", EVAL_CLAUDE="work")
+                self.assertEqual(
+                    self.calls(),
+                    {("secret", f"--settings={home}/my settings.json", "--note=it's [1m]")},
+                )
+                Path(f"{self.stub_log}.calls").unlink()
+                self.run_evals("alpha", EVAL_CLAUDE="task")
+                self.assertEqual(self.calls(), {("from-task", "--task")})
+
+    def test_unusual_arguments_reach_claude_unchanged(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.use_shell(shell)
+                self.run_evals("alpha", EVAL_CLAUDE="odd")
+                self.assertEqual(
+                    self.calls(), {(None, "--note=ends\n", "", "back\\slash", "$HOME *")}
+                )
+
+    def test_only_the_first_call_to_claude_is_used(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.use_shell(shell)
+                self.run_evals("alpha", EVAL_CLAUDE="tidy")
+                self.assertEqual(self.calls(), {(None, "--first")})
+
+    def test_a_failure_is_reported_even_when_the_command_goes_on(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.use_shell(shell)
+                self.run_evals("alpha", status=1, EVAL_CLAUDE="onward", STUB_MODE="crash")
+
+    def test_startup_files_do_not_change_the_settings_of_the_run(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                with open(home / {"bash": ".bashrc", "zsh": ".zshrc"}[shell], "a") as rc:
+                    rc.write("export EVAL_CLAUDE=work RUNS_PER_QUERY=2 EVAL_MODEL=haiku EVAL_QUERY=fire\n")
+                self.run_evals("alpha", EVAL_CLAUDE="gateway")
+                self.assertEqual(self.queries_sent(), ["fire alpha", "ignore alpha"])
+                saved = json.loads((self.results / "gateway" / "alpha.json").read_text())
+                self.assertEqual((saved["model"], saved["runs_per_query"]), ("sonnet", 1))
+                self.assertFalse((self.results / "work").exists())
+
+    def test_every_call_goes_through_the_alias_even_if_python_changes_path(self):
+        shims = Path(self.env["HOME"]) / "shims"
+        other = shims / "other"
+        other.mkdir(parents=True)
+        shutil.copy2(self.env["PATH"].split(os.pathsep)[0] + "/claude", other / "claude")
+        (shims / "python3").write_text(
+            f'#!/bin/sh\nPATH="{other}:$PATH" exec "{sys.executable}" "$@"\n'
+        )
+        (shims / "python3").chmod(0o755)
+        self.env["PATH"] = f"{shims}{os.pathsep}{self.env['PATH']}"
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                self.run_evals("alpha", EVAL_CLAUDE="gateway")
+                self.assertEqual(self.calls(), {("secret", f"--settings={home}/my settings.json")})
+
+    def test_each_command_keeps_its_own_results(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                self.run_evals("alpha")
+                plain = (self.results / "alpha.json").read_text()
+                self.assertIn("never measured", self.run_evals("--list", "alpha", EVAL_CLAUDE="gateway"))
+                self.assertFalse((home / "lookups").exists(), "--list looked a credential up")
+                self.queries_sent()
+                self.run_evals("--changed", "alpha", EVAL_CLAUDE="gateway")
+                self.assertEqual(self.queries_sent(), ["fire alpha", "ignore alpha"])
+                self.assertTrue((self.results / "gateway" / "alpha.json").exists())
+                self.assertEqual((self.results / "alpha.json").read_text(), plain)
+                self.assertIn("Nothing to run", self.run_evals("--changed", "alpha", EVAL_CLAUDE="gateway"))
+
+    def test_a_failure_behind_an_alias_is_still_a_failure(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.use_shell(shell)
+                output = self.run_evals("alpha", status=1, EVAL_CLAUDE="gateway", STUB_MODE="crash")
+                self.assertIn("2 of 2 calls failed", output)
+
+    def test_a_run_through_an_alias_can_be_interrupted(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                scratch = self.use_shell(shell) / "tmp"
+                scratch.mkdir(exist_ok=True)
+                self.assert_stops_on_ctrl_c(EVAL_CLAUDE="gateway", TMPDIR=str(scratch))
+                self.assertEqual(list(scratch.glob("trigger-eval-claude.*")), [])
+
+    def test_a_command_that_never_runs_claude_is_refused(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.use_shell(shell)
+                for command in ("unrelated", "no-such-command"):
+                    output = self.run_evals("alpha", status=1, EVAL_CLAUDE=command)
+                    self.assertIn(f"{command} did not reach", output)
+
+    def test_only_a_command_name_is_accepted(self):
+        for command in ("gateway --fast", "x;touch pwned", "$(id)", "../up", "-c"):
+            with self.subTest(command=command):
+                output = self.run_evals("--list", status=1, EVAL_CLAUDE=command)
+                self.assertIn("EVAL_CLAUDE takes the name", output)
+
+    def test_nothing_is_left_behind_after_an_alias_run(self):
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                home = self.use_shell(shell)
+                scratch = home / "tmp"
+                scratch.mkdir(exist_ok=True)
+                self.run_evals("alpha", EVAL_CLAUDE="gateway", TMPDIR=str(scratch))
+                self.run_evals("alpha", status=1, EVAL_CLAUDE="unrelated", TMPDIR=str(scratch))
+                self.assertEqual(list(scratch.iterdir()), [])
 
     # ---- --list, and arguments
 

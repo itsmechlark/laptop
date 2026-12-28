@@ -130,6 +130,25 @@ shows up there.
 `QUERY_TIMEOUT` (default 120s per query) override the defaults. A run in which
 any call failed exits non-zero.
 
+**Through another command.** `EVAL_CLAUDE` names an alias, function, or script
+from your own shell that ends up running `claude`, such as one that points it at
+a gateway or a second account:
+
+```sh
+EVAL_CLAUDE=my-gateway sh scripts/run-trigger-evals --changed slice
+```
+
+It takes a name only; to add arguments, make them part of the alias. The command
+has to be defined for an interactive `bash` or `zsh` (`~/.bashrc` or
+`~/.zshrc`), and has to call `claude` by name: one that uses a full path, or
+resets `PATH` first, starts Claude itself instead of the evals. Only its first
+call to `claude` counts. The command is resolved once per run, so an alias that
+asks a password manager for a key asks once and not once per call. The run
+prints which model answered, because `sonnet` can be a different model there.
+For the same reason its results are kept apart, in
+`artifacts/trigger-evals/<command>/`, and `--changed` and `--list` compare
+against those. Compare two descriptions only on results from the same command.
+
 The runner refuses a skill whose description differs from the installed one, as
 it does from a worktree: the result would be filed under text that never ran.
 

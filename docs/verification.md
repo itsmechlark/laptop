@@ -137,7 +137,9 @@ checks `claude auth status` first, drives `scripts/lib/run_eval_local.py`
 (measures the skill where it is installed, detects the `Skill` tool firing), and
 writes to git-ignored `artifacts/trigger-evals/`. After a description change, run
 it with `--changed`, which skips every set whose last result still stands;
-`--list` says which are due without a login or a model.
+`--list` says which are due without a login or a model. `EVAL_CLAUDE=<alias>`
+runs either through another command that starts `claude`, and keeps its results
+apart.
 `check-payload --collisions` is the cheap neighbor: a vocabulary-overlap report,
 not a trigger prediction.
 
@@ -261,7 +263,8 @@ Run `python3 spec/trigger_evals_test.py -v` with Python 3.10 or newer and `jq`.
 Each case runs the real runner and engine in a temporary repository, with
 `claude` replaced by a stub that answers from the query text, so no tokens are
 spent. They cover which sets `--changed` picks, which saved results count, and
-that a failed, interrupted, or empty run is never taken for a measurement. They
+that a failed, interrupted, or empty run is never taken for a measurement, and
+that a run through an alias in `bash` or `zsh` behaves the same. They
 say nothing about whether a description triggers. The payload CI job runs them.
 
 ## Client policy regression tests

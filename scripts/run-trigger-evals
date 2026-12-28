@@ -27,10 +27,21 @@
 #                                                # why; runs nothing, needs no login
 #   EVAL_QUERY="party size" sh scripts/run-trigger-evals domain-modeling
 #                                                # only queries matching a substring
+#   EVAL_CLAUDE=my-alias sh scripts/run-trigger-evals --changed
+#                                                # through another command that
+#                                                # ends up running claude
 # Env: RUNS_PER_QUERY (default 3), EVAL_MODEL (default sonnet),
 #      QUERY_TIMEOUT (default 120s per query),
 #      EVAL_QUERY (substring — run only matching queries; queries are unique, so a
-#      specific enough substring selects exactly one, for cheap single-query iteration).
+#      specific enough substring selects exactly one, for cheap single-query iteration),
+#      EVAL_CLAUDE (default claude — an alias, function, or script from your shell).
+#
+# EVAL_CLAUDE is resolved once, in your interactive shell, so an alias that looks a
+# credential up does it once per run and not once per call. What the alias puts in
+# the environment stays there; its arguments are kept in a private temporary file
+# until the run ends. Its results get a directory of their own,
+# artifacts/trigger-evals/<command>/, because the same model name can mean another
+# model there.
 #
 # Results land in artifacts/trigger-evals/<skill>.json (git-ignored); each
 # `claude -p` stderr is appended to artifacts/trigger-evals/<skill>.stderr.log so
@@ -48,7 +59,8 @@ set -u
 
 # The Python helper lives beside this script under lib/; capture its path before
 # we cd to the repository root.
-helper="$(cd "$(dirname "$0")" && pwd)/lib/run_eval_local.py"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+helper="$script_dir/lib/run_eval_local.py"
 
 # Run from the repository root: the eval reads spec/trigger-evals and skills/
 # from here. (Each query builds its own disposable temp project, so — unlike the
@@ -57,6 +69,20 @@ cd "$(dirname "$0")/.." || exit 2
 
 sets_dir=spec/trigger-evals
 out_dir=artifacts/trigger-evals
+
+# This run was started through another command (see EVAL_CLAUDE below). The shell
+# that resolved it read its startup files again, and they may set these too.
+resolved=false
+if [ "${1:-}" = --as-claude ] && [ -d "${EVAL_STAND_IN:-}" ]; then
+  shift
+  resolved=true
+  EVAL_CLAUDE=$EVAL_KEPT_COMMAND
+  RUNS_PER_QUERY=$EVAL_KEPT_RUNS
+  EVAL_MODEL=$EVAL_KEPT_MODEL
+  QUERY_TIMEOUT=$EVAL_KEPT_TIMEOUT
+  EVAL_QUERY=$EVAL_KEPT_QUERY
+fi
+
 default_runs=3
 default_model=sonnet
 runs_per_query=${RUNS_PER_QUERY:-$default_runs}
@@ -86,6 +112,99 @@ die() {
   printf "run-trigger-evals: %s\n" "$1" >&2
   exit 1
 }
+
+# ------------------------------------------------------------ EVAL_CLAUDE
+
+claude_command=${EVAL_CLAUDE:-claude}
+case $claude_command in
+  -* | .* | *[!A-Za-z0-9._-]*)
+    die "EVAL_CLAUDE takes the name of one command or alias, without arguments: $claude_command"
+    ;;
+esac
+[ "$claude_command" = claude ] || out_dir="$out_dir/$claude_command"
+
+# The `x` keeps a trailing newline that $(...) would drop, and LC_ALL=C lets sed
+# pass bytes that aren't valid text.
+quote() {
+  quoted=$(printf '%sx' "$1" | LC_ALL=C sed "s/'/'\\\\''/g")
+  printf "'%s'" "${quoted%x}"
+}
+
+# Replace the stand-in with a new file: a shell may still be reading the old one.
+# Private, since the command's arguments can hold a credential.
+write_stand_in() {
+  # stdin: the script
+  (umask 077 && cat >"$EVAL_STAND_IN/next") &&
+    chmod 700 "$EVAL_STAND_IN/next" &&
+    mv "$EVAL_STAND_IN/next" "$EVAL_STAND_IN/claude"
+}
+
+# Run this script again as $claude_command would run claude. A stand-in named
+# `claude` goes first on PATH; whatever the command expands to calls it, with the
+# environment and arguments it meant for claude.
+run_through_command() {
+  # $1 sets to run
+  EVAL_REAL_CLAUDE=$(command -v claude) || die "the claude CLI is not on PATH"
+  EVAL_STAND_IN=$(mktemp -d "${TMPDIR:-/tmp}/trigger-eval-claude.XXXXXX") ||
+    die "could not create a temporary directory"
+  trap 'rm -rf "$EVAL_STAND_IN"' EXIT
+  trap 'exit 130' INT TERM
+  EVAL_RUNNER="$script_dir/run-trigger-evals"
+  EVAL_SETS=$1
+  EVAL_KEPT_COMMAND=$claude_command
+  EVAL_KEPT_RUNS=$runs_per_query
+  EVAL_KEPT_MODEL=$model
+  EVAL_KEPT_TIMEOUT=$query_timeout
+  EVAL_KEPT_QUERY=$query_filter
+  export EVAL_REAL_CLAUDE EVAL_STAND_IN EVAL_RUNNER EVAL_SETS EVAL_KEPT_COMMAND \
+    EVAL_KEPT_RUNS EVAL_KEPT_MODEL EVAL_KEPT_TIMEOUT EVAL_KEPT_QUERY
+
+  # shellcheck disable=SC2016 # expanded by the script it is written into
+  printf '#!/bin/sh\nexec sh "$EVAL_RUNNER" --as-claude "$@"\n' | write_stand_in ||
+    die "could not write to $EVAL_STAND_IN"
+
+  # Interactive, or the shell reads no aliases; without job control, so Ctrl-C
+  # reaches every process of the run. PATH is set after the startup files, which
+  # may put their own directories first.
+  shell=${SHELL:-/bin/sh}
+  "$shell" -i +m -c "PATH=\"\$EVAL_STAND_IN:\$PATH\"; export PATH
+$claude_command"
+  shell_status=$?
+
+  # The command can go on after claude, so its own exit status proves nothing.
+  if [ -f "$EVAL_STAND_IN/status" ]; then
+    exit "$(cat "$EVAL_STAND_IN/status")"
+  elif [ -f "$EVAL_STAND_IN/started" ]; then
+    die "the run was cut short (exit $shell_status)"
+  fi
+  printf "run-trigger-evals: %s did not reach the evals (exit %s).\n" "$claude_command" "$shell_status" >&2
+  die "Check that $shell defines it, and that it calls claude by name, not by path or after resetting PATH"
+}
+
+# The stand-in was called. From here on it is claude with the command's arguments,
+# so every call below goes through it. Only this first call counts: once the run
+# is over, a further one just repeats its exit status.
+if $resolved; then
+  : >"$EVAL_STAND_IN/started"
+  finish() {
+    run_status=$?
+    printf '#!/bin/sh\nexit %s\n' "$run_status" | write_stand_in
+    echo "$run_status" >"$EVAL_STAND_IN/status"
+  }
+  trap finish EXIT
+  trap 'exit 130' INT TERM
+  {
+    printf '#!/bin/sh\nexec '
+    quote "$EVAL_REAL_CLAUDE"
+    for arg in "$@"; do
+      printf ' '
+      quote "$arg"
+    done
+    printf ' "$@"\n'
+  } | write_stand_in || die "could not write to $EVAL_STAND_IN"
+  # shellcheck disable=SC2086 # a list of set names
+  set -- $EVAL_SETS
+fi
 
 # ------------------------------------------------------------ arguments
 
@@ -167,28 +286,40 @@ if $changed_only || $list_only; then
   names=$due
 fi
 
+if [ "$claude_command" != claude ] && ! $resolved; then
+  run_through_command "$names"
+fi
+
 # ----------------------------------------------------------------- login
 
-command -v claude >/dev/null || die "the claude CLI is not on PATH"
+claude_path=$(command -v claude) || die "the claude CLI is not on PATH"
 
 # `claude -p` inherits this shell's credentials. Check before spending a run:
 # every query would otherwise fail identically and read as 0% triggers. jq's
 # `//` treats false as empty, so ask whether the key is present, then stringify.
-auth=$(claude auth status --json 2>/dev/null |
-  jq -r 'if has("loggedIn") then (.loggedIn | tostring) else "unreadable" end')
-[ "$auth" = true ] ||
-  die "the claude CLI is not logged in (loggedIn: $auth) — run 'claude auth login'"
+# Another command brings its own credentials, which only the call below can test.
+if ! $resolved; then
+  auth=$(claude auth status --json 2>/dev/null |
+    jq -r 'if has("loggedIn") then (.loggedIn | tostring) else "unreadable" end')
+  [ "$auth" = true ] ||
+    die "the claude CLI is not logged in (loggedIn: $auth) — run 'claude auth login'"
+fi
 
 # `loggedIn` only proves a credential was found and parsed, not that the server
 # still honors it: a revoked grant reports true here and then 401s on every
 # query, which reads as a null result rather than as the auth failure it is. One
-# cheap call settles it.
+# cheap call settles it, and names the model that really answers.
 probe=$(claude -p "reply with exactly: OK" --output-format json --model "$model" \
-  </dev/null 2>/dev/null | jq -r '.result // "no result"')
-case $probe in
+  </dev/null 2>/dev/null)
+answer=$(printf '%s' "$probe" | jq -r '.result // "no result"' 2>/dev/null)
+case $answer in
   *OK*) ;;
-  *) die "the claude CLI is logged in but cannot call the API: $probe" ;;
+  *) die "$claude_command cannot call the API: ${answer:-no answer}" ;;
 esac
+if $resolved; then
+  answered_by=$(printf '%s' "$probe" | jq -r '(.modelUsage // {}) | keys | join(", ")')
+  fancy_echo "Running through $claude_command — $model is ${answered_by:-a model it did not name} ..."
+fi
 
 # ------------------------------------------------------------------- run
 
@@ -207,13 +338,13 @@ run_helper() {
     python3 "$helper" \
       --eval-set "$1" --skill-path "$2" \
       --runs-per-query "$runs_per_query" --timeout "$query_timeout" \
-      --stderr-log "$3" $cmd_model --query "$query_filter" --verbose
+      --stderr-log "$3" --claude "$claude_path" $cmd_model --query "$query_filter" --verbose
   else
     # shellcheck disable=SC2086 # cmd_model is an intentional optional flag pair
     python3 "$helper" \
       --eval-set "$1" --skill-path "$2" \
       --runs-per-query "$runs_per_query" --timeout "$query_timeout" \
-      --stderr-log "$3" $cmd_model --verbose
+      --stderr-log "$3" --claude "$claude_path" $cmd_model --verbose
   fi
 }
 
