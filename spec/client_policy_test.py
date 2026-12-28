@@ -46,6 +46,21 @@ class CodexPolicyTest(unittest.TestCase):
             claude_network["allowLocalBinding"],
         )
 
+    def test_pull_request_changes_need_approval_in_both_clients(self):
+        asked = {
+            match[1]
+            for rule in self.claude["permissions"]["ask"]
+            if (match := re.fullmatch(r"Bash\(gh pr ([a-z-]+)\*\)", rule))
+        }
+        rules = (ROOT / ".codex/rules/default.rules").read_text()
+        block = re.search(
+            r'pattern = \["gh", "pr", \[(.*?)\]\],\s*decision = "prompt"', rules
+        )
+        self.assertEqual(asked, set(re.findall(r'"([a-z-]+)"', block[1])))
+        self.assertLessEqual(
+            {"create", "merge", "edit", "update-branch", "revert"}, asked
+        )
+
     def test_analytics_are_disabled(self):
         self.assertFalse(self.config["analytics"]["enabled"])
 

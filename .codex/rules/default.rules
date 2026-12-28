@@ -260,10 +260,10 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", "pr", ["create", "merge", "close", "edit", "review", "comment", "ready", "reopen"]],
+    pattern = ["gh", "pr", ["create", "merge", "close", "edit", "review", "comment", "ready", "reopen", "update-branch", "revert", "lock", "unlock"]],
     decision = "prompt",
     justification = "Pull-request mutations require approval.",
-    match = ["gh pr create --title example", "gh pr merge 123", "gh pr close 123"],
+    match = ["gh pr create --title example", "gh pr merge 123", "gh pr close 123", "gh pr update-branch 123"],
 )
 
 prefix_rule(
