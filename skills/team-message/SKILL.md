@@ -1,6 +1,6 @@
 ---
 name: team-message
-description: Draft, fix, or translate a chat message to colleagues — a Slack post or reply to Ops, support, a product manager, or another engineering team — in English, Japanese, or both, keeping the product's own terms intact. Use when asked to write a Slack message, "improve this message for the Ops team", "fix and translate my reply", "translate this reply from Ops", "make this work on Slack", or "draft it in English and Japanese". Hands back text to paste and never sends it. Not for app locale files, whole documents, pull request or ticket comments, or a status update.
+description: Draft, fix, or translate a chat message to colleagues — a Slack post or reply to Ops, support, a product manager, or another engineering team — in English, Japanese, or both, keeping the product's own terms intact. Load it before answering, even when the message is one easy line, because product terms have to be checked against the glossary and locale files first. Use when asked to write a Slack message, word something for a colleague, "improve this message for the Ops team", "fix and translate my reply", "translate this reply from Ops", "check my grammar before I send this", "make this work on Slack", or "draft it in English and Japanese". Hands back text to paste and never sends it. Not for app locale files, whole documents, pull request or ticket comments, or a status update.
 argument-hint: "[the message or the points to make, who it's for, and the language]"
 ---
 
