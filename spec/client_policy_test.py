@@ -643,6 +643,105 @@ class ClaudePulumiGuardTest(ClaudeHooksCase):
                 self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
 
 
+class ClaudeSandboxedLoginGuardTest(ClaudeHooksCase):
+    def test_calls_the_sandbox_would_cut_off_from_the_github_login_are_denied(self):
+        for command in (
+            "gh pr view 1 | head",
+            "gh pr diff 1 > pr.diff",
+            "gh pr view 1 2>/dev/null",
+            "gh pr checks 1 2>/dev/null | head -50",
+            "gh pr view 1 || true",
+            "gh pr view 1; echo done",
+            "cd /r && gh pr view 1",
+            "GH_PAGER=cat gh pr view 1",
+            "for n in 1 2; do gh pr view $n; done",
+            "(gh pr view 1)",
+            "body=$(gh pr view 1)",
+            'echo "$(gh pr view 1)"',
+            "echo `gh pr view 1`",
+            "gh api x --method POST --input - <<'JSON'\n{}\nJSON",
+            "gh api x < body.json",
+            "gh pr view 1 --jq '\"`x`\"'",
+            'gh pr create --title t --body "$(cat body.md)"',
+            "/opt/homebrew/bin/gh pr view 1",
+            "command gh pr view 1",
+            "env GH_PAGER=cat gh pr view 1",
+            "timeout 30 gh pr view 1 | head",
+            "timeout -k 5 60 git push && git log",
+            "echo 1 | xargs -n 1 gh pr view",
+            "if gh auth status; then echo yes; fi",
+            "diff <(gh pr diff 1) saved.diff",
+            "git fetch origin && git rev-parse HEAD",
+            "git fetch origin \\\n  main | cat",
+            "git -C /r fetch origin",
+            "cd /r && git push",
+            "git branch --show-current && git push",
+            "git push 2>&1 | tail -3",
+            "(git pull)",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.decision(self.bash_hooks, {"command": command}), "deny")
+
+    def test_calls_that_still_leave_the_sandbox_are_unaffected(self):
+        for command in (
+            "gh pr view 1",
+            "gh pr view 1 2>&1",
+            "gh pr view 1 >&2",
+            "timeout 30 gh pr view 1",
+            "nohup gh pr view 1",
+            "env gh pr view 1",
+            "gh pr view 1 && gh pr checks 1",
+            "gh pr view 1\ngh pr view 2",
+            "# the PR | its checks\ngh pr view 1",
+            "gh pr view 1 --jq '.[] | select(.a > 1) && b; c'",
+            'gh pr view "$PR"',
+            "gh api graphql -f query='\n  query($n: Int!) { viewer { login } }'",
+            "git add a && git commit -F m && git push",
+            "GIT_TERMINAL_PROMPT=0 git fetch origin",
+            "git fetch",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_public_and_local_remotes_need_no_login(self):
+        for command in (
+            "git ls-remote https://github.com/a/b HEAD | cut -f1",
+            "for u in a b; do git ls-remote $u HEAD | cut -f1; done",
+            "git fetch /tmp/upstream main && git log FETCH_HEAD",
+            "git fetch ../upstream && git log FETCH_HEAD",
+            "git fetch ~/upstream main && git log FETCH_HEAD",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_text_that_only_mentions_the_commands_is_unaffected(self):
+        for command in (
+            "grep -rn 'gh pr view' skills | head",
+            'rg "git push" . | wc -l',
+            "cat > m <<'EOF'\nrun gh pr view | head\ngit push && x\nEOF\nwc m",
+            "cat <<EOF\ngh pr list | x\nEOF",
+            "command -v gh | cat",
+            "env | grep gh",
+            "timeout 30 bundle exec rspec | tail # then git push",
+            "echo gh; ls",
+            "git log --grep push | head",
+            "git stash push && ls",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_every_command_it_allows_in_a_chain_is_excluded_from_the_sandbox(self):
+        settings = json.loads((ROOT / ".claude/settings.json").read_text())
+        excluded = settings["sandbox"]["excludedCommands"]
+        guard = next(hook for hook in self.bash_hooks if "GIT_EXCLUDED" in hook)
+        names = re.findall(r"^(?:NET|GIT_EXCLUDED) = .*$", guard, re.M)
+        subcommands = re.findall(r'"([a-z-]+)"', " ".join(names))
+        self.assertIn("fetch", subcommands)
+        for command in ["gh", "acli", *(f"git {name}" for name in subcommands)]:
+            with self.subTest(command=command):
+                self.assertIn(f"{command} *", excluded)
+
+
 class ClaudeInstallGateTest(ClaudeHooksCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

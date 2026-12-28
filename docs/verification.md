@@ -262,7 +262,11 @@ from inside an agent, and a name on a type that can dispatch agents) get the
 same synthetic input. So does the `Monitor` guard, which keeps its records
 under a temporary `TMPDIR`: a duplicate description, a fourth live monitor
 however it is named, parallel calls racing past the limit, expiry, a lock left
-by a killed hook, and record cleanup. The
+by a killed hook, and record cleanup. The guard on `gh` and network `git` is
+checked in both directions: the call shapes that lose the GitHub login are
+denied, while chains that keep it, public and local remotes, and text that only
+mentions the commands pass. Every command it lets into a chain must also be in
+`sandbox.excludedCommands`. The
 `WorktreeCreate` hook — the one test that runs `git` — creates real
 worktrees in a throwaway repository under a temporary `HOME`, then checks which
 git-ignored files it linked and that it never replaced a real one. It skips

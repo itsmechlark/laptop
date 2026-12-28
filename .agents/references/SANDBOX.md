@@ -30,14 +30,18 @@ A command that must leave the sandbox gets out one of two ways:
 ## The pipe/redirect trap (exclusion-list harnesses)
 
 Every segment of a call has to match the exclusion list for it to run
-unsandboxed. A pattern like `gh *` runs outside the sandbox **only as a single
-bare command**. Add almost any shell construct and the whole call — the excluded
-command included — is sandboxed again:
+unsandboxed. A pattern like `gh *` runs outside the sandbox **only as a bare
+command**, alone or chained with nothing but other excluded commands. Add almost
+any other shell construct and the whole call — the excluded command included —
+is sandboxed again:
 
 - a **pipe** to a non-excluded command (`jq`, `head`, `grep`, `tee`, `sort`, …)
-- a **redirect** (`>`, `>>`)
-- a **command substitution** (`$(...)`)
-- a leading **`cd`**, or chaining a non-excluded command with `&&` / `;`
+- a **redirect** (`>`, `>>`, `<`), `/dev/null` included; only `2>&1` and `>&2` are harmless
+- a **heredoc** (`--input - <<'JSON'`)
+- a **command substitution** (`$(...)` or a backtick), even as literal text
+  inside single quotes, such as Markdown code in a `--body`
+- a leading **`cd`**, or chaining a non-excluded command with `&&` / `||` / `;`
+- a **loop** or a **`( … )` subshell** around it
 - anything between the program and its subcommand, so `git -C <dir> commit`,
   `git --no-pager fetch`, and `git -c k=v push` all miss a `git commit *` /
   `git fetch *` / `git push *` pattern
@@ -49,7 +53,17 @@ command included — is sandboxed again:
 gh pr view 123 --json title,state           # bare — runs unsandboxed
 gh pr view 123 --json title,state | jq      # sandboxed (jq isn't excluded)
 gh pr view 123 --json title,state > f.json  # sandboxed — a redirect re-sandboxes the call
+gh pr view 123 && gh pr checks 123          # both excluded — runs unsandboxed
 ```
+
+**`2>/dev/null` is the worst of these.** It sandboxes the call and then hides
+the error, so `gh pr checks 123 2>/dev/null | head` prints nothing and reads as
+"no checks" rather than as a failure.
+
+**`$TMPDIR` names a different directory outside the sandbox.** An excluded
+command that is handed `--body-file "$TMPDIR/body.md"` looks in the login
+user's temp directory, not the one the sandboxed call wrote to. Print the
+resolved path when you write the file, and pass that path literally.
 
 **Never pipe, redirect, or wrap a command on the exclusion list.** It was
 excluded because it needs something the sandbox blocks — credentials, the
@@ -441,7 +455,7 @@ agent follows whichever row matches how it runs shell commands.
 | Sandboxed | yes | yes | no |
 | Escape route | `sandbox.excludedCommands` in `.claude/settings.json` (matched per whole call) | `approval_policy = "on-request"`: approve the prompt and the command runs escalated | none needed |
 | Excluded commands — never pipe, redirect, or wrap these | `acli *`; `gh *`; `git add *`, `git apply --cached *`, `git branch -M *`, `git branch -m *`, `git cherry-pick *`, `git checkout *`, `git commit *`, `git fetch *`, `git ls-remote *`, `git merge *`, `git mv *`, `git pull *`, `git push *`, `git rebase *`, `git reset *`, `git restore *`, `git revert *`, `git rm *`, `git stash *`, `git switch *`, `git worktree *`; `pulumi *`, `op plugin run -- pulumi *`; `srt *`, `npx @anthropic-ai/sandbox-runtime *`, `npx -y @anthropic-ai/sandbox-runtime *`; `trivy *`; `pnpm install *`, `pnpm i *`, `pnpm add *`, `pnpm remove *`, `pnpm rm *`, `pnpm uninstall *`, `pnpm un *`, `pnpm update *`, `pnpm up *`, `pnpm upgrade *`, `pnpm dedupe *`, `pnpm rebuild *`, `pnpm rb *`, `pnpm prune *`, `pnpm install-test *`, `pnpm it *`; `npm install *`, `npm i *`, `npm add *`, `npm ci *`, `npm clean-install *`, `npm uninstall *`, `npm remove *`, `npm rm *`, `npm r *`, `npm un *`, `npm unlink *`, `npm update *`, `npm up *`, `npm upgrade *`, `npm dedupe *`, `npm ddp *`, `npm rebuild *`, `npm rb *`, `npm prune *`, `npm install-test *`, `npm it *`, `npm install-ci-test *`, `npm cit *`; `maestro *`, `pnpm exec expo *`, `eas *` | none; escalation covers the whole command, so a pipe does not defeat it | none; nothing is sandboxed |
-| Exclusion matching (verified) | a bare subcommand with no arguments matches (`git fetch` under `git fetch *`); `git -C`, `--no-pager`, `-c`, and most `VAR=` prefixes miss, though `GIT_TERMINAL_PROMPT=0` is stripped first. An excluded call skips the shell's own startup errors, a quick tell for which side it ran on | n/a | n/a |
+| Exclusion matching (verified) | a bare subcommand with no arguments matches (`git fetch` under `git fetch *`); `git -C`, `--no-pager`, `-c`, and most `VAR=` prefixes miss, though `GIT_TERMINAL_PROMPT=0` is stripped first, and so are `timeout <n>`, `nice`, `nohup`, and a bare `env` (not `env VAR=value`, and not `command`). A quick tell for which side a call ran on: `$TMPDIR` expands to `/var/folders/…` outside the sandbox. A `PreToolUse` hook denies `gh` and network `git` calls that would be re-sandboxed, and names the cause | n/a | n/a |
 | Working directory between calls | kept in the main session; reset for subagents and teammates to the directory they were dispatched from, so one can't `cd` then run a bare command anywhere else. Nor can it enter a worktree: `EnterWorktree` refuses a session not already inside one, and `ExitWorktree` refuses every subagent. It writes git in a worktree the session created as `cd <worktree> && git …` (all verified under v2.1.330) | untested | untested |
 | Install-family approval | a `PreToolUse` hook allows pnpm/npm `install` or `ci` with no package names, `remove`, and `prune` in every permission mode when every install input is committed (npm `install`/`ci` also need `--ignore-scripts`; a `packageManager` pin below pnpm 10 prompts); `add`, `update`, `dedupe`, `rebuild`, and install-test always prompt | every form prompts | every form prompts |
 | Maestro approval | a `PreToolUse` hook allows `maestro test` (and the Maestro MCP `run` tool) when every flow it would run, sub-flows included, uses only device commands; scripts, `openLink`, `addMedia`, JavaScript, continuous mode, output outside the project, and other subcommands prompt | every form prompts | every form prompts |
