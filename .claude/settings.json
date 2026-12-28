@@ -647,6 +647,13 @@
         "source": "github",
         "repo": "cypress-io/ai-toolkit"
       }
+    },
+    "sunbeam": {
+      "source": {
+        "source": "github",
+        "repo": "alexandernicholson/sunbeam-claude-plugin"
+      },
+      "autoUpdate": true
     }
   },
   "sandbox": {
