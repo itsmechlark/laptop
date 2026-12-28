@@ -59,13 +59,7 @@ Comments, label changes, and closes are outward-facing and land in a reporter's 
 - **Draft, show, then ask.** Show the exact text and the exact state change before it goes out. Approval for one comment is not standing permission for the next.
 - **Never close an item or apply `wontfix` without explicit approval**, even when the analysis is obvious.
 - **Hold the comment to AGENTS.md §8 (*Writing for a human reader*).** When a draft reads wrong and §8 doesn't name the tell, look it up in the `sharpen-prose` skill's [PATTERNS.md](../sharpen-prose/references/PATTERNS.md) — the pattern list only, not that skill's edit workflow.
-- Every comment posted during triage opens with:
-
-  ```
-  > *Written by an AI agent during triage.*
-  ```
-
-  This is transparency to a human reporter, not attribution — it belongs on tracker comments only. The house rule against AI attribution in commits and PR descriptions (`git-commit`, `pull-request`) holds without exception.
+- **Never add AI attribution.** No "written by an AI agent" line on a comment, a brief, or a ticket. It posts from the maintainer's account and they approved the text, so it is theirs. Same rule as `git-commit` and `pull-request`.
 
 ## Roles
 
