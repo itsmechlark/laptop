@@ -32,7 +32,7 @@ Pick the scope from what was asked, stopping at the first that fits:
 4. **None of these, and the tree is dirty** → the uncommitted work alone.
 5. **None of these, and the tree is clean** → the branch, as in 2.
 
-For 2 and 5, and to count the commits 4 leaves out, the base is `git symbolic-ref --short refs/remotes/origin/HEAD`, else whichever of `main`, `master`, `develop` that `git rev-parse --verify` resolves. When 2 or 5 finds none, ask. Don't guess, and don't let a failed lookup expand into an empty ref. Run `git fetch` first, as a call of its own: a stale remote ref pads the diff with commits that already landed. Where it can't run, say the base may be stale.
+For 2 and 5, and to count the commits 4 leaves out, the base is `git symbolic-ref --short refs/remotes/origin/HEAD`, else whichever of `origin/main`, `origin/master`, `origin/develop` that `git rev-parse --verify` resolves, or with no remote the local one that isn't the branch under audit. When several resolve, take the one with the fewest commits in `git rev-list --count <ref>..HEAD`, and say you picked it. When 2 or 5 finds none, ask. Don't guess, and don't let a failed lookup expand into an empty ref. Run `git fetch` first, as a call of its own: a stale remote ref pads the diff with commits that already landed. Where it can't run, or your shell isn't in this repository and a `cd` doesn't carry over to the next call, don't fetch: say the base may be stale. With no remote, skip the fetch and the warning.
 
 ```sh
 # Since a base: commits and uncommitted work together
@@ -143,8 +143,8 @@ Unverified findings are this skill's failure mode. Every candidate clears all fo
 | Severity | Means |
 | --- | --- |
 | Critical | Severe impact that anyone unauthenticated, or any ordinary account, can cause at will — or that normal use causes with no attacker at all |
-| High | Severe impact that takes a race, a precondition an attacker can arrange, or a privileged role that shouldn't have that power; or a broken invariant, wrong result, or silent failure on a normal path |
-| Medium | Severe impact that needs conditions an attacker can't arrange and normal use rarely produces; or limited impact on a reachable path; or a correctness bug with a workaround |
+| High | Severe impact that takes a race, a precondition an attacker can arrange, or a privileged role that shouldn't have that power; or, on a normal path, a broken invariant, a wrong result, a silent failure, or a visible failure with no ready workaround |
+| Medium | Severe impact that needs conditions an attacker can't arrange and normal use rarely produces; or limited impact on a reachable path; or a visible failure on a normal path with a workaround that whoever hits it, person or program, can use on the spot. No workaround lowers a wrong result or a silent failure, since nobody knows to use it |
 | Low | Real but bounded — a defensive gap, a noisy failure, a small resource leak |
 
 Reach alone never sets the level. An unauthenticated endpoint that reveals whether an email is registered is Medium, not Critical: ask what the attacker holds afterward. State the trigger for anything Critical or High. If you can't say who does what to set it off, it's Medium at most. Where a service or its infrastructure decides who can reach the code, rate reach against the deployed topology: [BOUNDARIES.md](references/BOUNDARIES.md#rate-reach-against-the-deployed-topology).

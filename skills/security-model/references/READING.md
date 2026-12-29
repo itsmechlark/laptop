@@ -10,8 +10,9 @@ policy in force is the one at the **base**, which the review has already
 settled: the merge-base with the branch it merges into, or `HEAD` for
 uncommitted work. With no change under review, as when existing code is audited
 or the model itself is, it is the merge-base with the default branch. Put that
-branch in place of `origin/main` below; where there is no remote, it is
-whichever of `main`, `master`, or `develop` exists.
+branch in place of `origin/main` below. Where there is no remote, it is the
+local `main`, `master`, or `develop`; when several exist, the one with the
+fewest commits in `git rev-list --count <ref>..HEAD`.
 
 ```sh
 base=$(git merge-base origin/main HEAD)
