@@ -101,48 +101,13 @@ A slice that fails either test is too big or isn't a slice. Worked examples of b
 
 ### 3. Sequence and hand back
 
-Past one slice, the list is a file from its first cut. Write it to the path [step 4](#4-capture-the-list-before-it-evaporates) settles with `metadata.status: draft`, tell the user where it is, and revise that file as the sequence, gaps, and deferrals below are answered.
+Format every slice as a job story: **When** [situation], **I want** [what], **so** [outcome]. Under it go `Ships when:`, the acceptance criteria, `Depends on:`, and `Risk / learning:`. **Read [ENTRY.md](references/ENTRY.md) before writing the first one**, a single slice included: it has the template and the rules for every field. Three of them decide most of what goes in:
 
-Format every slice as a job story: **When** [situation], **I want** [what], **so** [outcome].
+- **A criterion names what someone can observe,** never the function, file, or lock that makes it so. That detail is the spec's.
+- **A criterion is verifiable at merge, or it is a release gate.** A check that needs a real device, a real service, or a deployed environment goes under `## Release Gates`.
+- **Independent by value is not independent by file.** When a repository is in front of you, compare the files each `Depends on: none` slice will touch. Record an overlap as **Shares files with:** and choose now whether to stack, serialize, or re-cut, rather than finding out when the second PR won't merge.
 
-```markdown
-## [ID] — [Short name]
-
-When [specific situation], I want [what they need to do]
-so [the outcome that matters to them].
-
-**Ships when:** [observable behavior — what a user can do, not what the code does].
-
-### Acceptance criteria
-
-- [ ] [happy path]
-- [ ] [edge case or boundary]
-- [ ] [error state, if applicable]
-
-**Depends on:** [an earlier slice whose behavior must already be live, or "none"].
-**Shares files with:** [a sibling slice that edits the same files, and the plan — stack, serialize, or re-cut — when a repo makes this knowable; omit otherwise].
-**Risk / learning:** [what this slice tests or de-risks, or "low risk"].
-**Spec:** [the `name` of the spec written for this slice; added when that spec exists, omitted before].
-**Landed:** [the pull request and merge commit, e.g. `#209 (27646f61)`; added when the slice merges, omitted before].
-```
-
-`[ID]` is `S` and a whole number — `S1`, `S2` — unique within the list and written exactly as a spec cites it: `metadata.part-of: slice/<list-name>#S1`. The first cut numbers the slices in list order. A slice added later takes the number after the highest ever used, wherever the sequence puts it. No other letter and no dotted sub-number (`S4.1`): a slice split in a re-cut gives its pieces fresh numbers. It is never renumbered after a re-cut, and the ID of a slice that was dropped is not given to a new one. A list already filed under another prefix (`M1`, `N2`) keeps it, and a slice added to it continues that prefix, since every spec's `part-of` cites the IDs it has. Where that prefix is a letter another document uses, listed next (`C1`, `Q1`), cite its slices qualified, `slice/<list-name>#Q1`, everywhere outside the list itself. The same shape numbers the documents around the list, one letter per kind of item: a PRD's requirements `P` and open questions `Q` (`draft-prd`); a spec's user stories `U`, decisions `D`, open questions `Q`, and discovery checks `C` (`draft-spec`); a plan's tasks `T` (`draft-plan`). A `D` number is not an ADR number. Every spec numbers from `D1`, so a bare number is unambiguous only where one document could have assigned it. Write it bare in the document that assigns it, and as a slice ID anywhere whose `part-of` names this list. Qualify it everywhere else: `slice/<list-name>#S2`, `spec/<index-name>#D3`, `prd/<name>#P1`.
-
-`Spec:` is a locator and nothing else: the spec's `name`, with no clause after it saying what the spec refines, widens, or reframes. That is the spec's to say, and a sentence about it here is a second copy that goes stale when the spec changes. It is added when the spec is confirmed, as a pointer — not a re-cut — so it does not supersede an `accepted` list. Filing a spec never copies its detail into the entry: the spec carries its own acceptance criteria and is ticked there. The entry gains a criterion only when the spec changed what the slice delivers to someone, written at the entry's altitude.
-
-`Landed:` is where a slice's status lives — the merge, as a locator, once it happens. Ticks say what was verified; `Landed:` says where it went in. Neither the entry nor the list carries a prose account of progress.
-
-`Ships when:` is the demonstration — the one path you'd show someone to prove the slice is live. The criteria are everything that has to hold for that to be true, including the boundaries and failures nobody demos. Three placeholders is not a quota: write as many as the behavior has, and no speculative ones.
-
-**Criteria stay at the slice's altitude.** Each names something a user, operator, or reviewer can observe — what is refused, what persists, what a second attempt gets — never the mechanism that makes it so. A criterion that names a function, hook, trigger, lock mode, file, or test file is a spec's acceptance criterion, not a slice's. Past about eight criteria, check whether the slice is two, or whether its criteria have dropped into implementation; the detail belongs in the spec, where the slice's `Spec:` line points. A slice with no spec yet leaves the detail out; when it matters enough to keep, `draft-spec` writes the spec that holds it.
-
-**A criterion is verifiable at merge, or it is a release gate.** A check only a physical device, a real third-party service, real mail, or a deployed environment can settle cannot be ticked when the slice lands, so it never sits among the slice's criteria. Record it under the list's `## Release Gates`, opening with the slice's ID; the slice is done when its criteria are ticked, and the gate stays open until the release clears it. A gate is cleared by deleting its entry once the user confirms the check passed where it had to run; the evidence goes wherever the release records its checks, never under the entry. The list reaches `done` only when its last gate is gone.
-
-`Depends on:` records **sequence, not coupling** — an earlier slice whose shipped behavior this one builds on. If a slice only makes sense once a *later* slice ships too, they aren't two slices; merge them.
-
-`Depends on:` is about *what ships when*, not *which files change* — and a slice can pass both tests, wait on nothing, and still collide at the merge. Two slices that could ship in either order but edit the same file — one runtime module, a shared config, the migration chain — conflict the moment the second opens its PR. When a repository is in front of you, compare the files each `Depends on: none` slice will touch; where two overlap, record it as **Shares files with:** on both and pick the remedy now — **stack** the second on the first, **serialize** them and rebase the second once the first lands, or **re-cut** so a single slice owns the shared file. A fan whose every slice edits the same core file is a fan on paper and a queue at the merge.
-
-Filled-in examples of every field: [EXAMPLES.md](references/EXAMPLES.md).
+Past one slice, the list is a file from its first cut. Write it as [step 4](#4-capture-the-list-before-it-evaporates) says with `metadata.status: draft`, tell the user where it is, and revise that file as the sequence, gaps, and deferrals below are answered.
 
 **For multiple slices**, guide the sequencing:
 
@@ -165,7 +130,7 @@ Record what they say and no more; a gap you noticed in the code is a question to
 
 ### 4. Capture the list before it evaporates
 
-A sequence agreed in conversation dies with it, and it's the artifact the next two weeks run on. Past one slice, it is written as a Markdown file, job stories verbatim so the criteria survive. Take the first path that applies:
+A sequence agreed in conversation dies with it, and it's the artifact the next two weeks run on. Past one slice, it is written as a Markdown file, job stories verbatim so the criteria survive. **Read [LIST-FILE.md](references/LIST-FILE.md) before the first write and follow it in full**, whoever sent you to this step: it settles the file's name, its frontmatter, the fixed set of sections, and where everything else belongs. For the location, take the first path that applies:
 
 1. The path the user named.
 2. `docs/slices/<YYYYMMDDHHMMSS>-<kebab-slug>.md` in the repository the feature belongs to, when `docs/slices/` already exists there.
@@ -175,37 +140,9 @@ Never create a directory for the purpose, since a repository opts in by already 
 
 Don't export copies either. A request for a file to attach, share, or review in another tool is met by this file's absolute path, committed or not, even when it says not to rely on local paths. Copy it only to a destination the user names; a saved note that mentions one doesn't count.
 
-Once the user agrees the sequence, flip the file to `status: accepted`; if they drop it, offer to delete the draft. Never commit it unasked.
+Once the user agrees the sequence, flip the file to `status: accepted`; if they drop it, offer to delete the draft. Never commit it unasked. One slice sharpened in three questions needs no file: say what you'd write, and let them decide.
 
-Take the timestamp from `date +%Y%m%d%H%M%S`, never from memory. When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Name the list for the feature: no ordinal, slice ID (`s2`, or an older list's `q8`), or roadmap number (`r4-1-`) anywhere in the slug or the frontmatter `name`, at the start or the end — `questionnaire-completion`, not `r4-1-questionnaire-completion`. An index spec inherits that `name`, so a number here spreads to it; a `metadata.topic` chosen here, with no roadmap document or PRD to copy it from, follows the same rule. The slice IDs and any roadmap number stay inside the list, in its entries and its body. A list already filed under a numbered name keeps it, since every spec's `part-of` cites it — the rule in lore's `KINDS.md` binds new names only. A list filed at the global root carries `metadata.repo`, the repository's name. Where the repository keeps roadmap documents that carry a `name`, the list carries `metadata.part-of: roadmap/<name>` for the one it delivers and takes that document's `topic`. One slice sharpened in three questions needs no file: say what you'd write, and let them decide.
-
-The file opens with the frontmatter block every artifact in this chain carries, so the specs and plans written under these slices join back to it by `metadata.topic` — the shape, and the two rules bounding it, are in [EXAMPLES.md](references/EXAMPLES.md). Say once, under the title, that where a spec exists for a slice it holds the detail behind that slice's criteria, as acceptance criteria of its own; the entries then carry no per-entry caveat. A list written before these rules is not rewritten to meet them: an edit that touches one of its sections moves that section's content to its home, and leaves the rest.
-
-**The list holds a fixed set of sections**, in this order: the title with an intro of at most three sentences, the slices, `## Sequence`, an optional `## Traceability`, then `## Release Gates`, `## Known Gaps`, and `## Deferred`. `## Sequence` may open with a table of the preferred build order, then gives the dependency edges that bind, the rationale, and the serialization `Shares files with:` forces. `## Traceability` maps the PRD's requirements and the index spec's decisions to the slices that carry them: a `P` or `D` number, a short name, the `S` numbers, and never the rule's text. The table's intro names the PRD and the index spec once by `name`, so the rows can use the numbers bare. A `P` number no slice carries, or a slice no `P` number reaches, is a question for the owner, not a row to leave out. A brief written without `P` numbers is cited by its own section numbers, not renumbered. [EXAMPLES.md](references/EXAMPLES.md#traceability) has the shape. Nothing else goes in. Design the slices share makes a design document, and in a list it turns the list into a second spec. It goes in the list's index spec, which shares the list's name and which the intro names in one sentence: `draft-spec` writes it ([its template](../draft-spec/references/TEMPLATE.md#the-index-spec)), and each slice's spec keeps `part-of: slice/<list-name>#<id>` and cites it. Where each kind of content goes:
-
-| Content | Home |
-| --- | --- |
-| Decisions every slice inherits, numbered `D1`, `D2`, … | Index spec, `### Decisions every slice inherits`; a behavior one slice delivers is in that slice's criteria |
-| A baseline of the code the list was cut from, and what changed since | Index spec `## Evidence`, re-pinned rather than appended to; a slice's own claims go in its spec's Evidence |
-| Coordination with other initiatives, shared files, numbering claimed at merge | Index spec, `### Coordination with other work` |
-| Migration and data policy every slice follows | Index spec, `### Data and migration policy` |
-| How each slice is built and verified | The repository's definition of done; anything list-specific in the index spec's `### Construction and verification` |
-| Implementation discovery and work needing separate authorization | The slice's spec, under Further Notes; the index spec's Further Notes for a slice with no spec yet |
-| A deployed-environment inventory, pilot readiness, a device or real-service check | `## Release Gates` |
-| A risk register | Each slice's `Risk / learning:` line, or a Known Gap once the user accepts it |
-| ADRs to write | `### Documents this changes` in the spec that makes the decision — the index spec's for a decision every slice inherits |
-| Open product decisions | Asked, not written. Once settled, into the slice's criteria or its spec |
-| Planning state, acceptance and approval records | `metadata.status`, the ticks, `Landed:` and the commit history |
-
-**State is structured, never narrated.** `metadata.status`, the ticks, and each slice's `Landed:` line are the whole record of progress. A "current state" paragraph, dated progress notes, and owner decisions recorded in the list all go stale on the next merge, and keeping them in step becomes work of its own. A roadmap or index that mentions the work links the list rather than restating where it stands.
-
-Where the user named release gates, gaps, or deferrals, the file closes with `## Release Gates`, `## Known Gaps`, and `## Deferred` after the last slice. A spec written under one of these slices puts its own gates, gaps, and deferrals here too instead of in the spec, so the list is the one place to read what the work ships without. An entry about one slice opens with that slice's ID in bold; entries take no number of their own, so that ID names the slice, not the entry. Omit a heading with nothing under it, and never write `None`.
-
-**An entry is one or two sentences in outcome language** — what someone can still hit, or what is still wanted, and why it ships anyway. It carries no dates, no record of who accepted it when, and no mechanism; the spec explains the mechanism and the commit history dates the decision. A verification nobody has run yet is not a gap: it is a release gate.
-
-**An entry that something in this same list handles is removed, not linked, whichever was written first.** Entry and slice written together: the entry is never written. Entry first: it leaves in the same edit that adds the slice, including a gap that a spec appended under a slice that has already shipped. A deferred item cut into a slice gets a fresh ID and leaves Deferred, and a gap a new slice closes leaves Known Gaps; the new slice's own text carries where it came from. A shipped slice's gap is not a record to keep next to its fix, and `Addressed by:` pointing at `slice/<this list>#<id>` is the mistake. `Addressed by:` is for a handler outside the list, a spec filed under no slice in it or a slice in another list: a locator with nothing after it, for the same reason `Spec:` is, added once that document exists, on an entry that stays. Appending entries or links, and deleting an entry its own list now handles, is not a re-cut, so it doesn't supersede an `accepted` list; adding the slice is a re-cut and follows the status rules for one. The same holds in the other direction: a new list that handles an entry recorded in another local document adds the one `Addressed by:` line there, and the confirmation names that second file. Entry shape and filled-in examples: [EXAMPLES.md](references/EXAMPLES.md#release-gates-known-gaps-and-deferred).
-
-This step files nothing and specs nothing. Putting the list on a tracker is an outward-facing write and a separate yes: ask where it goes, keep the dependency order, and say the count before creating anything. `triage` works those items once they exist, and is user-invoked, so read and follow its `SKILL.md`. `draft-spec` writes slice one up properly when a contractor or an unattended agent has to work it cold.
+This step files nothing and specs nothing. Putting the list on a tracker is an outward-facing write and a separate yes: ask where it goes, keep the dependency order, and say the count before creating anything. `triage` works those items once they exist, and is user-invoked, so read and follow its `SKILL.md`. `draft-spec` writes slice one up properly when a contractor or an unattended agent has to work it cold, and `draft-plan` goes one further into tasks and file paths when the implementer won't be able to ask anything.
 
 ## Handing a slice off
 
@@ -219,76 +156,40 @@ For the whole chain rather than the build alone — explore, sharpen, build test
 
 ## Re-slicing after something shipped
 
-The common case is not a blank page. A slice shipped, or a build ran over its scope, and the rest of the list is now in question. Work the remainder, not the whole thing again:
-
-- **Don't re-ask the skeleton question.** It's answered — something is live. The question now is what the next most valuable thing is *given* what users are doing with it.
-- **Start from what shipping taught.** "What did you learn that you didn't know when we cut these?" is the whole re-entry interview when the answer is substantive, and one question is often all it takes.
-- **Mark the shipped slice done.** For each criterion that was verified, change `- [ ]` to `- [x]`, and add its `Landed:` line. When every criterion in a slice is checked, the slice is done — say so plainly. Its release gates stay open under `## Release Gates` and don't hold the slice back. When every slice is done and no release gate remains, set `metadata.status: done`. A tick is the evidence's pointer, not its container: what was run and how it came out belongs in the pull request, not under the criterion.
-- **Re-run [the two tests](#2-shape-the-slices) on every remaining slice.** A shipped slice turns `Depends on:` entries into satisfied ones, which can free two slices to run in parallel — or expose one that was only shippable as part of the piece that already went out.
-- **Revisit Release Gates, Known Gaps and Deferred.** Shipping shows whether a gate has been run, whether a gap bit anyone, and whether a deferral still matters. Ask about each open gate; clear the ones the user confirms passed. Cut what is now wanted, a deferral or a gap, into a slice and remove its entry in that same edit, even when the gap belongs to a slice that already shipped; delete what nobody wants, saying why.
-- **Delete slices the feedback killed.** A slice nobody wants any more is not a slice to reshape. Say it's gone and why, so it doesn't reappear next quarter as an obligation.
-- **Scope discovered mid-build re-cuts the remainder.** When a build overran because the slice was really two, the fix is to ship the smaller piece and re-cut what's left — never to append the overflow to the end of the list, which quietly grows the sequence past the point anyone still believes it. Overflow that is wanted but not now goes under Deferred, outside the sequence.
+When a slice has shipped, or a build ran over its scope, work the remainder rather than the whole thing again. Read [RE-SLICING.md](references/RE-SLICING.md) first: it covers what to ask, marking the shipped slice done, re-testing what's left, and clearing gates, gaps, and deferrals. Overflow from an overrun is re-cut, never appended to the end of the list.
 
 ## Gotchas
 
-- **Reject horizontal slices.** "Build the database layer" or "set up the API" delivers nothing a user can touch. A layer isn't a slice, however much work it is.
-
+- **Reject horizontal slices.** "Build the database layer" or "set up the API" delivers nothing a user can touch. A layer isn't a slice, however much work it is. **Expand, backfill, and contract are steps inside a slice, not slices:** a migration nobody can see is the same cut in a costume, and the schema change ships with the behavior that uses it.
 - **"It's just one thing" is almost always wrong.** Push back. Most features hide two or three independently shippable pieces.
-
-- **Past about five slices, check whether you sliced by task rather than by value.** A build order — model, then endpoint, then UI — masquerades as a slice list; collapse that and cut vertically again. It's a prompt to re-read the list against [the two tests](#2-shape-the-slices), not a cap: a quarter-sized epic can hold more, and if every entry passes both, the count is fine.
-
-- **Every slice depending on the one before it is the same tell.** Real slices fan out from the skeleton; a single chain is a plan of work wearing job-story clothes.
-
-- **A clean fan can still collide at the merge.** Independent-by-value is not independent-by-file. Slices that fan out from the skeleton but all edit the same core module, config, or migration chain ship in any order yet conflict when the second opens its PR — the `Depends on: none` was honest and the merge still broke. Record the overlap as **Shares files with:** and choose stack, serialize, or re-cut; don't discover it when the second PR won't merge.
-
+- **Past about five slices, check whether you sliced by task rather than by value.** A build order — model, then endpoint, then UI — masquerades as a slice list; collapse that and cut vertically again. It's a prompt to re-read the list against [the two tests](#2-shape-the-slices), not a cap: a quarter-sized epic can hold more, and if every entry passes both, the count is fine. **Every slice depending on the one before it is the same tell.** Real slices fan out from the skeleton; a single chain is a plan of work wearing job-story clothes.
 - **A stack's layers are horizontal slices, and that's fine — for a stack.** `gh-stack` teaches `models <- api <- frontend`, precisely the cut this skill rejects, because a stack orders *review* within one shippable thing and nothing mid-stack ships. So neither direction converts: a stack's layer names are not a slice list, and this sequence is not a stack — `Depends on:` means the earlier slice is already live, so the next one is a fresh PR off the default branch, not a branch layered on an open one.
-
 - **Don't confuse technical risk with user value.** The riskiest assumption should often ship first even when it isn't the most valuable, because it de-risks everything that follows.
-
 - **A default-off flag is what makes an unfinished feature shippable, but flipping it isn't a slice.** Behavior-changing work ships dark and is enabled incrementally (AGENTS.md §5, *Safe rollout, feature flags & migrations*), so an early slice's visible value is often visible-with-the-flag-on, to a pilot group. Say which in `Ships when:`, or nobody can verify it.
-
-- **Expand, backfill, and contract are steps inside a slice, not slices.** A migration nobody can see is the horizontal slice above in a costume; the schema change ships with the behavior that uses it.
-
 - **A closing "prove it all" slice is a horizontal slice.** A last slice that audits, hardens, or end-to-end tests what the others built ships nothing a user can touch; each slice's tests, redaction, and verification ship inside it. A journey test across slices belongs to the slice that completes the journey. If the user keeps the audit slice anyway, record the risk in one line and move on, as with any cut they've overruled.
-
-- **Acceptance criteria that say "it works" say nothing.** Every criterion must be verifiable by someone who's never seen the feature.
-
-- **The slice list is not a second spec.** The tell is a sentence like "where this list and a spec differ, the spec is correct and the list is fixed to match": two copies of one requirement, kept in step by hand. It happens when each new spec's detail is copied up into its slice's criteria, or proof is attached under each tick. Keep criteria at [the slice's altitude](#3-sequence-and-hand-back), and let the spec carry and tick its own.
-
-- **The list is not a build journal.** Discovery findings, review rounds, owner decisions, test runs, and compliance reports appended to the list grow it with every merge and go stale with the next. Decisions go in ADRs, run evidence in the pull request, and what the build taught in a `lore` note. A slice whose design changed gets its spec amended, and the list changes only where what the slice delivers changed.
-
 - **Don't race to the deliverable format.** The questions in [Shape the slices](#2-shape-the-slices) are where the work happens; a filled-in template with unexamined answers is worth nothing.
-
 - **Never answer your own questions from what you read in the codebase.** Grounding tells you what exists; it tells you nothing about who needs this or what done looks like. Slices derived from the code describe the code, and the acceptance criteria then assert your assumptions instead of the user's needs. When the user asks what you'd do, that is different: answer with your pick and the one reason from what you read, then hand the decision back.
-
-- **Deferred is not where slices go to avoid the two tests.** A wanted piece that can ship alone is a slice, sequenced; one nobody wants is deleted, with the reason ([Re-slicing](#re-slicing-after-something-shipped)). Deferred holds only what is wanted and not yet cut, which carries no order and no commitment.
-
 - **A gap you spotted is a question, not an entry.** Known Gaps and Deferred record what the user accepted and postponed; an entry you supplied reads as their decision. Ask, then write what they said.
 
 ## Troubleshooting
 
+When the conversation itself is stuck — "we need all of it", a cut rejected twice, a request for estimates, the approach reopening — see [INTERVIEW.md](references/INTERVIEW.md#when-the-conversation-is-stuck).
+
 | Issue | Solution |
 | --- | --- |
-| The user insists the whole feature is one slice | Ask what they'd ship if the deadline halved. If an answer exists, so does a smaller slice. |
-| Every answer is "we need all of it" | It is being cut along the wrong axis. Ask by workflow step, by user, or by input instead, never by layer ([INTERVIEW.md](references/INTERVIEW.md#if-it-wont-cut-change-the-axis)). |
-| Everything genuinely depends on everything | Usually the skeleton is missing. Find the thinnest path through all the layers, make that slice one, and re-test the rest against it. |
 | Nothing is shippable until a compliance, contract, or launch date clears | That gates the release, not the slices. Slice as normal, ship behind the flag, and record the gate under `## Release Gates`. |
-| A criterion can only be confirmed on a physical device, against a real third-party service, or in a deployed environment | It can't be ticked at merge, so it's a release gate, not a criterion. Move it to `## Release Gates` under the slice's ID, and keep in the slice what a test can show at merge — usually the same behavior against a double. |
-| The list has grown long enough that nobody reads it whole | Count what isn't a slice: sections outside [the fixed set](#4-capture-the-list-before-it-evaporates), criteria that name mechanisms, prose state, long gap entries. Move each to its home — index spec, slice spec, ADR, pull request — rather than trimming words. |
 | A slice is only visible to an internal user or an operator | Still a slice — they're a user. Say which one in the job story, so "ships when" stays verifiable. |
 | A slice is blocked on another team, a vendor, or an API nobody has written yet | `Depends on:` covers your own sequence, not theirs. It isn't shippable on its own until that lands, so either cut a slice against a stub or fixture that ships real behavior to a narrower audience, or sequence it last and name the external dependency as the risk. |
-| The user rejects a cut you've pushed twice | It's their call. Record the slice as they want it, note the risk you see in one line, and move on — a third round spends the session's goodwill and doesn't change the outcome. |
-| The user wants estimates | Out of scope here. Sequencing answers "what first"; sizing is a separate conversation. |
 | The feature is a pure refactor with no user-visible change | There are no value slices to cut. Sequence it by risk instead, and use `codebase-design` to place the seams. |
-| The conversation keeps reopening what to build | The approach isn't settled, so there's nothing to slice yet. Route to `brainstorming` (read and follow its `SKILL.md`) and come back with a design. |
-| The slices are agreed but nobody can pick one up cold | A captured list is a record, not a brief. `draft-spec` writes one slice up so an agent or a contractor can work from it, and `draft-plan` goes one further into tasks and file paths when the implementer won't be able to ask anything. |
-| A shipped slice made the rest of the list wrong | Expected. Re-cut the remainder against what shipping taught — [Re-slicing after something shipped](#re-slicing-after-something-shipped) — rather than starting the epic over. |
 
 ## References
 
-Read these when you need them, not upfront.
+Read each at the step that names it, not upfront.
 
-- [INTERVIEW.md](references/INTERVIEW.md) — wording the questions so every cut is the user's: what breaks without a behavior, the cut test, the guardrails no cut removes, changing the axis when nothing cuts, recommending when asked, and job-story craft
+- [INTERVIEW.md](references/INTERVIEW.md) — wording the questions so every cut is the user's: what breaks without a behavior, the cut test, the guardrails no cut removes, changing the axis when nothing cuts, getting a stuck conversation moving, recommending when asked, and job-story craft
+- [ENTRY.md](references/ENTRY.md) — the template for one slice and the rules for each field: IDs, `Ships when:`, criteria, dependencies and shared files, `Spec:` and `Landed:`
+- [LIST-FILE.md](references/LIST-FILE.md) — the saved list: its name, frontmatter, and fixed sections, where everything else goes, and how gates, gaps, and deferrals are written and removed. Read it again before adding to an existing list
+- [RE-SLICING.md](references/RE-SLICING.md) — working the remainder of a list after a slice shipped or a build overran
 - [EXAMPLES.md](references/EXAMPLES.md) — one epic sliced end to end with its sequencing rationale, one small feature sharpened into a single job story, a build order caught pretending to be a slice list, criteria pulled back to the slice's altitude, and the Release Gates, Known Gaps and Deferred sections that close a list, with their `Addressed by:` links
 
 ## Attribution
