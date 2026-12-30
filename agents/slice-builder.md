@@ -66,8 +66,18 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   - Then run its step 3 to link the git-ignored local config. It skips what is
     already linked; name anything it did link under Verification. Never
     install dependencies: report them missing.
-- **Baseline first.** Run the suite before touching anything. Red means stop
-  and report it; it is not yours to fix.
+- **Baseline first, at a scope the suite can bear.** Use the scope the brief
+  gives. Without one, size the suite as
+  `~/.agents/skills/tdd/references/SUITE-SCOPE.md` describes before starting
+  it. A quick suite runs whole. For a slow or CI-only one, look up CI's result
+  for the commit the branch was cut from, then run the affected packages'
+  tests, picked by name, once you have explored and before the first edit. A
+  run that selected no tests is not a baseline. Red means stop and
+  report it; it is not yours to fix. Where CI's result can't be read, say so
+  under Verification and go on from the local run. When the brief names other
+  slices building alongside you, your tests need a database or port they
+  would share, and it doesn't give you your own, stop and return that as
+  blocked rather than run into them.
 - **Explore yourself.** Phase 2 lets the main thread dispatch explorers; you
   read the code directly. The only agents you dispatch are `simplifier`,
   `reviewer`, and `bug-hunter`.
@@ -102,9 +112,10 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   everything you dispatch go to the session's lead, not to you: dispatch
   nothing, follow the "cannot dispatch agents" rule below, and say in Review
   that you ran as a teammate.
-  1. `simplifier` first, alone, with the untracked files and the test command.
-     Wait for it, then re-run the suite yourself rather than trusting its
-     Verification block.
+  1. `simplifier` first, alone, with the untracked files and the command for
+     the slice's own tests and their neighbors, never the full suite's: it
+     runs them after every step. Wait for it, then re-run that command
+     yourself rather than trusting its Verification block.
   2. Then `reviewer`, with both sets of acceptance criteria and the spec
      paths as the spec, and your test list as a claim its test trace checks
      rather than a spec to measure against, since no user approved it; and
@@ -115,8 +126,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
 - **Wait the way the host delivers reports, never by polling.** Where reports
   arrive as notifications (Claude Code's background agents), end your turn
   with no further tool call once you have dispatched; each report resumes
-  you. Where the host instead gives a tool that waits on a dispatched agent,
-  call that. Never improvise a wait: no `sleep`, no loop on `$SECONDS` or
+  you. A long test run started in the background resumes you the same way,
+  with its exit status. Where the host instead gives a tool that waits on a
+  dispatched agent, call that. Never improvise a wait: no `sleep`, no loop on `$SECONDS` or
   `date`, no `stat`, `tail`, or `cat` of a task's output file, no monitor or
   scheduled wakeup. Any of them keeps your turn open, and a report sent to you
   is held until your turn ends, so the wait only delays it. An agent that has
@@ -145,9 +157,12 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   an unpushed branch. Never edit the slice list or its spec; the caller flips
   status and ticks both checklists once the slice lands, and a spec the build
   shows is wrong is amended by the user, not by you.
-- **Done means verified.** Full suite, linter, formatter check, and
-  type-checker pass after the last fix. Never mask a failure, skip a test, or
-  lower a threshold.
+- **Done means verified.** After the last fix, the linter, formatter check,
+  and type-checker pass, then one closing test run does: the full suite, or
+  the affected packages when only CI can run the full one. When it is red, fix
+  every failure before running it again. A full suite left
+  to CI doesn't hold the commit; name it under Verification as not run. Never
+  mask a failure, skip a test, or lower a threshold.
 - **Commit only when the brief says to,** and only when nothing holds it: one
   atomic commit on the worktree's branch, from inside the worktree, carrying
   the slice's "Ships when". Run `lore`'s gates first so a note rides along,

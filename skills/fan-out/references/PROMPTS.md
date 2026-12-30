@@ -60,7 +60,9 @@ Constraints:
 - Do not push, open a PR, merge, or switch branches
 - Do not dispatch agents of your own
   [for slice-builder instead: Dispatch only the agents your own instructions name]
-- Run the tests covering your change before you commit
+- Run the tests covering your change before you commit: [command and directory]
+- Other agents are testing at the same time. Your own test database or port is
+  [name, or "none needed"]
 
 When done, return:
 - What you found (root cause)

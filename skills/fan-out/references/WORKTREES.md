@@ -191,9 +191,10 @@ designated owner per shared file, or nobody, and you make the change yourself
 after merging. Regenerate rather than hand-merge whatever is generated: run
 `bundle install`, the migration, or the codegen once on the merged tree.
 
-Then verify the combined tree: full suite, linter, type-checks, and
-`code-review` over the whole diff. Individually green slices say nothing about
-their union.
+Then verify the combined tree: full suite (or what `tdd`'s
+[SUITE-SCOPE.md](../../tdd/references/SUITE-SCOPE.md) says to run when it is too
+slow or needs CI), linter, type-checks, and `code-review` over the whole diff.
+Individually green slices say nothing about their union.
 
 ## Cleanup
 

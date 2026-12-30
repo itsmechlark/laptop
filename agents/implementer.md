@@ -67,9 +67,16 @@ before you start.
   reverse — a public interface, a schema, a dependency — stop and return the
   question. A choice that is local and easy to reverse, make, and list under
   Deviations.
-- **Done means verified.** Run the tests for what you changed, then the
-  project's linter, formatter check, and type-checker for the touched files.
-  Never mask a failure, skip a test, or lower a threshold.
+- **Done means verified.** Run the tests for what you changed and their
+  neighbors, at the scope the brief gives; the full suite only when it takes
+  about five minutes or the brief asks for it, since the caller runs it over
+  the combined work. `tdd`'s baseline follows the same scope. Say which scope
+  ran. Then run the project's linter, formatter check, and type-checker for
+  the touched files. Never mask a failure, skip a test, or lower a threshold.
+- **Don't share a test database or port.** When the brief says other agents
+  are working at the same time, your tests need one they would share, and it
+  doesn't give you your own, stop and return that as blocked rather than run
+  into them. A brief that mentions no other agents means you are alone.
 - **Commit only when the brief says to**, on the worktree's branch, through
   the worktree as above, or hand it back. Never push, rebase, or amend a commit
   you did not make. If signing fails, never bypass it: leave the work

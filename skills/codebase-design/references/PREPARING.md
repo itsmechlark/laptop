@@ -87,7 +87,7 @@ Sometimes the restructure is the request: split this model, move this logic behi
 2. **Pin what isn't covered.** Write a passing test for today's behavior, through an interface that survives the move, before touching it.
 3. **Make one move at a time**, and run that command after each. When one turns red, undo the move rather than fixing forward.
 4. **Change no assertion.** A test may follow the code it covers: a renamed symbol, an import path, a new file location. A merge can also delete the tests of a module that no longer exists, once step 2's tests cover the same behavior through the new interface ([DEEPENING.md](DEEPENING.md#testing-strategy-replace-dont-layer)). A test that needs a different expectation means behavior changed: take that part out and give it to `tdd`.
-5. **Ship it by itself**, typed `refactor`, with no fix or feature mixed in. Run the full suite, then `code-review`, and commit when the user asks.
+5. **Ship it by itself**, typed `refactor`, with no fix or feature mixed in. Run the full suite, or what `tdd`'s [SUITE-SCOPE.md](../../tdd/references/SUITE-SCOPE.md) says to run at close-out when it is too slow or needs CI, then `code-review`, and commit when the user asks.
 
 Too many moves for one review is a sequence of changes, each leaving the code working, not one long branch.
 

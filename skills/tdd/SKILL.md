@@ -46,7 +46,7 @@ Wrote code before the test? Delete it. Start over. No exceptions — don't keep 
 
 Four things before the first test. Each is cheap, and skipping any quietly disables the cycle that follows.
 
-**Run the full suite once.** On an already-failing suite you cannot tell your red from the pre-existing one, so "watch it fail" degrades into "watch something fail" — and the run that should have caught your mistake reads as noise you learn to skip past. If the suite starts red, fix the failure, quarantine it, or write down exactly which failures pre-date your work.
+**Run the suite once, at the scope it can bear.** That is the full suite when it finishes in about five minutes. When it is slower, needs CI's services, or you can't tell how long it takes, read [SUITE-SCOPE.md](references/SUITE-SCOPE.md) before starting it: the baseline becomes CI's result for the base commit plus a local run of the packages this change touches. A caller that already recorded a baseline and its scope, as `feature-dev` does, has done this step. On an already-failing suite you cannot tell your red from the pre-existing one, so "watch it fail" degrades into "watch something fail" — and the run that should have caught your mistake reads as noise you learn to skip past. If the suite starts red, fix the failure, quarantine it, or write down exactly which failures pre-date your work.
 
 **Learn how to run a single test.** Step 3 runs one test after every change, so the single-test invocation — not the suite command — is the one that matters. Read the project's test config and CI workflow rather than guessing: a wrong guess runs the whole suite every time, the loop gets slow, and you stop running it. Per-ecosystem commands, plus which `rules/` file carries that stack's conventions: [RUNNERS.md](references/RUNNERS.md).
 
@@ -110,7 +110,7 @@ The ladder, top to bottom — use your stack's names for these:
 
 The top-level test is green and the stack is empty. Three things before it's done:
 
-1. **Run the full suite.** Every cycle so far ran one test and its neighbors, scoped for speed — which means a regression outside that scope has been invisible the whole way through. This is the run that catches it, and it's the only honest comparison against the step 1 baseline.
+1. **Make the closing run:** the full suite, or the affected packages when only CI can run the full one. A slow suite still runs in full here, once, even though its baseline didn't. Every cycle so far ran one test and its neighbors, scoped for speed — which means a regression outside that scope has been invisible the whole way through. This is the run that catches it, and it's the only honest comparison against the step 1 baseline. When a caller such as `feature-dev` still has a cleanup or review pass to come, a suite too slow to repeat waits for the caller's close-out: run the neighbors here and say so. Report the scope that ran, and name a full suite left to CI as not run ([SUITE-SCOPE.md](references/SUITE-SCOPE.md#reporting-it)).
 2. **Walk the test list and the [verification checklist](#verification-checklist)**, then finish the rest of the Definition of Done: linters, formatters, type-checks.
 3. **Hand off.** `code-review` over the diff, for the defects, convention breaches, and spec gaps a passing suite can't see; on anything security-bearing, follow it with `find-bugs` for an adversarial pass. Committing is the user's call, not a step you take on reaching green — when they ask for it, `git-commit` owns the history, and if there are checkpoint commits to fold into one message, tell it so.
 
@@ -145,10 +145,9 @@ The tempting shortcuts share one property: they all skip watching a test fail, a
 | --- | --- |
 | Don't know how to test it | Write the assertion first, against the API you wish existed. If that API is hard to name, the design isn't settled — that's `codebase-design`, not a testing problem. |
 | Can't find the test runner or its single-test form | [RUNNERS.md](references/RUNNERS.md) — discovery order is the project's test config, then CI, then the lockfile. Never guess. |
-| The suite was already red before you started | Fix or quarantine it, or record exactly which failures pre-date your work. Skipping this makes every Verify RED unreadable. |
+| The suite was already red, or a neighbor fails in code you never touched | Fix or quarantine what was red, or record exactly which failures pre-date your work; skipping this makes every Verify RED unreadable. Check a later surprise against that baseline, CI's result for the base commit, or a clean checkout of it before spending the session on it. |
 | The test errors, and you're unsure whether that's a red | Ask whether the message names the thing you're about to build. If it does, that's the red. If it names a typo, a missing import, or a bad fixture, the test is broken — fix it and run again. |
 | The test passes on its first run | It's testing behavior that already exists. Sharpen it until it fails, or you're writing coverage, not TDD. A characterization test is the deliberate exception — it's supposed to pass. |
-| A neighbor fails in code you never touched | It may predate you. Check it against the step 1 baseline, or a clean checkout of the base, before spending the session on it; if it predates you, record it and carry on. |
 | Two attempts at green have both failed | The step is too big. Revert to the last green and fake it — [CYCLE.md](references/CYCLE.md). |
 | Test too complicated | The design is too complicated. Simplify the interface before simplifying the test. |
 | Must mock everything to test one unit | Too coupled. Inject the dependencies; take the seam to `codebase-design`. |
@@ -171,7 +170,7 @@ Before marking work complete:
 - [ ] Ran the affected test after every change — never batched two changes before a run
 - [ ] Wrote the minimal code to pass each test
 - [ ] No assertion was weakened to reach green
-- [ ] All tests pass; output is pristine (no errors or warnings)
+- [ ] Every test in the close-out scope passes, with pristine output (no errors or warnings), and the report names that scope and anything left to CI
 - [ ] Tests exercise real code (mocks only for collaborators and external services)
 - [ ] Edge cases and error states covered
 - [ ] Every line of the test list names the test that pins it, at the level its source asked for, or the reason it has none
@@ -186,6 +185,7 @@ Read these as needed for the task in hand, not upfront.
 
 - [TEST-LIST.md](references/TEST-LIST.md) — turning a slice, spec, or ticket into the list of behaviors to test, decisions included, and the gaps that pass a skim
 - [RUNNERS.md](references/RUNNERS.md) — finding the project's test runner and its single-test invocation, per ecosystem, and telling a real red from a broken test in each
+- [SUITE-SCOPE.md](references/SUITE-SCOPE.md) — large, slow, or monorepo suites: what to run at the baseline and close-out, finding the affected packages, long runs, and what to leave to CI
 - [CYCLE.md](references/CYCLE.md) — inside one turn: how big a step to take, the reds and greens worth keeping, what refactoring may mean, and what a stalled loop is telling you
 - [ASYNC.md](references/ASYNC.md) — driving out asynchronous work, faking the clock, and testing the guard instead of the race
 - [WALKTHROUGH.md](references/WALKTHROUGH.md) — one feature driven outside-in end to end, the bug-fix variant, and changing behavior in untested legacy code

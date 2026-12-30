@@ -1,9 +1,10 @@
 # Finding the runner, and running one test
 
 The cycle runs a single test after every change. That makes the *single-test*
-invocation the command you need — not the suite command, which is only used once,
-for the baseline. This file covers how to find both, and how to tell a genuine
-red from a broken test in each ecosystem.
+invocation the command you need — not the suite command, which runs only at the
+baseline and the close-out, and on a large or monorepo suite only as far as
+[SUITE-SCOPE.md](SUITE-SCOPE.md) says. This file covers how to find both, and how
+to tell a genuine red from a broken test in each ecosystem.
 
 ## Discover, don't guess
 
@@ -13,11 +14,14 @@ loop gets slow, and a slow loop is one you stop running. Look, in this order:
 1. **The project's test config.** `spec/spec_helper.rb`, `vitest.config.*`,
    `jest.config.*`, `pytest.ini` / `pyproject.toml`, `test/test_helper.exs`,
    `testem.js`.
-2. **The CI workflow.** `.github/workflows/*.yml` runs the suite the way the
-   project's maintainers actually run it, wrapper script and all
+2. **The CI config.** `.github/workflows/`, `.semaphore/`, `.circleci/`,
+   `.buildkite/`, `.gitlab-ci.yml`, or a `Jenkinsfile` runs the suite the way
+   the project's maintainers actually run it, wrapper script and all
    (`bin/rails test`, `bundle exec`, `pnpm test`).
 3. **The manifest.** `package.json` scripts, `Gemfile`, `mix.exs`,
-   `Cargo.toml`, `go.mod`.
+   `Cargo.toml`, `go.mod`. In a monorepo, read the package's own manifest and
+   test config rather than the root's: the runner and the script name can differ
+   per package.
 4. **The repo's own instructions.** `AGENTS.md` or `CLAUDE.md` at the root often
    names the command outright.
 
@@ -37,6 +41,7 @@ Substitute the project's own prefix (`bundle exec`, `npx`, `pnpm`, `bin/`).
 | Plain Minitest | `ruby -Itest test/order_test.rb` | `ruby -Itest test/order_test.rb -n /refunds/` |
 | Vitest | `vitest run src/order.test.ts` | `vitest run src/order.test.ts -t "refunds a deposit"` |
 | Jest | `jest src/order.test.ts` | `jest src/order.test.ts -t "refunds a deposit"` |
+| Node's built-in runner | `node --test test/order.test.js` | `node --test --test-name-pattern="refunds a deposit" test/order.test.js` |
 | Ember / QUnit | `ember test --module "Unit \| order"` | `ember test --filter "refunds a deposit"` |
 | ExUnit | `mix test test/order_test.exs` | `mix test test/order_test.exs:42` |
 | pytest | `pytest tests/test_order.py` | `pytest tests/test_order.py::TestOrder::test_refunds` |
@@ -44,6 +49,14 @@ Substitute the project's own prefix (`bundle exec`, `npx`, `pnpm`, `bin/`).
 | Rust | `cargo test --test order` | `cargo test refunds_deposit -- --exact` |
 | Playwright | `playwright test e2e/checkout.spec.ts` | `playwright test e2e/checkout.spec.ts -g "refunds a deposit"` |
 | Cypress | `cypress run --spec cypress/e2e/checkout.cy.ts` | `cypress run --spec cypress/e2e/checkout.cy.ts --env grep="refunds a deposit"` |
+
+**In a monorepo, run these from the package's directory**, or through the
+workspace tool (`pnpm --filter <package> exec vitest run src/order.test.ts`).
+From the root, the runner can load the wrong config or find every package's
+tests. The exception is a runner configured at the root on purpose, such as one
+with a list of projects; its own config shows it. Tests inside a Rails engine
+may load the host application or a dummy app of their own, so check which
+`spec_helper` or `test_helper` the file requires, and run from where CI does.
 
 Two flags worth knowing wherever they exist: **fail-fast** (`--fail-fast`,
 `--bail`, `-x`, `-failfast`) keeps a long suite from burying the one failure you
@@ -80,6 +93,7 @@ about to build?**
 | RSpec | `expected … got …`, `ExpectationNotMetError` | `NoMethodError: undefined method 'search'`, `NameError: uninitialized constant Order`, `ActionController::RoutingError` | `LoadError` on a require, a misspelled matcher, a factory or fixture blowing up in `before` |
 | Minitest | `F`, counted under `failures` | `E` naming the constant or method you're adding | `E` naming anything else |
 | Vitest / Jest | The `expect(received)` diff block | `ReferenceError: search is not defined`, `TypeError: x.search is not a function` | Module resolution or transform failure, an error thrown in `beforeEach` |
+| Node's built-in runner | `AssertionError` with the two values | `ERR_MODULE_NOT_FOUND` or `does not provide an export named` for the file or function you're adding | The same errors naming anything else |
 | QUnit | `Expected: / Result:` on a named assertion | `Died on test #N` naming the missing import or helper | `Died on test #N` for anything else |
 | ExUnit | `Assertion with == failed`, `left:` / `right:` | `UndefinedFunctionError`, or a compile error naming the function you're adding | Any other compile error, a failing `setup` |
 | pytest | The `assert` introspection block under `FAILED` | `AttributeError` / `ImportError` naming the target | Collection and fixture errors — counted under `errors`, not `failed` |
