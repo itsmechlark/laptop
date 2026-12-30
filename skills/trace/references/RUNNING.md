@@ -24,7 +24,7 @@ Drive the entry point from a script that loads the app in development, record wh
 - **Driver:** `bin/rails runner tmp/trace.rb` runs in development by default. Inside it, `session = ActionDispatch::Integration::Session.new(Rails.application)`, then `session.host! "localhost"` (the default `www.example.com` fails development's host authorization), then `session.post "/users", params: { … }`. Read `session.response` for the status and redirect.
 - **Events:** `ActiveSupport::Notifications.subscribe` to `sql.active_record`, `enqueue.active_job`, `perform.active_job`, `deliver.action_mailer`, `redirect_to.action_controller`, and `broadcast.action_cable`. Skip `SCHEMA` and cached queries; keep writes, and keep reads only when there are suspiciously many.
 - **Where a write came from:** turn on `ActiveRecord.verbose_query_logs` for the run. It prints the calling `file:line` under each query in the log; note the log's size before and read only what this run appended.
-- **Jobs:** `ActiveJob::Base.queue_adapter = :test` holds them. After the request, perform each from `enqueued_jobs` and clear the list before the next level.
+- **Jobs:** `ActiveJob::Base.queue_adapter = :test` holds Active Job's. After the request, perform each from `enqueued_jobs` and clear the list before the next level. Two kinds slip past it, so search for both first. A job class that sets its own `queue_adapter` ignores the base one: give it the same instance, `ThatJob.queue_adapter = ActiveJob::Base.queue_adapter`, since `:test` there would start a second list you never read. A native Sidekiq job (`include Sidekiq::Job` or `Sidekiq::Worker`, enqueued with `perform_async`) never goes through Active Job. It lands in the real Redis, where a worker left running performs it with none of your stubs. `require "sidekiq/testing"` and `Sidekiq::Testing.fake!` hold those in each class's `jobs` list instead. Confirm the call in the installed version's source.
 - **Mail:** letter_opener and its kin are catchers, but they open a browser tab; set `ActionMailer::Base.delivery_method = :test` for the script, read `ActionMailer::Base.deliveries`, and list the switch under Holes.
 - **Outbound HTTP:** Ruby has no single function to wrap. With WebMock loaded, `WebMock.allow_net_connect!` plus `WebMock.after_request` records without blocking; `stub_request` turns a call into a stub.
 - **Between requests:** call `ActiveSupport::ExecutionContext.clear`, or the next query can raise `NoMethodError` from query-log tags.
@@ -45,14 +45,21 @@ Drive the entry point from a script that loads the app in development, record wh
   ```ts
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
-    const url = String(input instanceof Request ? input.url : input);
-    console.log("TRACE http", init?.method ?? "GET", url, init?.body ?? "");
+    if (Symbol.asyncIterator in Object(init?.body)) {
+      const url = input instanceof Request ? input.url : String(input);
+      console.log("TRACE http", init?.method, url, "<stream>");
+    } else {
+      const req = new Request(input instanceof Request ? input.clone() : input, init);
+      console.log("TRACE http", req.method, req.url, await req.text());
+    }
     return realFetch(input, init);
   };
   ```
 
+  Reading the method and body from a `Request` is what catches a call made with a `Request` object, where `init` is empty and a POST would be logged as a GET. The first branch is for a body passed as a stream, which can be read only once: logging it would break the app's own call.
+
   Check the app doesn't use axios, got, or an SDK with its own transport. If it does, wrap that instead.
-- **Queries:** Prisma takes `new PrismaClient({ log: [{ emit: "event", level: "query" }] })` and `prisma.$on("query", …)`; other ORMs have an equivalent logger hook.
+- **Queries:** listen on the client the app itself uses, since a second `PrismaClient` made in the script sees none of the app's queries. Import that client and call `prisma.$on("query", …)`. It fires only when the client was built with `log: [{ emit: "event", level: "query" }]`; if it wasn't, add the option where the app builds it and restore the file afterwards. When the exported client was built with `$extends`, it may have no `$on`: attach the listener to the base client before the `$extends` call, in the same temporary edit. Other ORMs have an equivalent logger hook.
 - **Jobs:** replace the enqueue function the app calls (its queue module's `add`) with one that records and holds, then run the held handlers yourself.
 
 ## Stubbing what must not run
