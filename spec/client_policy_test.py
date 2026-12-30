@@ -757,6 +757,88 @@ class ClaudeSandboxedLoginGuardTest(ClaudeHooksCase):
                 self.assertIn(f"{command} *", excluded)
 
 
+class ClaudeSkillPathGuardTest(ClaudeHooksCase):
+    def test_paths_through_the_claude_symlinks_are_denied(self):
+        for command in (
+            "cat ~/.claude/skills/lore/SKILL.md",
+            "ls ~/.claude/rules",
+            "cd ~/.claude/skills && ls",
+            "git status; sed -n 1,40p ~/.claude/skills/slice/SKILL.md | head",
+            "ruby /Users/someone/.claude/skills/x/scripts/check --help",
+            'cat "/Users/someone/.claude/skills/x/SKILL.md"',
+            "cat '/Users/someone/.claude/rules/ruby.md'",
+            'cat "$HOME/.claude/skills/x/SKILL.md"',
+            'cat "$HOME"/.claude/skills/x/SKILL.md',
+            "cat ${HOME}/.claude/rules/ruby.md",
+            "x --file=~/.claude/skills/x/SKILL.md",
+            "wc -l < ~/.claude/skills/x/SKILL.md",
+            "x=$(cat ~/.claude/skills/x/SKILL.md)",
+            "cat <<'EOF' > m\ntext\nEOF\ncat ~/.claude/skills/x/SKILL.md",
+            'x="$(cat ~/.claude/skills/x/SKILL.md)"',
+            'echo "$(cat ~/.claude/rules/ruby.md)"',
+            "grep -n -A 3 pattern ~/.claude/skills/x/SKILL.md",
+            "# don't\ncat ~/.claude/rules/ruby.md",
+            "(cd /tmp; ls ~/.claude/rules)",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.decision(self.bash_hooks, {"command": command}), "deny")
+
+    def test_other_paths_and_text_that_mentions_them_are_unaffected(self):
+        for command in (
+            "cat ~/.agents/skills/lore/SKILL.md",
+            "ls .claude/skills",
+            "ls /Users/someone/Codespace/app/.claude/skills",
+            "ls ~/Codespace/app/.claude/rules",
+            "ls ~/.claude/skills-archive ~/.claude/projects",
+            "grep -rn '~/.claude/skills' docs",
+            'git commit -m "docs: explain why ~/.claude/skills fails"',
+            "git commit -m 'read /Users/someone/.claude/rules elsewhere'",
+            "cat > m <<'EOF'\nuse ~/.agents, not ~/.claude/skills/x\nEOF\nwc m",
+            "cat <<-EOF\n\tls ~/.claude/rules\n\tEOF",
+            "ls ~/.agents/skills  # not ~/.claude/skills",
+            "# don't push yet\ngit commit -m 'docs: why ~/.claude/skills fails'",
+            "git commit -m 'docs: don'\\''t read ~/.claude/skills from a shell'",
+            "echo don\\'t; git commit -m 'see ~/.claude/skills'",
+            "printf $'don\\'t read ~/.claude/skills\\n'",
+            "cat > m <<\\EOF\nsee ~/.claude/skills\nEOF",
+            "cat > m <<'END-DOC'\nsee ~/.claude/skills\nEND-DOC",
+            "cat <<A <<B\nls ~/.claude/skills\nA\nls ~/.claude/rules\nB",
+            "cat <<'EOF'\n  EOF\nls ~/.claude/skills\nEOF",
+            "cat <<EOF\nls ~/.claude/skills",
+            "git commit -m 'unterminated, see ~/.claude/skills",
+            "git grep -n '/Users/someone/.claude/skills'",
+            'grep -rn "$HOME/.claude/skills" docs',
+            'git commit -m "$HOME/.claude/skills is refused"',
+            'n="$(grep -rn "see ~/.claude/skills/x/SKILL.md" docs | wc -l)"',
+            "echo ~/.claude/skills",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(self.bash_hooks, {"command": command}))
+
+    def test_a_long_command_does_not_stall_the_hook(self):
+        for text in ("'a' ", '"file name.txt" ', "total << value;\n", "$((1<<2)) "):
+            with self.subTest(text=text):
+                command = "ls ~/.claude/rules; echo " + text * (200_000 // len(text))
+                started = time.monotonic()
+                self.decision(self.bash_hooks, {"command": command})
+                self.assertLess(time.monotonic() - started, 20)
+
+
+class CredentialDirectoryTest(unittest.TestCase):
+    def test_wranglers_login_is_denied_inside_the_directory_it_may_write(self):
+        claude = json.loads((ROOT / ".claude/settings.json").read_text())
+        codex = tomllib.loads((ROOT / ".codex/config.toml.template").read_text())
+        srt = json.loads((ROOT / "srt-settings.json").read_text())
+        directory = "~/Library/Preferences/.wrangler"
+
+        sandbox = claude["sandbox"]["filesystem"]
+        self.assertIn(directory, sandbox["allowRead"])
+        self.assertIn(f"{directory}/config", sandbox["denyRead"])
+        codex_paths = codex["permissions"]["developer"]["filesystem"]
+        self.assertEqual(codex_paths[f"{directory}/config"], "deny")
+        self.assertIn(f"{directory}/config/**", srt["filesystem"]["denyRead"])
+
+
 class ClaudeImplicitPostGuardTest(ClaudeHooksCase):
     def reason(self, command, env=None):
         for hook in self.bash_hooks:

@@ -88,6 +88,7 @@
       "~/.gem/credentials",
       "~/.cargo/credentials",
       "~/.cargo/credentials.toml",
+      "~/Library/Preferences/.wrangler/config/**",
       "~/.git-credentials",
       "~/.pypirc",
       "~/.bash_history",

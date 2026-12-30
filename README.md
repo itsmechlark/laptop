@@ -612,9 +612,9 @@ drop.
 The client policy tests require Python 3.11 or newer and `jq`. They feed
 synthetic commands to the Codex and Cursor hooks without executing those
 commands, checking multiline input, quoted text, and download-to-shell denials.
-Claude's worktree hooks, its `Monitor` guard, and its `gh` guard are tested the
-same way, except that the `WorktreeCreate` hook runs `git` against a throwaway
-repository.
+Claude's worktree hooks, its `Monitor` guard, its `gh` guard, and its
+skills-path guard are tested the same way, except that the `WorktreeCreate`
+hook runs `git` against a throwaway repository.
 Run one regression with `python3 spec/client_policy_test.py
 CodexPolicyTest.test_newline_does_not_hide_force_push`.
 

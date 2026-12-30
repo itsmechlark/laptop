@@ -294,7 +294,10 @@ mentions the commands pass. Every command it lets into a chain must also be in
 without saying so. Those tests cover a write beside a safe call, text handed to
 a shell, an interpreter, or a file that is then run, shell syntax a parser is
 likely to misread, plain searches that only mention the call, and a `python3`
-that can't start. The
+that can't start. The guard on `~/.claude/skills` and `~/.claude/rules` is
+checked in both directions too: each way of spelling the path is denied, and
+text that mentions it or a repository's own `.claude/skills` passes. A 200 KB
+command must not stall it. A separate test keeps Wrangler's login directory denied in Claude, Codex, and `srt`. The
 `WorktreeCreate` hook — the one test that runs `git` — creates real
 worktrees in a throwaway repository under a temporary `HOME`, then checks which
 git-ignored files it linked and that it never replaced a real one. It skips

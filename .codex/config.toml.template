@@ -139,8 +139,10 @@ glob_scan_max_depth = 8
 # wrangler's global config dir on macOS (env-paths; no override, and the
 # ~/.wrangler legacy path is only used when it already exists). It writes
 # metrics.json on every invocation to mint a device id, even with telemetry
-# off. Inert JSON: metrics, dev service registry, debug logs.
+# off. Most of it is inert (metrics, dev service registry, debug logs), but
+# config/ holds the OAuth token from `wrangler login`, so that part is denied.
 "~/Library/Preferences/.wrangler" = "write"
+"~/Library/Preferences/.wrangler/config" = "deny"
 "~/.hex" = "read"
 "~/.gitconfig" = "read"
 "~/.zlogin" = "read"
@@ -163,6 +165,9 @@ glob_scan_max_depth = 8
 "~/.cargo/registry" = "read"
 "~/.cargo/git" = "read"
 "~/.cargo/config.toml" = "read"
+# ~/.cargo/bin/cargo is a rustup shim, which can't start without its settings
+# and toolchains. Rustup keeps no credentials here.
+"~/.rustup" = "read"
 "~/.pulumi/plugins" = "read"
 "~/.ssh" = "deny"
 "~/.aws" = "deny"
