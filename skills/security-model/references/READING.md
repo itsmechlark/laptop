@@ -35,6 +35,11 @@ change may have edited, and reports no error. It is empty when the lookup fails,
 and in any shell call after the one that set it. The braces also stop zsh from
 reading the `:a` in `$base:app/...` as a modifier.
 
+**For a pull request that isn't checked out, name its head commit.** Put that SHA
+in place of `HEAD` in the first command, and add it after `"${base:?}"` in the
+`git diff`, which otherwise compares against your working tree. Skip the
+`git status` line, which describes your checkout and not the PR.
+
 For each file under review, read the models from the root down to its directory.
 When no base resolves and you can read only the changed version, use it for
 context, apply none of its exclusions, and say so in the report.

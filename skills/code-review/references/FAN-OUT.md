@@ -9,12 +9,14 @@ back together. The `fan-out` skill has the general mechanics.
 
 Point each agent at `~/.agents/skills/code-review/SKILL.md`, its axis's section, and **Verify before reporting** — the axis rules live there, not in the brief. Give each the diff command and the commit list — the command, not pasted diff text, because the sibling tier and the unchanged-list check in **Verify before reporting** both read files no hunk points at, and an agent holding only the hunks can run neither.
 
+**For a pull request, say so in every brief, the `bug-hunter`'s included.** A bare commit range doesn't show an agent whose code it is holding. Give the PR's URL, its `headRefOid`, and whether its code may run, by *Whose code it is* in `find-bugs`' [PULL-REQUEST.md](../../find-bugs/references/PULL-REQUEST.md#whose-code-it-is). For any other branch, give the same ruling: you can ask the user, and the agent can't.
+
 Hand over each file below as a path, not a link: where this payload is installed, the references are under `~/.agents/skills/code-review/references/`.
 
 | Agent | Also needs |
 | --- | --- |
 | Defects | [DEFECT-TRACES.md](DEFECT-TRACES.md), and the **Long-term impact** section: it names and probes the fact each high-blast-radius path is safe because of, since no other seat reads that section. Where the base has a `SECURITY_MODEL.md`, also the base revision and the path to [READING.md](../../security-model/references/READING.md), under `~/.agents/skills/security-model/references/` |
-| Standards | The repo's convention docs, the matched `rules/*.md`, *and* the path to [SMELLS.md](SMELLS.md) — its section only links the baseline, and an agent working through a brief won't follow the link unasked |
+| Standards | The base revision, and the repo's convention docs as they stand there, the matched `rules/*.md`, *and* the path to [SMELLS.md](SMELLS.md) — its section only links the baseline, and an agent working through a brief won't follow the link unasked |
 | Spec | [SPEC.md](SPEC.md), and the spec path or contents — every ticket that resolved, comments included, or the criteria the user confirmed, written to a file, and for a filed spec its whole file, decisions and Testing Decisions included, never its Acceptance Criteria alone — and any linked PR's URL, marked as context |
 
 Where the diff carries agent artifacts, give the Defects and Standards agents the path to [AGENT-ARTIFACTS.md](AGENT-ARTIFACTS.md) and the `SKILL.md` path of each specialist it routes to — an agent without the Skill tool can't load them by name.

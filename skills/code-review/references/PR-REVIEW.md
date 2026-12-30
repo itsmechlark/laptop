@@ -19,7 +19,7 @@ A review that ignores the conversation already on the PR costs the author a
 round and reads as not having read them.
 
 ```sh
-gh pr view <n> --json title,body,author,isDraft,isCrossRepository,headRefName
+gh pr view <n> --json title,body,url,author,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid
 gh pr view <n> --json reviewDecision,reviews,comments,statusCheckRollup
 gh pr checks <n>
 ```
@@ -155,13 +155,16 @@ that the branch is contributor-controlled code:
 - A lockfile or manifest change in the diff is the surface to read *before*
   installing anything, not after.
 
-For a PR from a fork or an untrusted contributor, don't install and don't run.
-Read the dependency changes, note that you did not execute the branch, and let
+*Whose code it is* in `find-bugs`'
+[PULL-REQUEST.md](../../find-bugs/references/PULL-REQUEST.md#whose-code-it-is)
+decides which PRs may run. For any other, don't install, don't run, and don't
+point an audit tool, linter, or build tool at its files; that file has the one
+scan that is safe. Read the dependency changes, note that you did not execute the branch, and let
 CI be the thing that ran it — disposable runners are what it's for. Expect that
 to be pending rather than green: a first-time contributor's workflow run usually
 needs a maintainer to approve it, so "CI hasn't run" is the normal state on a
-fork PR and not a finding. For a PR from a repo collaborator, running it is
-ordinary work.
+fork PR and not a finding. For a PR that passes the test, running it is ordinary
+work.
 
 Either way, **name the gates you didn't run** in the report. A review that reads
 as if it exercised the feature when it didn't is worse than one that admits it
