@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups (ps, pgrep) that fail quietly, so use lsof or kill -0, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups that fail quietly (ps, pgrep) or report a live process as gone (lsof, kill -0 from a later call), bare mktemp ignoring $TMPDIR, Python ProcessPoolExecutor, Unix socket and Postgres initdb failures, bundle-audit's advisory database, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -110,8 +110,9 @@ git merge-base origin/main origin/pr-123 && git diff --numstat origin/main...ori
 
 If the bare fetch fails the same way, run the `gh` token triage below. A network
 subcommand that isn't on the exclusion list — `git clone`, `git submodule
-update` — fails like this however it's written; hand it to the user rather than
-rephrasing it.
+update` — fails like this for a private repository however it's written; hand it
+to the user rather than rephrasing it. A public one needs no login and clones
+in-sandbox when its host is allowed.
 
 ## git in a worktree: index, ref, and worktree writes are blocked
 
@@ -138,9 +139,19 @@ is affected: `add`, `apply --cached`, `commit`, `rm`, `mv`, `restore`, `stash`,
 `revert`, `checkout`, `switch`, and `branch -m` on a checked-out branch, along
 with rarer ones such as `am`, `bisect`, and `update-index`. Read-only commands —
 `status`, `diff`, `log`, `show` — are unaffected, wrapped or not. The main
-working tree is unaffected too, because its per-worktree files live under `.git/`
-directly — which is why a wrapped write command that works in the main checkout
-fails the first time it runs in a worktree.
+checkout keeps its per-worktree files under `.git/` directly, so these writes
+work there, wrapped or not — which is why a wrapped write command that works in
+the main checkout fails the first time it runs in a worktree.
+
+The main checkout has a limit of its own: a sandbox can write-protect tracked
+files, such as agent settings, skills, and rules. A wrapped `stash`, `pull`,
+`checkout`, or `mv` that has to replace one fails partway:
+
+```
+error: unable to unlink old '.claude/settings.json': Operation not permitted
+```
+
+Run it bare, then check `git status` for what the failed call left behind.
 
 A worktree the session created through the harness's own mechanism is writable
 to that session and to the agents it dispatches, so there a wrapped
@@ -169,8 +180,12 @@ fatal: could not create directory of '.git/worktrees/<name>': Operation not perm
 Create it through the harness's own worktree mechanism, which grants the session
 write access to the worktree it makes. When the branch needs a start-point
 other than the mechanism's default, create the branch first with `git branch
-<name> <start-point>` (it writes only a shared ref, not `.git/worktrees`, so it
-works sandboxed), then let the mechanism check it out. Otherwise have the user
+--no-track <name> <start-point>` (it writes only a shared ref, not
+`.git/worktrees`, so it works sandboxed), then let the mechanism check it out.
+Without `--no-track`, a remote-tracking start-point such as `origin/main` makes
+git record an upstream in the read-only `.git/config`: it prints `could not lock
+config file` or `unable to write upstream branch configuration`, yet the branch
+exists. Don't create it again; the first push can set the upstream. Otherwise have the user
 run the `git worktree add` themselves and enter the existing path. If the
 mechanism bases new branches on a remote-tracking ref, fetch first — the local
 ref is only as fresh as the last fetch.
@@ -181,8 +196,9 @@ in Claude Code: a `PreToolUse` hook intercepts bare `git worktree remove
 the sandbox where `.git/worktrees` is writable), and returns the result as a
 deny reason. The command must be bare (no pipe, no `-C`, no prefix) and `remove`
 requires an absolute path. `git worktree move` has no hook; hand the user the
-command. Deleting the branch afterwards (`git branch -d`) writes only a shared
-ref and works sandboxed.
+command. Deleting the branch afterwards (`git branch -d`) works sandboxed. It may
+also print `could not lock config file .git/config`, because it can't clear the
+branch's settings there; `Deleted branch …` means it worked.
 
 ## gh CLI: triage the token before blaming the sandbox
 
@@ -310,6 +326,29 @@ a run right after you edit a `package.json`, a lockfile, `.npmrc`,
 `pnpm-workspace.yaml`, `.pnpmfile.cjs`, or `patches/` still prompts. That is
 expected; don't commit just to avoid it.
 
+## Temporary files: bare `mktemp` ignores `$TMPDIR`
+
+macOS `mktemp` with no template, or with `-t`, asks the system for the login
+user's temp directory instead of reading `$TMPDIR`, and the sandbox denies it:
+
+```
+mktemp: mkdtemp failed on /var/folders/…/T/tmp.XXXXXXXXXX: Operation not permitted
+```
+
+Pass a template: `mktemp -d "$TMPDIR/name.XXXXXX"`. Check that it succeeded
+before using the result. After `T=$(mktemp -d)` fails, `$T` is empty, `cd "$T"`
+stays where it was, and `"$T/src"` means `/src`.
+
+## bundle-audit: the advisory database can't be updated in place
+
+`bundle-audit check --update` clones into `~/.local/share/ruby-advisory-db`,
+which isn't writable. Clone the public database yourself and point at it:
+
+```sh
+git clone --depth 1 https://github.com/rubysec/ruby-advisory-db.git "$TMPDIR/ruby-advisory-db"
+bundle exec bundle-audit check --database "$TMPDIR/ruby-advisory-db"
+```
+
 ## Skill and rule files: read them through `~/.agents`
 
 `~/.claude/skills` and `~/.claude/rules` are symlinks into `~/.agents`. A sandbox
@@ -332,7 +371,8 @@ A skill's `<this skill>/scripts/…` path comes from where the harness loaded it
 which is often the `~/.claude` spelling. Rewrite the prefix to `~/.agents/skills`
 before running a bundled script or reading a `references/` file; `rules` works the
 same way. A skill that runs its own script should name the `~/.agents` path
-itself, as `translate-locales` does. Other payload symlinks (`~/.codex/skills`)
+itself, as `translate-locales` does. A file-reading tool that runs outside the
+shell sandbox can open either spelling. Other payload symlinks (`~/.codex/skills`)
 may behave the same; that is untested.
 
 ## Node `fetch` ignores the sandbox proxy
@@ -369,33 +409,51 @@ fails with `EPERM`, or finds the file "not found". Hand that run to the user.
 
 The sandbox refuses `ps` and `top` (setuid binaries: `operation not permitted`)
 and blocks the `sysmond` Mach service that `pgrep` and `pkill` need (`Cannot get
-process list`, exit 3). Verified under Claude Code's sandbox; the others are
-untested.
+process list`, exit 3). It also hides every process the current call didn't
+start, including one an earlier call left running. Verified under Claude Code's
+sandbox (v2.1.358 for the hidden processes); the others are untested.
 
 The failure is quiet. A loop like `while pgrep -f job; do sleep 5; done` sees a
 non-zero exit, decides the process is gone, and exits at once. When a wait loop
 returns instantly, suspect this before suspecting the job.
 
+Hidden processes mislead the same way. From a later call, `lsof` finds nothing
+and prints no error, and `kill -0` exits 1 for a server that still answers on
+its port. So an empty `lsof -i :3000` doesn't mean the port is free, and
+`lsof -ti :3000 | xargs kill` can stop nothing and exit 0.
+
 | Need | Use |
 | --- | --- |
 | Wait for a command you start | `cmd & pid=$!; wait "$pid"` (`$?` is its exit status); or the harness's own background-job facility, if it re-invokes you on exit |
-| Is a PID alive | `kill -0 "$pid" 2>/dev/null` |
-| Find PIDs by name (`pgrep NAME`) | `lsof -t -c NAME` (matches the command-name prefix; no `-f`) |
-| What listens on a port | `lsof -nP -iTCP:PORT -sTCP:LISTEN` |
-| Stop it | `kill "$pid"`; never `pkill -f` |
+| Wait for a job an earlier call started | Have the job record its own end: `rm -f "$TMPDIR/job.status"`, then `{ cmd; echo $? > "$TMPDIR/job.status"; } > "$TMPDIR/job.log" 2>&1 &`. The file appears when the job ends and holds its exit status |
+| Is a PID alive | Same call: `kill -0 "$pid"`. Later call: read the message, not the exit status. `operation not permitted` means it is running but hidden, `no such process` means it is gone. Never add `2>/dev/null` |
+| Find PIDs by name (`pgrep NAME`) | `lsof -t -c NAME` (matches the command-name prefix; no `-f`), for processes this call started |
+| Is something listening on a port | `nc -z 127.0.0.1 PORT`, which also sees other calls' servers; `lsof -nP -iTCP:PORT -sTCP:LISTEN` names the PID only for this call's |
+| Stop it | `kill "$pid"` in the call that started it; later, the harness's own way to stop a background job, or give the user the `kill` command. Never `pkill -f` |
 | Profile a process | A profiler inside the process (`stackprof`, `node --cpu-prof`, `cProfile`), or `cmd & pid=$!; sample "$pid" 5 -file "$TMPDIR/sample.txt"` in one call. Against a PID from an earlier call, `sample` says the process `no longer appears to be running` and still exits 0; `dtrace`, and `rbspy` or `py-spy` on macOS, need `sudo` and don't run at all |
-| Count CPU cores | `getconf _NPROCESSORS_ONLN`; `sysctl -n hw.ncpu` fails with `sysctl fmt -1 1024 1: Operation not permitted` |
+| Count CPU cores | `getconf _NPROCESSORS_ONLN`. `sysctl -n hw.ncpu` works under Claude Code v2.1.358, but an earlier version refused it with `sysctl fmt -1 1024 1: Operation not permitted` |
 
-Each shell call may be a fresh process, so `$!` can be gone by the next one. To
-wait across calls, save the PID to a file under `$TMPDIR` at start. A PID that
-has gone means "finished, inspect the output", not "succeeded".
+Start a server you will need to stop through the harness's background-job
+facility, or stop it in the call that started it. Otherwise nothing in the
+sandbox can. A PID that has gone means "finished, inspect the output", not
+"succeeded".
 
 A zsh background job under the sandbox can print `nice(5) failed: operation not
 permitted`. That is zsh trying to lower the job's priority; the job still runs.
 `setopt no_bg_nice` silences it.
 
-Don't add `pgrep` to an exclusion list: `lsof` covers it, and a pipe
-re-sandboxes it anyway.
+Don't add `pgrep` to an exclusion list: a status file or `nc -z` covers the
+need, and a pipe re-sandboxes it anyway.
+
+## Python process pools, Unix sockets, and Postgres
+
+Verified under Claude Code's sandbox; the others are untested.
+
+| Symptom | Cause | Use |
+| --- | --- | --- |
+| `PermissionError: [Errno 1]` from `concurrent.futures.ProcessPoolExecutor`, at `os.sysconf("SC_SEM_NSEMS_MAX")` | the semaphore limit can't be read | `multiprocessing.Pool`, `ThreadPoolExecutor`, or several shell jobs and `wait` |
+| `Operation not permitted` when a server binds a Unix socket, even under `$TMPDIR`; Chrome's `Failed to create socket directory` | creating a socket is blocked; an allowed-socket list covers only connecting to one | a TCP port on `127.0.0.1`, which works. Chrome has no such option: give the user the command |
+| `could not create shared memory segment` from Postgres `initdb` | System V shared memory is restricted | a server that is already running, over TCP. For a throwaway cluster, give the user the command. Don't probe with `shmget`: a segment can be created but not removed |
 
 ## Container CLIs: the daemon socket is out of reach
 
@@ -459,12 +517,13 @@ agent follows whichever row matches how it runs shell commands.
 | Working directory between calls | kept in the main session; reset for subagents and teammates to the directory they were dispatched from, so one can't `cd` then run a bare command anywhere else. Nor can it enter a worktree: `EnterWorktree` refuses a session not already inside one, and `ExitWorktree` refuses every subagent. It writes git in a worktree the session created as `cd <worktree> && git …` (all verified under v2.1.330) | untested | untested |
 | Install-family approval | a `PreToolUse` hook allows pnpm/npm `install` or `ci` with no package names, `remove`, and `prune` in every permission mode when every install input is committed (npm `install`/`ci` also need `--ignore-scripts`; a `packageManager` pin below pnpm 10 prompts); `add`, `update`, `dedupe`, `rebuild`, and install-test always prompt | every form prompts | every form prompts |
 | Maestro approval | a `PreToolUse` hook allows `maestro test` (and the Maestro MCP `run` tool) when every flow it would run, sub-flows included, uses only device commands; scripts, `openLink`, `addMedia`, JavaScript, continuous mode, output outside the project, and other subcommands prompt | every form prompts | every form prompts |
-| Background-job facility | `run_in_background` re-invokes the agent on exit | none | none |
+| Background-job facility | `run_in_background` re-invokes the agent on exit; `TaskStop` stops the job | none | none |
+| Processes from an earlier call | hidden from `lsof`, and `kill` is refused (verified under v2.1.358) | untested | visible; nothing is sandboxed |
 | Mach lookup allowlist | `sandbox.network.allowMachLookup` (holds `com.apple.trustd*`) | none; config is `network_proxy` plus `domains`/`unix_sockets` | n/a |
 | `.git/worktrees` writes (other session's worktrees) | read-only; escape via `excludedCommands` | untested; approval escalation is the escape route if affected | allowed |
 | Creating a worktree | `git worktree add` stays sandboxed despite `excludedCommands`; use `EnterWorktree` with `name` — the `WorktreeCreate` hook in `.claude/settings.json` places it at `$HOME/Codespace/<repo>.worktrees/<name>`, cutting new branches from `origin/HEAD` without fetching, and links the git-ignored local config `git-worktree`'s step 3 names. A second `name` is refused until `ExitWorktree` leaves the first. From inside a worktree session, `path` is refused for any worktree outside `<repo>/.claude/worktrees/`; `ExitWorktree` with `keep` first, or `cd` into the sibling. Verified: from the main checkout `path` enters a sibling worktree and `name` reuses one | untested; approval escalation is the escape route if affected | `git worktree add` (unsandboxed) |
 | Removing a worktree | Hook-assisted: `PreToolUse` intercepts bare `git worktree remove <abs-path>` and `git worktree prune`, runs them outside the sandbox, and returns the result as a deny reason. `remove` requires an absolute path; `move` has no hook. `ExitWorktree` with `remove` is the alternative for the worktree the session is still in | untested; approval escalation is the escape route if affected | `git worktree remove` (unsandboxed) |
-| Reading through `~/.claude/skills` or `~/.claude/rules` | denied even though both are in `sandbox.filesystem.allowRead`: the sandbox's effective allowlist omits the two symlink entries (every real-path entry survives); use `~/.agents/skills` and `~/.agents/rules`. Verified: `stat` on the symlink fails | untested (`~/.codex/skills` is the same kind of symlink) | n/a; nothing is sandboxed |
+| Reading through `~/.claude/skills` or `~/.claude/rules` | denied even though both are in `sandbox.filesystem.allowRead`: the sandbox's effective allowlist omits the two symlink entries (every real-path entry survives); use `~/.agents/skills` and `~/.agents/rules`. Verified: `stat` on the symlink fails. A `PreToolUse` hook denies a shell command that would open either path and points to `~/.agents` | untested (`~/.codex/skills` is the same kind of symlink) | n/a; nothing is sandboxed |
 | `.idea/` writes in the workspace | denied (built-in protected path) | untested; the profile grants workspace writes | allowed |
 | Saving a workflow script (`.claude/workflows/`, `~/.claude/workflows/`) | the shell is denied (built-in protected path; `sandbox.filesystem.allowWrite` does not lift it); write the `.js` file with the Write tool or Claude Code's save action | n/a; no workflows | n/a; no workflows |
 | `pnpm` shell lookup | unaffected | needs `NPM_CONFIG_SCRIPT_SHELL=/bin/sh`, set in `.codex/config.toml.template` | unaffected |

@@ -93,7 +93,7 @@ gh stack add <issue-key>-<type>-<slug>     # instead, when gh-stack manages the 
 
    The hook takes no start-point argument, but it checks out an existing branch as-is. When [Choosing the base](#choosing-the-base) needs a start-point other than `origin/HEAD`, create the branch first and then let the hook check it out:
    ```sh
-   git branch <branch> <start-point>              # writes a ref, not .git/worktrees — works sandboxed
+   git branch --no-track <branch> <start-point>   # writes only a ref — works sandboxed; tracking would write .git/config
    # then: EnterWorktree with name = <branch>     # hook finds the branch and checks it out
    ```
    Mind its command vetting under [Gotchas](#gotchas).

@@ -198,6 +198,7 @@
         "setopt",
         "shellchecks",
         "shellenv",
+        "shmget",
         "sicp",
         "smartbear",
         "socratically",
