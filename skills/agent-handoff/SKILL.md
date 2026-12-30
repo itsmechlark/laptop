@@ -66,7 +66,7 @@ metadata:
 `status` is `open` while the work is unfinished, `done` once it lands, `superseded` when a later handoff takes over. `agent` is the one you launch in step 5, or `none` when nothing is launched. `topic` is the join key this shares with the spec, plan, and lore notes for the same work. Before writing, look for what this continues:
 
 ```sh
-grep -l 'topic: <topic>' "$dir"/*.md 2>/dev/null
+grep -lE '^ *topic: <topic> *$' "$dir"/*.md 2>/dev/null
 ```
 
 **Search whichever directory step 2 settled on**, which is what `$dir` holds. A handoff bound for `~/.agents/handoffs/` that greps only `docs/handoffs/` finds nothing and silently starts a second chain for work that already had one. In the global root, match `repo:` as well — it is flat and shared across projects, so a `topic` is only unique within one of them.

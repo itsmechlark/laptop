@@ -76,9 +76,9 @@ Find the siblings by `topic`, in the repo and in the global roots:
 ```sh
 top=$(git rev-parse --show-toplevel)
 repo=$(basename "$(git remote get-url origin 2>/dev/null || echo "$top")" .git)
-grep -rl 'topic: <topic>' "$top/docs" 2>/dev/null
+grep -rlE '^ *topic: <topic> *$' "$top/docs" 2>/dev/null
 grep -rl "repo: $repo\$" ~/.agents/specs ~/.agents/plans ~/.agents/slices ~/.agents/adr 2>/dev/null |
-  while read -r f; do grep -l 'topic: <topic>' "$f"; done
+  while read -r f; do grep -lE '^ *topic: <topic> *$' "$f"; done
 ```
 
 Then check every hit the way a teammate's clone would see it. Run it from inside the repository:
@@ -96,14 +96,19 @@ Five kinds, one per note — `plan`, `implementation`, `investigation`, `decisio
 Then look for what this note continues:
 
 ```sh
-grep -l 'topic: <topic>' <directory from gate 1>/*.md
+grep -lE '^ *topic: <topic> *$' <directory from gate 1>/*.md
 ```
+
+The pattern matches the whole line: without the anchors, `invites` also finds `invites-bulk`.
 
 Where the notes carry no frontmatter there is no `topic` to match, so search the filenames and headings for the ticket key and the subject instead. Leave a predecessor found that way unedited: it has no status to flip, and the new note's lead paragraph names it.
 
 In `~/.agents/lore/`, count only hits whose `metadata.repo` is this repository: the same `topic` can belong to another project there.
 
-A match means the earlier note gets `metadata.status: superseded` and this one lists it in `metadata.supersedes` — the arc is the value, so never edit the predecessor's body to hold the new finding.
+A match is related work, not automatically a predecessor. Read it, then ask whether this note replaces what it says:
+
+- **It does** — it corrects the earlier conclusion, or it closes out a `plan`. The earlier note gets `metadata.status: superseded` and this one lists it in `metadata.supersedes`. The arc is the value, so never edit the predecessor's body to hold the new finding.
+- **It doesn't** — both are still true, like two separate findings about one feature. Leave the earlier note `current` and `supersedes` empty; the shared `topic` already joins them. Retiring a note that still holds hides it from everyone who searches for what is current.
 
 The link is deliberately one-directional: the successor names the predecessor, and the predecessor is found again through `topic`. Don't invent a `superseded-by:` field to close the loop — it would mean editing a merged note every time a successor lands, which is the thing the frozen-body rule exists to prevent.
 
@@ -119,7 +124,8 @@ find "<directory from gate 1>" -maxdepth 1 -name '[0-9]*.md' | sort | tail -5 |
 - **No first line is `---`:** this note has no frontmatter either. Drop the template's whole `---` block and start at the `#` heading. The ticket key goes in the heading as well as the filename, and a note that replaces an earlier one names that file in its lead paragraph.
 - **The filenames use another date pattern**, such as `20261209-1432-…`: use theirs.
 - **They disagree with each other:** follow the majority of the five.
-- **Nothing is listed, or the directory is `~/.agents/lore/`:** use the template's frontmatter and the filename below as they are.
+- **Nothing is listed:** the notes may carry no date. Run it again with `-name '*.md' ! -name README.md` in place of `-name '[0-9]*.md'`, and match what turns up, undated filenames included.
+- **Still nothing, or the directory is `~/.agents/lore/`:** use the template's frontmatter and the filename below as they are.
 
 Say in one line that you matched the directory. The body rules below apply either way.
 

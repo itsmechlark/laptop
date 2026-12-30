@@ -84,9 +84,9 @@ duplication goes away. The arc is held together by the `topic` field and the
 ## Two boundaries worth stating precisely
 
 **Lore or ADR?** Apply all three ADR tests — hard to reverse, surprising without
-context, the result of a real trade-off. All three hold, it is an ADR and gets a
-permanent number. Any one missing, it is lore. A decision that is easy to
-reverse does not deserve a number, and a number is spent permanently.
+context, the result of a real trade-off. All three hold, it is an ADR, a record
+that is superseded but never removed. Any one missing, it is lore. A decision
+that is easy to reverse does not deserve a permanent record.
 
 **Lore or PR description?** If a reviewer needs it to approve the change, it is
 the PR's. If a stranger needs it six months later to avoid breaking something,

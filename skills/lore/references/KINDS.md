@@ -217,15 +217,15 @@ plans, PRDs, slice lists, ADRs, handoffs, traces, and out-of-scope records.
 
 There is no index file, on purpose: an index lists filenames and rots the moment
 one is added. The frontmatter is the index — which is what `description` is for,
-and why it is required. The queries below are unanchored deliberately, so they
-match whether the field sits at the top level or nested under `metadata:`.
+and why it is required. The queries below don't fix where a field starts, so they
+match whether it sits at the top level or nested under `metadata:`.
 
 ```sh
 # the index: every note, one line each
 grep -h 'description:' lore/*.md
 
 # every note on one piece of work, in order
-grep -l 'topic: rate-limiting' lore/*.md
+grep -lE '^ *topic: rate-limiting *$' lore/*.md
 
 # what still describes the code
 grep -l 'status: current' lore/*.md
@@ -240,7 +240,7 @@ grep -l 'PROJ-482' lore/*.md
 grep -L '^---$' lore/*.md
 
 # cross-references that no longer resolve
-grep -ho 'lore/[0-9]\{8\}-[0-9]\{4\}-[a-z0-9.-]*\.md' lore/*.md | sort -u |
+grep -hoE 'lore/[A-Za-z0-9._-]+\.md' lore/*.md | sort -u |
   while read -r r; do [ -f "$r" ] || echo "missing: $r"; done
 ```
 
