@@ -176,9 +176,14 @@ the thing being tested. Happy to change it if you feel strongly.
 ## Evidence for visual changes
 
 For a UI or styling comment, prose can't prove resolution. Capture the
-before/after by driving the app with `agent-browser`, and attach the images
-through the web UI — the host CLI has no upload, so a reply pointing at an
-unattached image is a reply pointing at nothing.
+before/after by driving the app with `agent-browser`. Once posting is approved,
+upload them with `gh pr comment <n> --attach '<absolute path>#<alt text>'`. A
+reply inside a thread can't carry an upload, so post that comment first and link
+it from the reply. Limits and failure modes are in `gh-cli`'s
+[ATTACHMENTS.md](../../gh-cli/references/ATTACHMENTS.md). Where uploads aren't
+supported, as on GitHub Enterprise Server or without write access, say where the
+files are and ask the user to attach them. Never post a reply that points at an
+image nobody uploaded.
 
 ## Posting, once approved
 
@@ -195,7 +200,8 @@ gh api --method POST repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replie
 gh api --method POST repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replies \
   -F body=@<absolute path to reply.md>
 
-# Reply to the PR as a whole: the summary after working through a review.
+# Reply to the PR as a whole: the summary after working through a review, or an
+# answer to a request made in a review body or the conversation. Quote it first.
 gh pr comment <n> --body-file <absolute path to summary.md>
 ```
 

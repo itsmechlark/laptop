@@ -4,40 +4,65 @@ A review is a conversation, and most of what you fetch needs nothing from you.
 This is how to collect it and work out which threads are actually live. Read it
 at step 1; the decision table it feeds is in the skill body.
 
-Three fetches, because no single endpoint carries all of it:
+Three places hold it:
 
 | You need | Where it lives |
 | --- | --- |
-| Comments and their replies | REST — `pulls/{n}/comments` |
-| Review state and when it was submitted | REST — `pulls/{n}/reviews` |
-| Whether a thread is resolved | **GraphQL only** — `reviewThreads.isResolved` |
+| Threads, their replies, and whether each is resolved | **GraphQL only** — `reviewThreads` |
+| Review state, when it was submitted, and requests in its body | REST — `pulls/{n}/reviews` |
+| Requests in the PR conversation | `gh pr view --json comments` |
 
-## 1. Group the comments into threads
-
-Replies come back from the same endpoint as their parents. Each reply carries
-`in_reply_to_id` pointing at the thread's root comment, so grouping on
-`in_reply_to_id // id` reassembles the conversation:
+## 1. Fetch the threads
 
 ```sh
-gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate --jq '
-  group_by(.in_reply_to_id // .id)[]
-  | { thread:      (.[0].in_reply_to_id // .[0].id),
-      path:        .[0].path,
-      line:        .[0].line,
-      last_author: (max_by(.created_at) | .user.login),
-      last_at:     (max_by(.created_at) | .created_at),
-      comments:    [.[] | {user: .user.login, at: .created_at, body}] }'
+gh api graphql --paginate -f owner='<owner>' -f repo='<repo>' -F number=<n> -f query='
+  query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$number) {
+        reviewThreads(first:100, after:$endCursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            id isResolved isOutdated path line
+            comments(first:100) {
+              totalCount
+              nodes { databaseId author { login } createdAt body }
+            }
+          }
+        }
+      }
+    }
+  }' --jq '
+  .data.repository.pullRequest.reviewThreads.nodes[]
+  | { thread_id:   .id,
+      root:        .comments.nodes[0].databaseId,
+      resolved:    .isResolved,
+      outdated:    .isOutdated,
+      path, line,
+      missing:     (.comments.totalCount - (.comments.nodes | length)),
+      last_author: .comments.nodes[-1].author.login,
+      last_at:     .comments.nodes[-1].createdAt,
+      comments:    [.comments.nodes[] | {user: .author.login, at: .createdAt, body}] }'
 ```
 
-Without the grouping every reply looks like a fresh item, which is how the same
-comment gets answered twice and how your own earlier reply gets read as
-something to act on.
+`thread_id` is the thread's node id, needed to resolve it later. `root` is the
+REST id of its first comment, needed to reply to it. They are not
+interchangeable. A `missing` above 0 is a thread longer than 100 comments: read
+the rest before judging who spoke last.
+
+```sh
+gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate \
+  --jq '.[] | select(.id == <root> or .in_reply_to_id == <root>) | {user: .user.login, at: .created_at, body}'
+```
+
+**Don't rebuild every thread from that REST list.** `--jq` runs once per page
+there, so a thread whose root and reply land on different pages comes back as
+two, and the first looks as if you never answered it.
 
 ## 2. Fetch the review states
 
 ```sh
 gh api repos/{owner}/{repo}/pulls/<n>/reviews --paginate \
-  --jq '.[] | {user: .user.login, state, submitted_at}'
+  --jq '.[] | {user: .user.login, state, submitted_at, html_url, body}'
 ```
 
 `state` is `APPROVED`, `CHANGES_REQUESTED`, `COMMENTED`, or `DISMISSED`. Keep
@@ -45,37 +70,21 @@ gh api repos/{owner}/{repo}/pulls/<n>/reviews --paginate \
 given thread. A reviewer can approve more than once; the latest per reviewer is
 the one that counts.
 
-## 3. Fetch resolution state
+## 3. Pick up requests outside the threads
 
-Not available over REST. `gh pr view` doesn't carry it either:
-
-```sh
-gh api graphql -f owner='<owner>' -f repo='<repo>' -F number=<n> -f query='
-  query($owner:String!, $repo:String!, $number:Int!) {
-    repository(owner:$owner, name:$repo) {
-      pullRequest(number:$number) {
-        reviewThreads(first:100) {
-          nodes {
-            id
-            isResolved
-            isOutdated
-            comments(first:1) { nodes { databaseId path } }
-          }
-        }
-      }
-    }
-  }'
-```
-
-`id` is the thread's node id — needed to resolve it later, and not the same as
-the REST comment id. `comments.nodes[0].databaseId` is the REST id of the root
-comment, which is what joins this to the grouped set from step 1.
+Read each review's `body` from the call above, and each conversation comment
+from the `gh pr view` call in the skill's step 1. One that asks for something is
+an item, keyed by its URL: `html_url` on a review, `url` on a comment. It has no
+resolved flag, so its state comes from the conversation: answered when a later
+comment of the author's quotes or plainly addresses it, new otherwise. Reply
+with `gh pr comment`, quoting the request, since nothing else ties the answer to
+it. There is nothing to resolve afterwards.
 
 ## 4. Decide each thread's state
 
-With the three fetches joined, every thread falls into exactly one state:
+Every thread falls into exactly one state:
 
-| `isResolved` | Last comment by | Approving review after it? | State |
+| `resolved` | Last comment by | Approving review after it? | State |
 | --- | --- | --- | --- |
 | true | — | — | **Resolved** — skip entirely |
 | false | reviewer, no author reply in the thread | — | **New** |
@@ -101,7 +110,7 @@ not settled ones — those comments postdate the approval.
 ## 5. Resolving, once the user says so
 
 Only threads in **Settled by approval**, and only after the response report has
-been cleared. The mutation takes the GraphQL thread `id` from step 3:
+been cleared. The mutation takes `thread_id` from step 1:
 
 ```sh
 gh api graphql -f threadId='<thread-node-id>' -f query='

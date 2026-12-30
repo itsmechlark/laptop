@@ -10,7 +10,8 @@ The worked examples below are one PR carried through both.
 
 ## Verification report
 
-The table carries only the threads that need action. Every other thread is
+The table carries only the items that need action: threads, and requests made in
+a review body or the conversation, which are listed by URL. Every other item is
 accounted for underneath it, so the counts reconcile and nothing looks
 forgotten.
 
