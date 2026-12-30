@@ -79,6 +79,18 @@ The moves are behavior-preserving, so no failing test drives them, and that is w
 
 Close a report given directly with that paragraph's first two sentences as the next step. `feature-dev` runs this pass in its Phase 3 and makes the agreed moves at the start of Phase 4.
 
+## A restructure with no feature behind it
+
+Sometimes the restructure is the request: split this model, move this logic behind one seam. The pass above doesn't apply, since there is no feature diff to shrink and the case comes from [the design loop](../SKILL.md#the-design-loop). The discipline for making the moves is the same, because the risk is:
+
+1. **Start on a green suite**, and find the command that covers the code being moved.
+2. **Pin what isn't covered.** Write a passing test for today's behavior, through an interface that survives the move, before touching it.
+3. **Make one move at a time**, and run that command after each. When one turns red, undo the move rather than fixing forward.
+4. **Change no assertion.** A test may follow the code it covers: a renamed symbol, an import path, a new file location. A merge can also delete the tests of a module that no longer exists, once step 2's tests cover the same behavior through the new interface ([DEEPENING.md](DEEPENING.md#testing-strategy-replace-dont-layer)). A test that needs a different expectation means behavior changed: take that part out and give it to `tdd`.
+5. **Ship it by itself**, typed `refactor`, with no fix or feature mixed in. Run the full suite, then `code-review`, and commit when the user asks.
+
+Too many moves for one review is a sequence of changes, each leaving the code working, not one long branch.
+
 ## The tells
 
 Read these only after the sketch is written. Three are code smells read forward — Long Method, Primitive Obsession, Feature Envy — and `code-review` reports the same code. The difference is the sketch: there, the finding is that the code costs something today; here, it is that this feature's diff gets smaller. If you cannot show the second, drop it.

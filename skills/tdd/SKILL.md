@@ -158,7 +158,7 @@ The tempting shortcuts share one property: they all skip watching a test fail, a
 | The bug is a race or a double-submit | Don't try to reproduce the interleaving. Running the operation twice in sequence pins the retry; a second test that gets past the application check drives out the constraint, lock, or conditional update that stops the race — [ASYNC.md](references/ASYNC.md). |
 | A test only fails in CI or under load | Treat it as a suspected race, not flakiness to re-run away. |
 | The behavior exists but is untested and you must change it | Characterize first, then change — [The Iron Law](#the-iron-law) and [WALKTHROUGH.md](references/WALKTHROUGH.md). |
-| The change is a pure rename with no behavior change | There's no red available. Lean on the existing suite as the safety net; if the identifier has no coverage, characterize it first. |
+| The change moves, splits, or renames code with no behavior change | There's no red available, and the Iron Law doesn't ask for one. Lean on the existing suite as the safety net, and characterize whatever it doesn't cover first. The discipline is `codebase-design`'s [*A restructure with no feature behind it*](../codebase-design/references/PREPARING.md#a-restructure-with-no-feature-behind-it). |
 
 ## Verification checklist
 

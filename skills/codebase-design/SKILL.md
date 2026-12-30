@@ -19,7 +19,7 @@ Depth is the *shape* of a good module. It is not how you find one — that's **v
 - Before building a feature: which behavior-preserving move, made first, would turn it into a small, obvious change — [PREPARING.md](references/PREPARING.md)
 - Another skill needs the deep-module vocabulary (**secret**, **seam**, **depth**, **closure**) to name what it's designing
 
-Not for recording a decision once it holds still — hand that to `domain-modeling` for the glossary or an ADR. Not for driving the implementation once the interface exists — that's `tdd`, with the interface as the test surface.
+Not for recording a decision once it holds still — hand that to `domain-modeling` for the glossary or an ADR. Not for driving new behavior once the interface exists — that's `tdd`, with the interface as the test surface.
 
 ## Glossary
 
@@ -137,7 +137,7 @@ How to behave when applying this skill — the difference between naming good de
 
 A deep interface is a testable one — the same seam serves callers and tests (see [Principles](#principles)). So the properties that make an interface good for callers make it cheap to test: accept dependencies rather than construct them, return results rather than mutate hidden state, keep the surface small. When a test has to reach *past* the interface to set up or assert, that's the signal the module is the wrong shape, not that the test needs more access.
 
-Once the interface is designed, use the `tdd` skill to drive the implementation — the interface becomes the test surface, and outside-in TDD ensures nothing ships without a failing test demanding it.
+Once the interface is designed, use the `tdd` skill to drive any behavior it adds — the interface becomes the test surface, and outside-in TDD ensures no new behavior ships without a failing test demanding it. A restructure that adds none goes the other way, as [What to hand back](#what-to-hand-back) says.
 
 ## What to hand back
 
@@ -148,11 +148,15 @@ A design recommendation, not an essay. In this order:
 3. **The interface** — signatures, plus the invariants, ordering, error modes, and configuration it commits to. Both halves, or you have specified half an interface.
 4. **The price** — indirection, debugging across the seam, migration, and the cost of being wrong.
 5. **What you rejected**, including doing nothing.
-6. **The handoff** — `tdd` to implement it, `domain-modeling` to record the vocabulary or the ADR once it holds still.
+6. **The handoff** — `tdd` for new behavior, the restructure discipline below for a change that adds none, `domain-modeling` to record the vocabulary or the ADR once it holds still.
 
 A preparatory pass hands back its moves instead, in the shape [PREPARING.md](references/PREPARING.md#5-report) gives.
 
-**This skill designs interfaces; it does not implement them.** Sketch the interface and the call site, and stop there. If the user asks for the refactor itself, hand over to `tdd` rather than editing production code from here — a restructure with no failing test demanding it is exactly the change nobody can review. A preparatory move is the one restructure without a failing test, and it is made outside this skill too: alone, on a green suite, before the feature ([PREPARING.md](references/PREPARING.md#hand-it-on)).
+**This skill designs interfaces; it does not implement them.** Sketch the interface and the call site, and stop there. If the user asks for the refactor itself, what happens next depends on whether behavior changes:
+
+- **It adds or changes behavior** — hand over to `tdd`, which drives it with a failing test.
+- **It preserves behavior**, like splitting a module or moving a seam — no failing test can demand it, so `tdd` has nothing to drive. Once the user has agreed the design, make the moves under [*A restructure with no feature behind it*](references/PREPARING.md#a-restructure-with-no-feature-behind-it), as a step of its own after this skill's report.
+- **It prepares a feature** — the moves go in alone, on a green suite, before the feature ([*Hand it on*](references/PREPARING.md#hand-it-on)).
 
 ## Gotchas
 
