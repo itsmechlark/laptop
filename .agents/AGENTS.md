@@ -33,7 +33,7 @@ This file holds cross-cutting, always-on standards, plus three kinds of material
 **Prior work on this repo may be recorded outside it, and only a Read finds it.** Where a repository has no `lore/`, `docs/specs/`, `docs/adr/`, `.out-of-scope/` or the like, the skills that author those write to the matching `~/.agents/` root instead of creating a directory the repo never agreed to. Those roots are flat, so each file names its repository in `metadata.repo` — the bare name, never a path. Check before concluding anything is undocumented or undecided: a design already written up, a decision already made, a request already declined, or the notes explaining code you are about to re-derive may all be there, and a miss is silent.
 
 ```sh
-repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
+repo=$(basename -s .git "$(git remote get-url origin 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)")
 grep -rl "repo: $repo" ~/.agents/{lore,specs,plans,prds,slices,adr,traces,out-of-scope}/ 2>/dev/null
 ```
 

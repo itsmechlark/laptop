@@ -128,11 +128,11 @@ Find the originating spec, stopping at the first that resolves:
 **Look outside the repo before concluding there's no spec.** Where a repository never opted in by creating `docs/specs/` or `docs/prds/`, `draft-spec` and `draft-prd` file to a global root instead, and the document names its repository in `metadata.repo` rather than sitting anywhere near the code:
 
 ```sh
-repo=$(basename "$(git rev-parse --show-toplevel)")
+repo=$(basename -s .git "$(git remote get-url origin 2>/dev/null || git rev-parse --show-toplevel)")
 grep -rl "repo: $repo" ~/.agents/{specs,prds,plans,slices}/ 2>/dev/null
 ```
 
-A miss here is silent: the axis reports "no spec available" while the spec exists. If nothing resolves, ask.
+Take the name from the remote: in a worktree the top-level directory is named for the branch, and the lookup matches nothing. A miss here is silent: the axis reports "no spec available" while the spec exists. If nothing resolves, ask.
 
 **When there is genuinely no spec, offer to draft the criteria, never grade against inferred ones.** Read the diff and write the five or six given/when/then lines it looks built from, then show them to the user and ask what's wrong. The corrections are the point: a plain list of what the change does is what makes "I never asked for that" visible, and only the user can say it. Where the code already breaks a line, write what it was meant to do and cite the defect, or a quick "yes" approves the bug. Once they confirm, those criteria bind exactly as a ticket would. If they'd rather not, skip the axis and say so. If the report goes out before they answer, put the drafted lines under *Questions for the user*, mark the axis not run, and say the verdict doesn't cover it. What never happens is grading the diff against intent reconstructed from the diff — that agrees with the code by construction, and hands the author a pass the axis never earned.
 
