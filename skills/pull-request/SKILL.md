@@ -54,12 +54,14 @@ git grep -lwiE '(pull|merge) requests?|PRs?|MRs?' -- ':(top,glob)**/.*/skills/**
 
 Most hits only mention pull requests. Read in full the ones whose job is opening or describing one, usually named something like `open-pr` or `create-pull-request`, and none of the others. Run the checks it asks for before you write the body, since a result may belong in it; one that deploys or publishes waits for the user's go-ahead. A check it says must stop the PR stops it: report what failed and don't open.
 
-Then describe the whole branch, not just the last commit. Fetch first, and run these together:
+Then describe the whole branch, not just the last commit. Run `git fetch` first, as a call of its own, so the base you compare against isn't stale. Once it returns:
 
-- `git fetch` — so the base you compare against isn't stale
+- `git status --short` — work the PR would leave out
 - `git log origin/<base>..HEAD --oneline` — every commit the PR will contain
 - `git diff origin/<base>...HEAD` — the full diff since the branch diverged from its base (three dots)
 - The base is the repository's default branch unless its PR skill or the user says otherwise.
+
+**A PR carries only what is committed.** When `git status` lists changes that belong to this work, name them and ask whether to commit them first; `git-commit` makes the commit once the user agrees. Then run the log and diff again, since the ones you have don't include it. Leave unrelated changes alone, and say they aren't in the PR. Don't open until that is settled: a PR missing half its change looks complete to everyone but its author.
 
 Read the commits and diff for the *why*. A description explains a set of changes to a reviewer — you can't write it from the last commit alone. Check for a PR template while you're there, and read the linked issue if the branch or the user names one: the problem statement usually lives there, not in the code.
 
@@ -110,6 +112,7 @@ Finding the files, what counts as met or verified, and where each edit lands: [S
 
 Only after you've been asked to. Then:
 
+- Run `git status --short` again. A spec or slice file step 5 edited inside the repository isn't in the PR until it's committed, so ask about that commit before pushing.
 - Make sure you're on a feature branch, not the default branch, and push it (`git push -u origin <branch>`).
 - Open against the base from step 1.
 - Pass the body from a file to avoid shell-mangling — `gh pr create --title "…" --body-file <file> --base <base>` (or whatever host CLI the project uses).

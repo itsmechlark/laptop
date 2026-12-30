@@ -29,6 +29,6 @@ None of this reaches the PR text. The reviewer can't open a slice list or a spec
 
 ## Where the edit lands
 
-- **In the repository** (`docs/specs/`, `docs/slices/`): the edit sits in the working tree, and the PR carries only what is committed. Tell the user the change is waiting for a commit before the push, and don't commit it yourself (`git-commit` covers the message).
+- **In the repository** (`docs/specs/`, `docs/slices/`): the edit sits in the working tree, and the PR carries only what is committed. Ask whether to commit it before the push, and commit only on a yes, through `git-commit`.
 - **Under `~/.agents`**: outside the repository, so write it directly; there is nothing to commit. It is recorded before the merge, so say that in the report.
 - **On a tracker**: don't transition a status or tick a criterion in someone else's system. Name what needs updating and leave it.
