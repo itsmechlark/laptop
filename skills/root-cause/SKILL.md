@@ -44,7 +44,19 @@ Shrink the reproduction to the smallest input that still fails. It is the most v
 
 Probes run against local or disposable environments only — never production or a shared system holding real data — and nothing destructive. Production evidence is read, never poked: the error tracker, logs, traces, and metrics.
 
-**This skill edits the working tree, but only temporarily.** Instrumentation and the change that confirms a cause are edits to real files. Before the first one, save what the tree holds now — `git diff > "$TMPDIR/before.patch"` plus the list from `git status --porcelain` — or, when the tree carries the user's uncommitted work you'd be editing over, investigate in a scratch worktree through `git-worktree`. Never restore files with `git checkout` or `git restore` to clean up: on a dirty tree that discards the user's work along with yours.
+**This skill edits the working tree, but only temporarily.** Instrumentation and the change that confirms a cause are edits to real files. Before the first one, save what the tree holds now: `git diff > "$TMPDIR/before.patch"`, `git diff --staged > "$TMPDIR/before-staged.patch"`, the list from `git status --porcelain --untracked-files=all`, and a copy of any untracked file you are about to edit, since no diff shows a change to one.
+
+When the tree carries the user's uncommitted work you'd be editing over, investigate in a scratch worktree through `git-worktree` instead. **First ask whether the bug needs that work.** After "I just changed this and it broke" it does, and a new worktree holds only commits, so the failure vanishes there.
+
+Cut the worktree from this checkout's `HEAD`, not the default branch, or the user's unmerged commits go missing too: `git branch <scratch> HEAD`, then have `git-worktree` check that branch out. A subagent that can't create one asks its caller for it. If creating it moved your session inside, leave it in place first (in Claude Code, `ExitWorktree` with `keep`), since an isolated session refuses the pipeline below. Then copy the work across from the root of the original checkout, which you leave alone:
+
+```sh
+git diff --binary HEAD > "$TMPDIR/uncommitted.patch" &&
+  git -C <scratch-worktree> apply --allow-empty "$TMPDIR/uncommitted.patch" &&
+  git ls-files -z --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C <scratch-worktree>
+```
+
+If the patch doesn't apply, stop: the worktree was cut from the wrong commit. Reproduce the failure there before changing anything. Never restore files with `git checkout` or `git restore` to clean up: on a dirty tree that discards the user's work along with yours.
 
 ### 3. Narrow the cause with evidence
 
@@ -98,7 +110,7 @@ Two fixes that share one assumption have failed the same check: stop fixing. Wri
 [the cheap, always-on signal — a log field, an assertion, a metric — that would have shown this at first look; "none needed" when the symptom already pointed at the cause]
 ```
 
-Before reporting, confirm the tree is back to where it started: `git status --porcelain` lists the same files as the snapshot from step 2, and `git diff` matches `before.patch`. Anything else is an edit of yours still in place — revert it by hand, hunk by hunk.
+Before reporting, confirm the tree is back to where it started: `git status --porcelain --untracked-files=all` lists the same files as the snapshot from step 2, `git diff` and `git diff --staged` match the two saved patches, and each untracked file you copied is unchanged. Anything else is an edit of yours still in place — revert it by hand, hunk by hunk.
 
 Then hand off by what the user asked for. Asked why: stop at the report; whether to fix, and when, is their call. Asked for a fix: the decision is made, so go on without a stop in between. Where the cause sits decides how:
 
