@@ -6,7 +6,7 @@ argument-hint: "[symptom — an error, a failing test, a ticket, or \"slow since
 
 # Root cause
 
-Find out why something is broken, and prove it, before anyone changes code to fix it. The deliverable is a diagnosis with evidence and a reproduction that fails today. The fix goes through `tdd`, which turns that reproduction into its first red test. When the user asked for a fix, that handoff happens straight away; when they asked why, it waits for their decision.
+Find out why something is broken, and prove it, before anyone changes code to fix it. The deliverable is a diagnosis with evidence and a reproduction that fails today. A behavior fix goes through `tdd`, which turns that reproduction into its first red test; [step 6](#6-report-the-diagnosis) says where the other kinds go. When the user asked for a fix, that handoff happens straight away; when they asked why, it waits for their decision.
 
 Symptom: `$ARGUMENTS` — empty means ask what is broken, and where it was seen.
 
@@ -20,7 +20,7 @@ Symptom: `$ARGUMENTS` — empty means ask what is broken, and where it was seen.
 - Two fixes built on the same assumption have failed the same check
 - Not for hunting unreported defects in a change — that adversarial pass is `find-bugs`
 - Not for explaining how working code behaves — that is `explain`
-- Not for writing the fix once the cause is known — hand the reproduction to `tdd`
+- Not for writing a behavior fix once the cause is known — hand the reproduction to `tdd`
 
 ## Workflows
 
@@ -56,7 +56,7 @@ List the candidate causes. Each round, run the check that rules out the most of 
 - **Read the history for intent.** `git log -S`, `git blame`, and the linked PR say why the code is shaped this way; code that looks wrong for no reason usually had one.
 - **Capture the live signal** for a hang, leak, or spin: a CPU profile, a heap snapshot, a thread dump, a query log. Use a profiler that runs inside the process, or attach only to a process started in the same shell call: a sandbox hides processes the agent didn't start, and on macOS the external profilers that attach anywhere need root. [MEASURING.md](references/MEASURING.md) names which tools work where. Reduce the artifact to the hot function, the retainer chain, or the query that ran N times. Parse a large artifact in a subagent and keep only the reduced finding here.
 
-Stop when one cause survives and its mechanism is shown: changing that one thing makes the reproduction pass, and restoring it makes it fail again. Then revert every edit you made — the speculative changes, the instrumentation, and the change that confirmed the cause. The diagnosis ships no code; the fix is written test-first in `tdd`.
+Stop when one cause survives and its mechanism is shown: changing that one thing makes the reproduction pass, and restoring it makes it fail again. Then revert every edit you made — the speculative changes, the instrumentation, and the change that confirmed the cause. The diagnosis ships no code; the fix is a separate step, routed by the table in step 6.
 
 ### 4. Trace to the root, not the surface
 
@@ -100,7 +100,16 @@ Two fixes that share one assumption have failed the same check: stop fixing. Wri
 
 Before reporting, confirm the tree is back to where it started: `git status --porcelain` lists the same files as the snapshot from step 2, and `git diff` matches `before.patch`. Anything else is an edit of yours still in place — revert it by hand, hunk by hunk.
 
-Then hand off by what the user asked for. Asked why: stop at the report; whether to fix, and when, is their call. Asked for a fix: the decision is made, so carry the reproduction into `tdd` as its first failing test, without a stop in between. When the investigation taught something durable about the codebase, `lore` is where that note goes.
+Then hand off by what the user asked for. Asked why: stop at the report; whether to fix, and when, is their call. Asked for a fix: the decision is made, so go on without a stop in between. Where the cause sits decides how:
+
+| The cause is in | Fix it by |
+| --- | --- |
+| Product behavior, including a race a flaky test exposed | Carrying the reproduction into `tdd` as its first failing test |
+| The test itself — leaked state, a dependence on order, a wait on the clock | Fixing the test, not the product. The reproduction is the red: the recorded seed and order, or the loop that failed N times in M. The same command, run as many times, is the green. Never loosen an assertion, add a retry, or skip it |
+| Cost — a slowdown, a query that grows with the data | Adding the failing case to the performance suite when the repository has one, then fixing until it passes. Without one, keep the behavior tests green, report before and after numbers that pass [MEASURING.md](references/MEASURING.md), and propose a suite separately. A timing or query count never goes into a unit or integration test |
+| Configuration or environment | Changing the setting where the repository owns it, then rerunning the original reproduction. A setting on a shared or deployed system is the user's to change: name it and the value |
+
+When the investigation taught something durable about the codebase, `lore` is where that note goes.
 
 ### Slowdowns
 

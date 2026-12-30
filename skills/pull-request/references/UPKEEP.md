@@ -95,7 +95,7 @@ A re-run uses shared CI capacity, so it needs the user's yes.
 
 ### Fix it
 
-When the cause is plain from the failure, such as a lint error or an expectation this PR meant to change, fix it and rerun that check locally. Otherwise `root-cause` finds the cause and `tdd` writes the fix. Several failures with separate causes can go to `fan-out`.
+When the cause is plain from the failure, such as a lint error or an expectation this PR meant to change, fix it and rerun that check locally. Otherwise `root-cause` finds the cause and says how to fix that kind: `tdd` for product behavior, the test itself when the test is at fault. Several failures with separate causes can go to `fan-out`.
 
 **Never make a check pass by weakening it.** No skipped test, loosened assertion, raised threshold, retry wrapper, or mock that hides the failing path. If the test is what's wrong, change it deliberately and say why in the PR's Testing section.
 
