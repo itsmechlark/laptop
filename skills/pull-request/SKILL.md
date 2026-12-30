@@ -214,7 +214,7 @@ The rename, the factory change, and the RuboCop bump don't appear. The diff carr
 | New period overlaps an existing one | `end_date` silently rewritten | Rejected with a validation error |
 | No overlap | Saved as entered | Unchanged |
 
-**Show UI changes.** For visible UI change, attach a before/after screenshot or a short recording — one image settles what a paragraph argues about. Only include what you actually captured, and see the Gotchas below: the host CLI can't upload an image, so a screenshot has to be attached by the user through the web UI.
+**Show UI changes.** For visible UI change, attach a before/after screenshot or a short recording — one image settles what a paragraph argues about. Only include what you actually captured, and upload it with the PR ([Gotchas](#gotchas)).
 
 ### Testing — test code, not test runs
 
@@ -254,7 +254,7 @@ What's specific to a PR body is the reader's position: they have the diff and do
 
 - **Editing a PR body notifies nobody.** GitHub raises no event for a description edit, so a reviewer who read the old one never learns it changed. When review reshapes the work, rewrite the body *and* say so in a thread reply (`review-response` covers the reply).
 
-- **You can't attach a screenshot from here.** Images are uploaded through the web UI or already hosted; the host CLI has no upload. For a visual change, capture the file, say where it is, and ask the user to attach it — never write a body that points at an image nobody uploaded.
+- **A screenshot is uploaded with the PR, not before it.** Add `--attach '<absolute path>#<alt text>'` to the approved `gh pr create` or `gh pr edit`, once per file. A Markdown image in the body that names the same path is pointed at the upload; otherwise it lands at the end. `gh-cli`'s [ATTACHMENTS.md](../gh-cli/references/ATTACHMENTS.md) has the limits. Uploads don't work on GitHub Enterprise Server or without write access: there, say where the file is and ask the user to attach it. Never write a body that points at an image nobody uploaded.
 
 - **`--fill` throws the template away.** It builds the body out of commit messages, which is neither the repo's template nor anything the significance filter touched. Always write the body yourself and pass `--body-file`.
 
