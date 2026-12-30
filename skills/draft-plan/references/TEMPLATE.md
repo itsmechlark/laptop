@@ -22,35 +22,15 @@ wrapping. **The output directory's existing convention wins** — read what is
 already in the plans directory, and where those files carry a different shape or
 none, match them and say so instead of leaving two conventions in one directory.
 
-`metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
-building, which waits for the user to ask) → `done` (the slice it plans has
-shipped), with `superseded` for one a successor replaces.
-
-When superseding, the successor lists each predecessor in `metadata.supersedes`
-as a type-qualified slug: `plan/old-name`, `spec/old-name`, `prd/old-name`, or
-`slice/old-name`. The field is a list even for a single entry — omit the key
-entirely when not superseding. Cross-type entries are allowed: a plan may
-supersede a spec when replanning renders the spec's approach obsolete.
-
-On the **superseded** document, add two frontmatter fields reactively (not in
-the template — they are added when the document is replaced, never upfront):
-
-```yaml
-status: superseded
-superseded-by: plan/new-name   # type-qualified slug of the successor
-```
-
-The body is frozen from that point; only the frontmatter changes. The two
-documents update in the same commit.
-
-Supersede rather than edit in place once the artifact is `accepted`, or once
-work has started against it. While it is still `draft`, update it in place.
+`metadata.status` follows `~/.agents/references/DOCUMENT-STATUS.md`: what each
+status means, when the file may still be edited, and when to replace it. Read it
+before touching a plan that is past `draft`.
 
 A plan is written to its file from the first task, so it is born `draft`, and
-becomes `accepted` when the user agrees it;
-`feature-dev`, or whoever executes it once the user asks, flips it to `done`
-when the slice lands.
+becomes `accepted` when the user agrees it. An `accepted` plan is corrected in
+place with the user's agreement, but a task already built stays as written, and
+the correction becomes a new task. `feature-dev`, or whoever executes the plan
+once the user asks, flips it to `done` when the slice lands.
 
 ```markdown
 ---

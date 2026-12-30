@@ -52,19 +52,19 @@ Three keys, the same shape a spec, a plan, and a lore note carry, so one artifac
 | --- | --- |
 | `name` | The decision's stable slug. Deliberately **not** the filename, which leads with a timestamp nobody cites; `name` is what survives a rename |
 | `description` | Required, and short: one line, under 120 characters, no wrapping. Say when a reader should open this ADR — the title already says what it decided |
-| `metadata.status` | `proposed` · `accepted` · `deprecated` · `superseded` |
+| `metadata.status` | `proposed` (the user hasn't agreed the decision yet) · `accepted` (it holds; use it from the start when they already made it) · `superseded` (a newer ADR replaced it) · `deprecated` (it no longer holds and nothing replaced it). When each may be edited: `~/.agents/references/DOCUMENT-STATUS.md` |
 | `metadata.topic` | Kebab-case join key, shared with the spec, plan, and lore notes for the same work |
 | `metadata.supersedes` | The filename of the ADR this one replaces, when it replaces one |
 | `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/adr/`, where one flat directory holds several projects' decisions; omitted in a repo's own `docs/adr/` |
-| `metadata.superseded-by` | The filename of the ADR that replaced this one, added when it happens. Flipping `status` and adding this is the only *decision-bearing* edit an accepted ADR takes — correcting the record is separate, and covered below |
+| `metadata.superseded-by` | The filename of the ADR that replaced this one, added when it happens. Flipping `status` and adding this is the only edit a published ADR takes |
 
-**The directory's existing convention wins.** Read `docs/adr/` before writing. Where the ADRs there carry no frontmatter, or a different shape, match them and say so rather than leaving one directory with two conventions and no way to tell which a reader should follow. Adopting the block in a directory that predates it is a deliberate migration — and it is not one you can make, because an accepted ADR is never edited to match a later convention. The block starts at the first ADR written after the change; the ones before it stay as written.
+**The directory's existing convention wins.** Read `docs/adr/` before writing. Where the ADRs there carry no frontmatter, or a different shape, match them and say so rather than leaving one directory with two conventions and no way to tell which a reader should follow. Adopting the block in a directory that predates it is a deliberate migration — and it is not one you can make, because a published ADR is never edited to match a later convention. The block starts at the first ADR written after the change; the ones before it stay as written.
 
 ## Evidence
 
 **Evidence** is the only section that points outward: where the decision actually lives. Add it when the decision is spread across places nobody would connect by grep — a schema, a middleware, a migration, and the guide that explains them. Skip it when the decision lives in one module the title already names; a list of one is noise.
 
-Anchor it on directories and long-lived files, never line numbers. A rotted path is worse than no path, because a reader trusts it just long enough to conclude the decision was abandoned. Where a path has moved, updating it is editing the *record*, not the decision — do it, and don't open a new number for it. A superseded ADR is the exception: its Evidence freezes with the rest of the file, because it documents where the decision lived while it held.
+Anchor it on directories and long-lived files, never line numbers. A rotted path is worse than no path, because a reader trusts it just long enough to conclude the decision was abandoned. Evidence freezes with the rest of the file once the ADR is published, so a path that moves afterward stays as written. That is the other reason to choose paths that last: it documents where the decision lived when it was made.
 
 Evidence is not a file inventory. It names the load-bearing paths a reader would otherwise have to discover, and stops.
 
@@ -74,11 +74,13 @@ With a single context, one `docs/adr/` at the repo root takes everything. With s
 
 ## Reversing a decision
 
-**Never edit an accepted ADR to hold the new decision.** The directory's value is the trail — a reader arrives wanting to know what was believed at the time, and rewriting the file in place deletes exactly that.
+**Never edit an accepted ADR once it is on the upstream default branch.** Until then it is still under review, and changes with the user's agreement. `~/.agents/references/DOCUMENT-STATUS.md` has the check. The directory's value is the trail — a reader arrives wanting to know what was believed at the time, and rewriting the file in place deletes exactly that.
 
 Instead: write a new ADR, record the old filename in the new one's `metadata.supersedes`, state in its **Context** which ADR it replaces and what changed since, name the old approach under its **Rejected** ("we did this, and dropped it, because…"), and mark the old one superseded. The code says *what* the system does now; the new ADR is where a reader learns why it stopped doing the old thing. Where the old ADR carries frontmatter, that is `status: superseded` plus `superseded-by: <new filename>`; where it predates the convention, a one-line note under its title does the same job — adding a block to it would be restructuring a record that is supposed to be frozen. The old file otherwise stays as written, wrong conclusion and all.
 
-Correcting a typo, tightening a sentence, or adding a consequence you'd missed is editing the *record*, not the decision — that's fine, and doesn't need a new ADR.
+When a decision simply stops holding and nothing takes its place, set the old ADR to `status: deprecated` and leave the rest alone.
+
+A typo, a clumsy sentence, or a consequence you'd missed is fixed before the ADR is published, or it stays. None of them is worth a new ADR on its own; a missed consequence that changes the decision is a new decision.
 
 ## When a decision earns an ADR
 

@@ -91,7 +91,7 @@ Length is a feature. A PRD that a product manager, a designer, and an engineer w
 
 ### 4. Confirm, then hand off
 
-Show the draft in the chat as a clean document the PM can paste into a tracker, a wiki, or a doc — no frontmatter block — and say where the file is. Get agreement before it goes any further: "Does this match what you meant? Anything to change?" Put changes into the file as they come, and flip it to `status: accepted` once the PM agrees. If they drop the idea, offer to delete the draft. A PRD is the object other people's plans get built on; one that was "roughly agreed" gets re-argued at the point it is most expensive to reopen.
+Show the draft in the chat as a clean document the PM can paste into a tracker, a wiki, or a doc — no frontmatter block — and say where the file is. Get agreement before it goes any further: "Does this match what you meant? Anything to change?" Put changes into the file as they come, and flip it to `status: accepted` once the PM agrees. If they drop the idea, offer to delete the draft. A later change to an agreed PRD goes into the same file, once you have shown it and they have said yes; `~/.agents/references/DOCUMENT-STATUS.md` says when it needs a new PRD instead. A PRD is the object other people's plans get built on; one that was "roughly agreed" gets re-argued at the point it is most expensive to reopen.
 
 The PM sees one next step, in plain words — usually "share this with your engineering lead" — never a skill name. If they want to carry on into the engineering work themselves, tell them first that the conversation will get more technical from there. Behind that, where it goes next depends on what is still open:
 

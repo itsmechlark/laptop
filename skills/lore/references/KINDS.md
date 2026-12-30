@@ -58,7 +58,8 @@ metadata:
 | `metadata.adrs` | Filenames of the ADRs the note rests on or produced, from this repository's `docs/adr/`. **Present only when `docs/adr/` is tracked in this repo.** An ADR kept in another repo, a wiki, or `~/.agents/adr/` has no path a teammate can resolve; omit the line. In `~/.agents/lore/` a filename resolves in `~/.agents/adr/` |
 | `metadata.repo` | The repository's name — `billing-api`, not a path and not an owner-qualified slug like `acme/web`. Required in `~/.agents/lore/`, omitted in a repo's own `lore/`. Take it from the remote's basename, else the toplevel directory's, so a worktree or a renamed clone doesn't change it |
 
-`status` is the only one of these you may edit after merge, and `historical` is
+`status` is the only one of these you may edit after merge, along with the
+`superseded-by` that goes with it, and `historical` is
 the reader's call — both below. Everything under `metadata` is this note's own;
 only `topic` is shared, and it is copied from the spec or plan rather than
 invented here. With no spec or plan on the machine, `topic` is chosen here.
@@ -86,7 +87,8 @@ waste:
 ### `status` is the only thing you may edit after merge
 
 A merged note's body is frozen. When a later note supersedes it, flip its
-`status` and add nothing else. Rewriting the body to hold a newer finding
+`status`, add `superseded-by` with the later note's filename, and touch nothing
+else. Rewriting the body to hold a newer finding
 destroys the dated record, which is the entire reason the file has a timestamp
 in its name.
 

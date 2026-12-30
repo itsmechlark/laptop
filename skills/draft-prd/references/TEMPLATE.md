@@ -86,33 +86,16 @@ number here spreads to all of them.
 `description` is required and short: one line, under 120 characters, no
 wrapping. It says when someone should open the PRD, not what it is titled.
 
-`metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
-building, which waits for the user to ask) → `done` (the outcome it describes
-has shipped), with `superseded` for one a successor replaces.
+`metadata.status` follows `~/.agents/references/DOCUMENT-STATUS.md`: what each
+status means, when the file may still be edited, and when to replace it. Read it
+before touching a PRD that is past `draft`. A PRD is born `draft`, becomes
+`accepted` on confirmation, and reaches `done` only when the whole outcome is
+delivered — not when its first slice does.
 
-When superseding, the successor lists each predecessor in `metadata.supersedes`
-as a type-qualified slug: `prd/old-name`, `spec/old-name`, `plan/old-name`, or
-`slice/old-name`. The field is a list even for a single entry — omit the key
-entirely when not superseding.
-
-On the **superseded** document, add two frontmatter fields reactively (not in
-the template — they are added when the document is replaced, never upfront):
-
-```yaml
-status: superseded
-superseded-by: prd/new-name   # type-qualified slug of the successor
-```
-
-The body is frozen from that point; only the frontmatter changes. The two
-documents update in the same commit.
-
-Supersede rather than edit in place once the artifact is `accepted` or `done`,
-or once work has started under it. While still `draft` with no work underway,
-update in place instead.
-
-A PRD is born `draft`, becomes `accepted` on confirmation, and reaches `done`
-only when the whole outcome is delivered — not when its first slice does.
+An `accepted` PRD is corrected in place with the user's agreement. A requirement
+that a finished slice already delivered is the exception: it stays as written,
+and the change becomes a new requirement with a new number that names the one it
+takes over from: `**P4** (replaces P1)`.
 
 Two rules bound it. **The block belongs to the file, never to the delivered
 text** — a PRD published to a tracker or a wiki renders it as literal YAML under
@@ -140,8 +123,8 @@ given to a new one.
 
 Open questions are numbered too, `**Q1**`, `**Q2**`, …, in a sequence of
 their own, so the answer, or a spec waiting on one, can name it
-(`prd/<name>#Q2`). While the PRD is a draft, an answered question leaves the
-list in the edit that writes its answer in.
+(`prd/<name>#Q2`). An answered question leaves the list in the edit that writes
+its answer in.
 
 A successor that supersedes an accepted PRD keeps the number of every
 requirement and every still-open question it carries over. Its answers land

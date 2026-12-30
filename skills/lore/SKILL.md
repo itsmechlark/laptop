@@ -110,7 +110,7 @@ A match is related work, not automatically a predecessor. Read it, then ask whet
 - **It does** — it corrects the earlier conclusion, or it closes out a `plan`. The earlier note gets `metadata.status: superseded` and this one lists it in `metadata.supersedes`. The arc is the value, so never edit the predecessor's body to hold the new finding.
 - **It doesn't** — both are still true, like two separate findings about one feature. Leave the earlier note `current` and `supersedes` empty; the shared `topic` already joins them. Retiring a note that still holds hides it from everyone who searches for what is current.
 
-The link is deliberately one-directional: the successor names the predecessor, and the predecessor is found again through `topic`. Don't invent a `superseded-by:` field to close the loop — it would mean editing a merged note every time a successor lands, which is the thing the frozen-body rule exists to prevent.
+The edit that marks the earlier note `superseded` also adds `metadata.superseded-by` with this note's filename, so a reader who lands on the old one finds the new one. Those two fields are all a merged note takes; its body stays frozen. The rule every authored file shares is in `~/.agents/references/DOCUMENT-STATUS.md`.
 
 ### 4. Write it
 

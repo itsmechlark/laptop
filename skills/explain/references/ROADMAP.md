@@ -69,11 +69,12 @@ grep -rlE "part-of: spec/<name>( |$)" docs/specs
 | What it waits on | Open questions and dependencies that name what they block |
 | Why it is that way | The decision's context and its rejected alternatives, then the requirement that cites it. For something left out, the declined idea or the roadmap's own row, then the product direction it rests on |
 
-Five things that read alike and are not:
+Six things that read alike and are not:
 
 - **Merged is not available, and no release record is not "unreleased".** A ticked slice or a `Landed:` line says the code is in. Say people can use it only when a record says it was released or switched on, and "not released" only when a record says that. Otherwise say it is built and you found no record of a release.
 - **`done` means what the repository says it means.** It can be "the code is in", "shipped", or "what was agreed is finished", with most of the capability still proposed. When the document also has a stage, report the stage.
-- **Accepted is not started.** An accepted document or list is agreed. Building waits for the owner to ask for a slice.
+- **Accepted is not started.** An accepted document or list is agreed. Building waits for the owner to ask for a slice. A `dropped` one was agreed and then abandoned, so it is no longer planned.
+- **`done` describes the day it shipped.** A finished spec is never edited afterward, so look for a newer document on the same `topic` before saying how something behaves now.
 - **The back end is not the feature.** When the server side is finished and the screens aren't, say who can do what today, which is often nobody.
 - **Planned is not promised.** Give no date and no estimate the records don't give. "The records don't give a date" is the answer to "when?".
 

@@ -94,7 +94,7 @@ A relationship that survives a scenario is real; one that doesn't was wishful.
 
 - **Delete terms when they die.** A concept that leaves the code leaves the glossary in the same commit. A glossary is trusted in proportion to how current it is, and an entry for something that no longer exists costs more than a missing one.
 
-- **Never rewrite an accepted ADR to hold a new decision.** Write the new one and mark the old superseded — the value of the directory is the trail, and editing in place erases exactly the reasoning a future reader came for.
+- **Never edit an accepted ADR that is on the upstream default branch,** not even for a typo. Write a new one and mark the old superseded — the value of the directory is the trail, and editing in place erases exactly the reasoning a future reader came for.
 
 - **A declined request is not an ADR.** `triage` keeps those in an `.out-of-scope/` knowledge base, where reversing a decision means *deleting* the file — the opposite of the rule above, and correct there, because that KB answers "is this rejected?" today rather than preserving a trail. An ADR records a choice the codebase must live with. When a rejection also settles an architectural question, both get written: the ADR for the choice, the entry for the request.
 

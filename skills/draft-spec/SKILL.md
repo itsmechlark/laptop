@@ -88,7 +88,7 @@ A user who wants the draft challenged rather than confirmed goes to `grilling`, 
 
 ### 6. Keep it current once accepted
 
-An accepted spec still changes: discovery contradicts an assumption, review finds a hole, the owner settles what Further Notes left open. Supersede it when the design is replaced. Otherwise amend it in place, by rewriting the operative text and dating `metadata.amended`, in a commit of its own that lands ahead of the code relying on it — [TEMPLATE.md](references/TEMPLATE.md#the-frontmatter) has the rule. Show the amendment to the user before writing it: unlike a draft, the file already holds something they agreed to. What the change displaces goes to its own home, never into the spec:
+An accepted spec still changes, mid-build included: discovery contradicts an assumption, review finds a hole, the owner settles what Further Notes left open. Supersede it when the design is replaced, and otherwise amend it in place ([TEMPLATE.md](references/TEMPLATE.md#the-frontmatter)). `~/.agents/references/DOCUMENT-STATUS.md` has the steps: show the change and get a yes, rewrite the text, then date it and commit it ahead of the code when the accepted version is already on the default branch. **A spec that is `done` and merged is frozen,** so a change to what it shipped is a new spec. What the change displaces goes to its own home, never into the spec:
 
 | What | Where it goes |
 | --- | --- |

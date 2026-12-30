@@ -184,6 +184,19 @@ the `traces` global root. A re-run supersedes the earlier trace rather than
 overwriting it, so two runs can be compared
 ([traces fall back to a global root](docs/adr/20261215182109-traces-fall-back-to-a-global-root.md)).
 
+**Published**:
+Of an authored file: present on the default branch of the repository its pull
+requests merge into. The status recorded there is the one that counts, and some
+statuses freeze the file from then on. A file under `~/.agents/` counts as
+published once its status is set
+([documents freeze when finished work rests on them](docs/adr/20261230170628-documents-freeze-when-finished-work-rests-on-them.md)).
+
+**Frozen**:
+Of an authored file, or one slice in a list: closed to every edit except its
+status and the link to its replacement. New work goes in a new file or a new
+slice.
+_Avoid_: locked, archived
+
 **Opt-in directory**:
 The repository directory an authored artifact needs — `lore/`, `docs/specs/`,
 `docs/adr/`, `docs/traces/`, `.out-of-scope/`. Its existence is the

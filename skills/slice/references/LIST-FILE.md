@@ -66,7 +66,7 @@ Where the user named release gates, gaps, or deferrals, the file closes with `##
 
 A shipped slice's gap is not a record to keep next to its fix, and `Addressed by:` pointing at `slice/<this list>#<id>` is the mistake. `Addressed by:` is for a handler outside the list, a spec filed under no slice in it or a slice in another list: a locator with nothing after it, for the same reason `Spec:` is, added once that document exists, on an entry that stays.
 
-Appending entries or links, and deleting an entry its own list now handles, is not a re-cut, so it doesn't supersede an `accepted` list; adding the slice is a re-cut and follows the status rules for one, in [RE-SLICING.md](RE-SLICING.md). The same holds in the other direction: a new list that handles an entry recorded in another local document adds the one `Addressed by:` line there, and the confirmation names that second file. Entry shape and filled-in examples: [EXAMPLES.md](EXAMPLES.md#release-gates-known-gaps-and-deferred).
+Appending entries or links, and deleting an entry its own list now handles, is not a re-cut, so it doesn't supersede an `accepted` list; adding the slice is a re-cut and follows the status rules for one, in [RE-SLICING.md](RE-SLICING.md). The same holds in the other direction: a new list that handles an entry recorded in another local document adds the one `Addressed by:` line there, and the confirmation names that second file. When that document is `done` and merged it is frozen, so the new list's own text names the entry and where it came from instead. Entry shape and filled-in examples: [EXAMPLES.md](EXAMPLES.md#release-gates-known-gaps-and-deferred).
 
 ## What the list must not become
 

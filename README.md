@@ -396,6 +396,10 @@ pnpm's purge prompt, and `ps`/`pgrep` failing quietly so a wait loop exits early
 `.agents/AGENTS.md` points agents at it when a command hits the sandbox.
 Cursor runs unsandboxed, so none of it applies there.
 
+`DOCUMENT-STATUS.md` sits beside it. It defines the statuses that PRDs, slice
+lists, specs, plans, ADRs, and the other files the skills write all carry, and
+says when each may still be edited and when new work needs a new file.
+
 Standup journal (`~/.agents/standup/`)
 --------------------------------------
 

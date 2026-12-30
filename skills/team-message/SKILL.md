@@ -113,7 +113,7 @@ After a change request, return the whole message again in every language it exis
 
 The conversation is the default. Write a file only when the user asks for one, and say its full path afterward.
 
-- **A draft that is already in a file is edited in place.**
+- **A draft that is already in a file is edited in place.** Once the user says it was sent, set `status: sent` where the file carries one, and never edit it again: it is the record of what people read. A correction or a follow-up is a new message, in a new file beside the first.
 - **Otherwise the user names the path.** If they didn't, ask once. A path they gave is fine wherever it is. Never pick one yourself: no new directory for messages, no temp directory, no repository's parent, and no other skill's directory under `~/.agents/`.
 - **The directory's own convention wins.** Read two or three files already there and match their filename pattern and frontmatter, or their lack of it. If none of them holds two languages, put each language under its own `##` heading.
 - **With no convention to match**, fill in [templates/message.md](templates/message.md). Name the file `<YYYYMMDDHHMMSS>-<slug>.md`, with the timestamp from `date +%Y%m%d%H%M%S`.

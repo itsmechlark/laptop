@@ -101,10 +101,10 @@ Read [the drafting-skill pass](../sharpen-prose/SKILL.md#the-drafting-skill-pass
 
 ### 5. Record what shipped on the spec and slice
 
-When the branch implements a spec or a slice, update their records before opening. Skip the step when it implements neither.
+When the branch implements a spec or a slice, settle their records before opening. Edit one kept in this repository, so the PR carries it. For one under `~/.agents/`, only list the pending edits in the report, since they take effect at once and the work hasn't merged. Skip the step when it implements neither.
 
 - **Spec:** check each of its Acceptance Criteria the diff verifiably satisfies, and `metadata.status` goes from `accepted` to `done` once the diff delivers everything the spec asks for.
-- **Slice:** check each acceptance criterion the diff verifiably satisfies. When every criterion is checked the slice is done, and when every slice in the list is done so is the list.
+- **Slice:** check each acceptance criterion the diff verifiably satisfies. When every criterion is checked the slice is done at the merge. The list's own status waits for whoever records that merge.
 
 Finding the files, what counts as met or verified, and where each edit lands: [SPEC-AND-SLICE.md](references/SPEC-AND-SLICE.md). These records are the author's bookkeeping: the PR text doesn't report them, so no slice id and no spec status.
 

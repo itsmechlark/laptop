@@ -2,8 +2,9 @@
 name: artifact-frontmatter
 description: One three-key frontmatter block for every artifact these skills author.
 metadata:
-  status: accepted
+  status: superseded
   topic: artifact-frontmatter
+  superseded-by: 20261230170628-documents-freeze-when-finished-work-rests-on-them.md
 ---
 
 # One frontmatter shape for the artifacts these skills author

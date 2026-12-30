@@ -39,18 +39,17 @@ joins the chain. The `description` is required and short: one line, under 120
 characters, no wrapping, saying when someone should open the list rather than
 what it is titled.
 
-`metadata.status` moves through the lifecycle every planning artifact shares:
-`draft` (written, not yet agreed) → `accepted` (agreed; it does not authorize
-building any slice, which waits for the user to ask for that slice) → `done`
-(every slice has shipped and every release gate is cleared), with `superseded`
-when a wholesale re-cut replaces the list — named in the new list's `metadata.supersedes`, the
-same one-directional link `lore` and ADRs use.
+`metadata.status` follows `~/.agents/references/DOCUMENT-STATUS.md`: what each
+status means, when the list and each slice in it may still be edited, and when a
+new list is due. Read it before touching a list that is past `draft`.
 
 A list is written to its file from the first cut, so it is born `draft`, and
-becomes `accepted` when the user agrees the sequence and no `[Assumed: …]` mark is left; it reaches `done` when the last slice ships and its last release
-gate is cleared. Re-cutting the
-remainder in place is an edit, not a supersession — a new file is warranted
-only when the whole sequence is re-thought.
+becomes `accepted` when the user agrees the sequence and no `[Assumed: …]` mark
+is left. That does not authorize building any slice, which waits for the user to
+ask for that slice. It reaches `done` when every slice has landed and the last
+release gate is cleared. Re-cutting the remainder in place is an edit, not a
+supersession — a new file is warranted only when the whole sequence is
+re-thought.
 
 **Acceptance criteria are live state, not a template.** Each criterion starts
 as `- [ ]` (unverified). As behavior is confirmed, change it to `- [x]`. A

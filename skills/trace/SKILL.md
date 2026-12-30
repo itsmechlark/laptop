@@ -103,7 +103,7 @@ Name the file `<YYYYMMDDHHMMSS>-<slug>.md`, the timestamp from `date +%Y%m%d%H%M
 grep -l '^name: <slug>$' "$dir"/*.md 2>/dev/null
 ```
 
-A match gets `metadata.status: superseded`, this trace names its filename in `metadata.supersedes`, and the reply says in one line what changed between the runs — that difference is often the most useful thing in either. Never edit the earlier trace beyond that field: what the code did then is the record. A directory whose existing traces use another shape wins; match it and say so.
+A match that is still `current` gets `metadata.status: superseded` and `metadata.superseded-by` with this trace's filename, this trace names the match in `metadata.supersedes`, and the reply says in one line what changed between the runs — that difference is often the most useful thing in either. Never edit the earlier trace beyond those two fields: what the code did then is the record. A directory whose existing traces use another shape wins; match it and say so.
 
 The file is the record; the reply is the headline. Give the path and at most three bullets: what the scenario did in one line, the biggest surprise, and anything stubbed or only read that limits how far to trust it.
 

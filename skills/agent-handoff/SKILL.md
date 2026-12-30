@@ -71,7 +71,13 @@ grep -lE '^ *topic: <topic> *$' "$dir"/*.md 2>/dev/null
 
 **Search whichever directory step 2 settled on**, which is what `$dir` holds. A handoff bound for `~/.agents/handoffs/` that greps only `docs/handoffs/` finds nothing and silently starts a second chain for work that already had one. In the global root, match `repo:` as well — it is flat and shared across projects, so a `topic` is only unique within one of them.
 
-A match means that handoff gets `metadata.status: superseded` and this one names **its filename** in `metadata.supersedes`, which is a list. The link is one-directional, as in `lore` — never edit the predecessor's body to hold the new state.
+What a match needs depends on its status:
+
+- **`open`:** the same work, moved on. It gets `metadata.status: superseded` and `metadata.superseded-by` with this file's name, and this one names **its filename** in `metadata.supersedes`, which is a list.
+- **`done`:** that work landed, so this is new work. Leave the old one `done` and `supersedes` empty; the shared `topic` joins them.
+- **`superseded`:** follow its `superseded-by` to the newest one and judge that.
+
+Never edit a written handoff's body, whatever its status. `~/.agents/references/DOCUMENT-STATUS.md` has the rule every authored file shares.
 
 Then copy [templates/handoff.md](templates/handoff.md) and fill it — Goal, Context, Remaining work, Constraints, Gates, Suggested skills. **Use the template rather than composing the sections yourself**, whichever client you are: a handoff is read by an agent that did not write it, and the shape being identical every time is what lets it be read without being parsed. The template carries its own filling instructions, including deleting them as you go.
 
@@ -148,7 +154,7 @@ These decide the cases the table doesn't cover, including clients added later.
 | The named agent's binary isn't installed | Say so and stop. The file is written; which agent to use instead is the user's call, not a substitution you make (principle 1). |
 | The launch opened an interactive session and is sitting there | Wrong flag for that client. Re-read its `--help` — only `claude --bg` returns on its own; the other two need the shell to detach them. |
 | `docs/handoffs/` doesn't exist and the repo looks like it wants one | Write to `~/.agents/handoffs/` anyway and say so. Creating the directory is the team's call; offer it, don't take it. |
-| Two handoffs for the same work, hours apart | One supersedes the other. Flip the older one's `status`, name its filename in the newer one's `supersedes`. |
+| Two handoffs for the same work, hours apart | If the older one is still `open`, the newer one supersedes it, linked both ways as in step 3. If it is `done`, leave it alone. |
 | The remaining work still has an open decision in it | Settle it before handing off, or write the default into `Constraints`. A launched agent cannot come back and ask. |
 | The handoff is running past ~1000 words | It has started restating the codebase. Cut back to what points at files. |
 | You are mid-task and the user asks for a handoff | Reconcile against git first. What you remember changing and what is on disk are not the same list. |

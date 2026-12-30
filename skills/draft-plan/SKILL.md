@@ -55,7 +55,7 @@ A guessed path sends a cold implementer to a file that isn't there, and they can
 
 **Check that the spec can still be planned from.** Three things stop or change the plan:
 
-- **Its status.** A `superseded` spec sends you to the one its `superseded-by` names. A `done` one has shipped, so ask what is left to plan. A `draft` one needs the user's agreement first, unless it was just written from a design they approved and the plan was asked for with it.
+- **Its status.** A `superseded` spec sends you to the one its `superseded-by` names. A `done` one has shipped, so ask what is left to plan. A `dropped` one was abandoned, so ask whether it is wanted again. A `draft` one needs the user's agreement first, unless it was just written from a design they approved and the plan was asked for with it.
 - **Its open checks.** `### Implementation discovery` lists checks (`C1`, `C2`, …) that block implementation. Run the read-only ones now. An answer that changes a decision goes back to `draft-spec` before the plan relies on it. For one you can't run, tell the user what it needs, and plan only the tasks its answer can't change. The rest are written once it is in, since a task that guesses the answer is a placeholder with code in it. Say so in the plan, above Global Constraints: name each open check and the decisions or criteria waiting on it, or a later reader takes a partial plan for a whole one.
 - **Its Evidence.** Those claims were true at the commit they cite. Look each symbol up in today's code, and take a claim that no longer holds back to the user.
 
