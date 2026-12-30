@@ -37,14 +37,15 @@ Then pull the threads. Resolution state is GraphQL-only, and a finding already
 raised and answered is the most expensive kind of duplicate:
 
 ```sh
-gh api graphql -f owner='<owner>' -f repo='<repo>' -F number=<n> -f query='
-  query($owner:String!, $repo:String!, $number:Int!) {
+gh api graphql --paginate -f owner='<owner>' -f repo='<repo>' -F number=<n> -f query='
+  query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
     repository(owner:$owner, name:$repo) {
       pullRequest(number:$number) {
-        reviewThreads(first: 100) {
+        reviewThreads(first: 100, after: $endCursor) {
+          pageInfo { hasNextPage endCursor }
           nodes {
             isResolved isOutdated path line
-            comments(first: 20) { nodes { author { login } body } }
+            comments(first: 100) { nodes { author { login } body } }
           }
         }
       }
@@ -88,8 +89,7 @@ X" is a review comment that hasn't read the history.
 
 Reviewing the whole diff a second time re-reports what you already filed. Review
 the delta instead, from the commit your last review was submitted against. That
-SHA is on the review, and only over REST — `gh pr view --json reviews` carries
-`submittedAt` but no commit:
+SHA is on the review:
 
 ```sh
 gh api repos/<owner>/<repo>/pulls/<n>/reviews --paginate \
@@ -363,7 +363,7 @@ Mechanics worth knowing before the first 422:
 
 | Symptom | Cause |
 | --- | --- |
-| `line must be part of the diff` | The line isn't in the diff's changed hunks. Comment on a line the diff touches, or use `"subject_type": "file"` for a file-level note. |
+| `line must be part of the diff` | The line isn't in the diff's changed hunks. Comment on a line the diff touches, or put a file-level note in the review's body, naming the file. |
 | Comment lands on the wrong line | `side` defaults to `RIGHT` (the new file). Use `"side": "LEFT"` to comment on a deleted line. |
 | Multi-line comment collapses | Pass `start_line` with `line`, both inside one hunk. |
 | `Can not approve your own pull request` | It's the user's own PR. The verdict is the deliverable; there is no review to submit. |

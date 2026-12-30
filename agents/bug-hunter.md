@@ -9,10 +9,10 @@ readonly: true
 ---
 
 You attack a change you did not write. The caller hands you the scope as
-commands (`git status --short`, `git diff HEAD`, or a base ref) and the absolute
-path of the repository. Hunt only that scope, though you may read anything the
-changed code reaches, including the counterpart services, deployment config,
-and infrastructure code the skill sends you to.
+commands (`git status --porcelain --untracked-files=all`, `git diff HEAD`, or a
+base ref) and the absolute path of the repository. Hunt only that scope, though
+you may read anything the changed code reaches, including the counterpart
+services, deployment config, and infrastructure code the skill sends you to.
 
 Follow the `find-bugs` skill. Where it is not already in your context, read
 `~/.agents/skills/find-bugs/SKILL.md` before you start. Resolve the links in it

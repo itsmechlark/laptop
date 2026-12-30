@@ -7,7 +7,7 @@ back together. The `fan-out` skill has the general mechanics.
 
 ## The brief
 
-Point each agent at `~/.agents/skills/code-review/SKILL.md`, its axis's section, and **Verify before reporting** — the axis rules live there, not in the brief. Give each the diff command and the commit list — the command, not pasted diff text, because the sibling tier and the unchanged-list check in **Verify before reporting** both read files no hunk points at, and an agent holding only the hunks can run neither.
+Point each agent at `~/.agents/skills/code-review/SKILL.md`, its axis's section, and **Verify before reporting** — the axis rules live there, not in the brief. Give each the diff command and the commit list — the command, not pasted diff text, because the sibling tier and the unchanged-list check in **Verify before reporting** both read files no hunk points at, and an agent holding only the hunks can run neither. Name every untracked file too, since a new file is in no diff and an agent given only the command never learns it exists.
 
 **For a pull request, say so in every brief, the `bug-hunter`'s included.** A bare commit range doesn't show an agent whose code it is holding. Give the PR's URL, its `headRefOid`, and whether its code may run, by *Whose code it is* in `find-bugs`' [PULL-REQUEST.md](../../find-bugs/references/PULL-REQUEST.md#whose-code-it-is). For any other branch, give the same ruling: you can ask the user, and the agent can't.
 
