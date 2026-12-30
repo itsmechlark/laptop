@@ -69,7 +69,7 @@ Two **category** roles: `bug` (something is broken) and `enhancement` (new or im
 
 **Plenty of real items are neither** — a support question, a docs fix, a discussion, spam. Don't force one on: the categories drive the workflow below, so a question filed as a bug gets verified and briefed as though someone had reported a defect. Say the item is out of category, say what it actually is, and ask how the tracker handles that class. Answer a support question if you can, but answering it is not triage and it earns no state role.
 
-Five **state** roles:
+Six **state** roles:
 
 | State | Meaning |
 | --- | --- |
@@ -89,7 +89,7 @@ Every triaged item carries **exactly one category and one state**, which makes a
 These are canonical names, not literal labels. Resolve them against the real tracker before writing:
 
 - **GitHub** — read the actual labels (`gh label list`), map each canonical role to one of them, and confirm the mapping once.
-- **Jira** — states are usually workflow **statuses**, not labels; category is usually **issue type**. Read the available transitions (`getTransitionsForJiraIssue`) rather than assuming a status exists. `acli` has no equivalent; see [Jira without the MCP](#jira-without-the-mcp).
+- **Jira** — states are usually workflow **statuses**, not labels; category is usually **issue type**. List the issue's available transitions through the Atlassian MCP rather than assuming a status exists. `acli` has no equivalent; see [Jira without the MCP](#jira-without-the-mcp).
 
 Normal transitions: unlabeled → `needs-triage` → one of `needs-info` / `ready-for-agent` / `ready-for-human` / `resolved-elsewhere` / `wontfix`. `needs-info` returns to `needs-triage` when the reporter replies. The maintainer can override anything — flag transitions that look wrong and ask before applying.
 
@@ -135,7 +135,7 @@ Then run three checks against reality:
 
 ### 2. Recommend, then wait
 
-State the category, the reasoning, and what the codebase says about the request. Wait for direction before writing anything **to the tracker** — a scratch branch or a local repro in step 3 is not a tracker write and needs no approval of its own. For an enhancement the recommended state is a conclusion; for a bug or a PR it is a **forecast**, because the state follows a verification tier you have not produced yet. Say which state you expect, what would change it, and roughly what verifying will cost — this is the cheapest moment for the maintainer to say "don't bother, just move it".
+State the category, the reasoning, and what the codebase says about the request. Wait for direction before writing anything **to the tracker** — a local, uncommitted repro in step 3 is not a tracker write and needs no approval of its own. Committing and pushing a repro branch does, so when you expect one, ask for that here too. For an enhancement the recommended state is a conclusion; for a bug or a PR it is a **forecast**, because the state follows a verification tier you have not produced yet. Say which state you expect, what would change it, and roughly what verifying will cost — this is the cheapest moment for the maintainer to say "don't bother, just move it".
 
 ### 3. Verify the claim, and keep the artifact
 
@@ -191,7 +191,7 @@ Everything settled during verification and sharpening goes under "established" �
 - **A stalled item is surfaced, never auto-closed.** Reaching the staleness threshold makes it visible; closing it is a maintainer's call and a close like any other ([QUEUE.md](references/QUEUE.md)).
 - **A missing label is a question for the maintainer.** Never create a tracker label to make a canonical role fit; ask first.
 - **Never soften an unverified claim into a verified one.** A confident read of the code is not a reproduction, and tier (c) is `needs-info` however obvious the diagnosis looks. A diff deliberately left unrun is the one exception, and it isn't a tier (c) — it's a safety hold, and it goes to `ready-for-human`.
-- **A closed-and-fixed duplicate means regression, not resolution.** It is a different and more urgent bug than the one reported — say so instead of closing as a duplicate.
+- **A closed-and-fixed duplicate may be a regression.** Check whether the reporter's version contains the fix. If it does, this is a different and more urgent bug than the one already closed, so say so instead of closing it as a duplicate. If it doesn't, the fix hasn't reached them: `resolved-elsewhere`, naming the release that carries it. When you can't tell, ask which version they run.
 - **`resolved-elsewhere` never goes in `.out-of-scope/`.** That knowledge base is for requests you declined; a shipped feature or a duplicate filed there poisons every future dedupe check. Point to where the behavior lives instead.
 - **A rejection grounded in a codebase belongs to that repo, not your machine.** The cross-repo KB is for policy with no project to live in — filing a project's reasoning there hides it from every co-maintainer and from the next reporter.
 - **The `triage/<ref>-repro` branch is scratch, and scratch with no owner is litter.** The fix PR absorbs the test or the branch gets deleted.
@@ -200,7 +200,7 @@ Everything settled during verification and sharpening goes under "established" �
 
 | Symptom | Fix |
 | --- | --- |
-| Jira has no status matching a canonical state | Read `getTransitionsForJiraIssue` (on `acli`, the statuses of the project's existing items) and map to what exists; don't invent a status |
+| Jira has no status matching a canonical state | List the issue's available transitions (on `acli`, the statuses of the project's existing items) and map to what exists; don't invent a status |
 | Atlassian MCP tools are missing, unauthorized, or erroring | Use `acli` ([Jira without the MCP](#jira-without-the-mcp)); if `acli jira auth status` also fails, stop and report |
 | `gh` returns an empty list on a repo that visibly has issues | Issues may be disabled, or you're on a fork — confirm the repo before reporting an empty queue |
 | Read access but no write access to the tracker | Do the whole analysis and hand over the exact text and state changes for the maintainer to apply |

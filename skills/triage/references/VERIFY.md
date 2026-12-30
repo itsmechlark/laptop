@@ -31,13 +31,18 @@ The `triage/` prefix marks the branch as scratch rather than work, so it sits
 outside the house branch convention on purpose. The fix PR absorbs the test or
 deletes the branch — a scratch branch with no owner is litter.
 
+Write it in a worktree of its own through `git-worktree`, never by switching the
+branch the user is on. **Commit and push it only on a yes**, asked for with the
+recommendation in step 2. A branch that exists only on this machine is no use to
+whoever picks the item up. When the user says no, or you can't push, paste the
+whole test into **Repro** with the command that runs it, and name no branch.
+
 ## Tier (b) — a command and its verbatim output
 
 The exact copy-pasteable invocation, and what it printed, unedited.
 
 **This is a first-class outcome, not a consolation.** Tier (a) is
-disproportionate for UI, timing-dependent, or environment-specific bugs, and
-impossible on a repository you cannot push to.
+disproportionate for UI, timing-dependent, or environment-specific bugs.
 
 When the failure only shows in a running UI, reproduce it by driving a real
 browser with whatever automation tooling the machine has — a browser-driving
