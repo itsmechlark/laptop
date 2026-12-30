@@ -1,6 +1,6 @@
 ---
 name: draft-spec
-description: Turn an already-settled conversation or approved design into a formal, agent-ready engineering spec for triage and implementation planning — user stories, implementation decisions, testing decisions, and scope. Use when asked to spec something out, write a discussion up as an issue, or formalize a design that has been agreed — including when an approved design is handed over ready to write up. Synthesizes what is already decided, for the people who will build it; not for opening a requirements interview, and not for writing the product framing behind a request that has none.
+description: Turn an already-settled conversation or approved design into a formal, agent-ready engineering spec for triage and implementation planning — user stories, implementation decisions, testing decisions, and scope. Use when asked to spec something out, write a discussion up as an issue, or formalize a design that has been agreed — including when an approved design is handed over ready to write up — or to amend an accepted spec because a decision in it changed. Synthesizes what is already decided, for the people who will build it; not for opening a requirements interview, and not for writing the product framing behind a request that has none.
 argument-hint: "[feature, decision, or conversation to specify]"
 ---
 
@@ -15,7 +15,8 @@ Subject: `$ARGUMENTS` — when the conversation settled several things, this nam
 - The design is agreed and the user wants it in writing — a spec, an issue body, a ticket description a contractor or agent can pick up
 - An upstream design conversation has produced an approved design that now needs formalizing
 - A decision has to survive a handoff: to someone else, to an unattended agent, or to the user's own future self
-- Not while the change is in flight — a spec written over half-built code documents the guess rather than the decision. Correcting an accepted spec mid-build is different, and is [step 6](#6-keep-it-current-once-accepted)
+- An accepted spec no longer matches what was decided, mid-build included — amend it by [step 6](#6-keep-it-current-once-accepted)
+- Not for a first spec while the change is in flight — written over half-built code, it documents the guess rather than the decision
 - Not to settle what is still open: pressure-testing a plan is `grilling`'s work, and choosing what to build at all is `brainstorming`'s
 - Not for splitting work into shippable pieces (`slice`), working an item that already exists on a tracker (`triage`), or judging code against a spec that already exists (`code-review`, whose third axis is exactly that)
 - Not for the task-by-task breakdown with file paths and steps — that's `draft-plan`, which argues from a finished spec and is written only when the implementer is cold. A spec that has to carry paths to be usable is being asked to do that skill's job

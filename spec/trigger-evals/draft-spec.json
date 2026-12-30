@@ -32,5 +32,8 @@
   {"query": "write the task-by-task plan for the availability-caching slice, with the interfaces each task produces", "should_trigger": false},
   {"query": "i'll start a fresh session tomorrow with none of this context. write the implementation plan down", "should_trigger": false},
   {"query": "break the approved spec into review-sized tasks, each with its own failing test and a commit", "should_trigger": false},
-  {"query": "write an implementation plan for the refund feature", "should_trigger": false}
+  {"query": "write an implementation plan for the refund feature", "should_trigger": false},
+  {"query": "the accepted waitlist spec says one queue per shop, but we agreed today it's one per seating area. update the spec to match", "should_trigger": true},
+  {"query": "building the refund flow turned up that the provider can't do partial captures, so we're going with full refunds only. amend docs/specs/deposit-refund.md", "should_trigger": true},
+  {"query": "the waitlist spec is accepted and nothing in it has changed. start building the first slice", "should_trigger": false}
 ]
