@@ -42,6 +42,8 @@ Run this as a conversation. Wait for the user's answers at each step before movi
 
 ### 1. Understand the work
 
+**Look for the document this work comes from before asking anything.** Use the one the user names. Otherwise look for a PRD in `docs/prds/`, then in `~/.agents/prds/` among those whose `metadata.repo` is this repository. Look the same way in `slices/` and `specs/` for a list or index spec that already covers this work: a list means a re-cut rather than a second list, and an index spec's decisions bind every slice. Anything you found yourself is a candidate, so ask whether this work is that document's before relying on it. Skip a `superseded` one for the successor it names. An `accepted` PRD already answers who this is for and what done looks like, in words the user agreed to, so confirm its answers in a sentence and ask only about what it leaves open. Its **Out of scope** bounds the cut, and its open questions (`Q1`, `Q2`, …) stay the user's to answer. A `draft` PRD was never agreed, so none of that holds yet: use it to make the questions specific, and still ask them.
+
 Once the feature is known, ask conversationally — not as a form:
 
 - **Who is this for, specifically?** Not "users" — which person, in which moment, with which need.

@@ -35,7 +35,13 @@ When one fails, say which, and name what is open — that sentence is more usefu
 
 ### 1. Ground the spec in the repository
 
-Read enough of the code to know what already exists before describing anything as new:
+**Read the documents this spec sits under first.** They hold decisions already made, and a spec that misses one contradicts it without saying so. Look in the repository's `docs/slices/`, `docs/prds/`, and `docs/specs/`, then in the matching `~/.agents/` roots among files whose `metadata.repo` is this repository. One the user didn't name is a candidate, so include it in step 2's frame for them to confirm. Follow the `superseded-by` of a superseded one, and treat a `draft` as unsettled until the user confirms it.
+
+- **The slice**, when this specs one: its whole entry, and the specs of the slices it depends on, whose contracts it has to meet
+- **The index spec** the slice list's intro names, or with no list, the one this spec will sit under: its decisions and Acceptance Criteria bind this spec, which cites them instead of restating or reopening them
+- **The PRD**: its requirements and Out of scope bound this spec, and an open question it still carries isn't yours to answer
+
+Then read enough of the code to know what already exists before describing anything as new:
 
 - The project's glossary (`GLOSSARY.md`, or an older `CONTEXT.md`) — use its vocabulary exactly, not a synonym you prefer
 - Relevant ADRs — respect settled decisions, and surface a conflict rather than quietly overwriting one

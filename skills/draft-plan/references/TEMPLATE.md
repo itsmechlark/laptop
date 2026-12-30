@@ -6,11 +6,12 @@ fixed, and both are written for a reader who has this document and nothing else.
 ## Header
 
 Every plan opens with this. `metadata.spec` is not optional — the plan argues
-from the spec, so the spec travels with it, and an implementer reads both. It
-sits in the frontmatter rather than the body because a reference repeated in two
-places is one that can disagree with itself; the same goes for `stack`. It is a
-type-qualified slug, not a path: a path carries a timestamp and breaks when the
-spec moves from `~/.agents/specs/` into a repository's `docs/specs/`.
+from the spec, and every task brief hands the implementer the spec's absolute
+path, or the cited text where they can't open it. It sits in the frontmatter
+rather than the body because a reference repeated in two places is one that can
+disagree with itself; the same goes for `stack`. It is a type-qualified slug,
+not a path: a path carries a timestamp and breaks when the spec moves from
+`~/.agents/specs/` into a repository's `docs/specs/`.
 
 `metadata.topic` is copied from the spec unchanged. It is the join key that ties
 this plan to the spec above it and the lore notes written after it, and copying
@@ -85,8 +86,9 @@ Every task's requirements implicitly include this section.
 ```
 
 Global Constraints is the section most often left empty and most often needed.
-An implementer reads their own task, not the header, so anything that must hold
-everywhere is repeated in the tasks where a violation is plausible.
+The block goes into every task brief whole. An implementer still follows the
+steps in front of them, so anything that must hold everywhere is also repeated
+in the tasks where a violation is plausible.
 
 ## Task
 
@@ -156,7 +158,7 @@ required in every language.
 | `T<n>` in the heading | `T` and a whole number, the same shape as a slice's `S1` or a spec's `D1`: in plan order when written, a task added later numbered after the highest ever used, no dotted sub-number, never renumbered once dispatch starts, and a dropped task's number never reused. `Depends on:` and `Consumes` cite it bare; a task citing the spec cites `spec/<name>#D2`, the slice `slice/<list-name>#S1`. A spec filed before decisions were numbered is cited by its sub-section heading instead |
 | `Depends on:` | The only ordering signal a parallel dispatcher can read. `nothing` means it can start immediately |
 | `Files:` with `Create`/`Modify`/`Test` | An implementer should never have to search for where the work goes. `Modify` names the method as well as the line, because line numbers rot |
-| `Interfaces:` | The implementer sees only this task. Consumes and Produces are how neighboring tasks agree on names without talking |
+| `Interfaces:` | The implementer's brief holds no other task. Consumes and Produces are how neighboring tasks agree on names without talking |
 | Test before code, every task | The cycle `tdd` owns. An unattended implementer follows what is written or nothing |
 | Explicit expected output | Turns "run the test" into a checkable claim. `Expected: FAIL with <message>` is what stops a step passing for the wrong reason |
 | A commit per task | Keeps the blast radius one task wide and makes a bad task revertible without unwinding its neighbors |

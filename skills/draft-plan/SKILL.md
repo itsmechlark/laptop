@@ -45,12 +45,21 @@ When one fails, say which. The most useful thing this skill produces is sometime
 
 Every path in a plan is a claim about a codebase, so verify before writing:
 
-- The spec, in full — it is the argument the plan executes, and it travels with the plan
+- The spec, in full — it is the argument the plan executes, and every task brief carries its path or the text it cites
+- The index spec, found from the spec's `part-of`: either it names `spec/<index-name>` directly, or it names a slice list whose intro names one — its decisions and Acceptance Criteria bind this slice as much as the spec's own
 - The files the work lands in, so `Modify:` names something real at a line range that exists
 - How this repository tests: the runner, where specs live, what a test file is named
 - The project's glossary (`GLOSSARY.md`, or an older `CONTEXT.md`) and any relevant ADRs — use the settled vocabulary rather than coining a synonym
 
 A guessed path sends a cold implementer to a file that isn't there, and they cannot ask which one you meant.
+
+**Check that the spec can still be planned from.** Three things stop or change the plan:
+
+- **Its status.** A `superseded` spec sends you to the one its `superseded-by` names. A `done` one has shipped, so ask what is left to plan. A `draft` one needs the user's agreement first, unless it was just written from a design they approved and the plan was asked for with it.
+- **Its open checks.** `### Implementation discovery` lists checks (`C1`, `C2`, …) that block implementation. Run the read-only ones now. An answer that changes a decision goes back to `draft-spec` before the plan relies on it. For one you can't run, tell the user what it needs, and plan only the tasks its answer can't change. The rest are written once it is in, since a task that guesses the answer is a placeholder with code in it. Say so in the plan, above Global Constraints: name each open check and the decisions or criteria waiting on it, or a later reader takes a partial plan for a whole one.
+- **Its Evidence.** Those claims were true at the commit they cite. Look each symbol up in today's code, and take a claim that no longer holds back to the user.
+
+Where you can't ask, as in a dispatched agent, return what stopped you as a question instead of planning past it.
 
 **Settle the plan's own path now**, because the draft is written there from its first line. Take the first that applies:
 
@@ -84,7 +93,7 @@ That is a different cut from `slice`'s. A slice is vertical and ships; a task is
 
 ### 4. Write the interfaces
 
-**Each task's implementer sees only their own task.** They cannot read T2 to learn what T5 will call. So every task states both sides:
+**Each implementer works from a task brief, never the whole plan.** A brief is three things: the task in full, the Global Constraints block in full, and the absolute paths of the spec and any index spec, so a citation like `spec/<name>#D2` can be opened. Where the implementer can't open that path, because the spec lives on a tracker or they work on another machine, paste the text of each item the task cites instead. The other tasks aren't in it: nobody building T5 can read T2 to learn what it calls. So every task states both sides:
 
 - **Consumes** — what it uses from earlier tasks, as exact signatures
 - **Produces** — what later tasks rely on: exact names, parameter and return types
@@ -101,7 +110,7 @@ Include the actual test code, the actual command, and the expected result. The h
 
 Run this yourself before showing anything, and fix inline. It catches what the plan contradicts; the cold read after it catches what the plan never says.
 
-1. **Spec coverage** — walk each requirement and point at the task implementing it. A requirement with no task is a gap; add the task.
+1. **Spec coverage** — walk each requirement and point at the task implementing it: every acceptance criterion, every Implementation Decision (`D1`, `D2`, …), every Testing Decision, and every index-spec decision and Acceptance Criterion that touches this slice. A requirement with no task is a gap; add the task, unless the plan lists it as waiting on an open check.
 2. **Placeholder scan** — search for the patterns in [No placeholders](#no-placeholders). Every hit is a defect.
 3. **Name consistency** — do the types, signatures, and property names in later tasks match what earlier tasks defined? `clearLayers()` in T3 and `clearFullLayers()` in T7 is a bug that surfaces only at execution time.
 4. **Global constraints** — version floors, naming rules, rollout flags, platform requirements, copied from the spec verbatim into their own section. Every task inherits them.
@@ -126,8 +135,8 @@ Give the user the plan's full path, ask them to review it there, and stop. Flip 
 
 Then name the execution route instead of taking it:
 
-- **Parallel** — `fan-out` partitions and dispatches. One task brief per agent prompt, pasted whole; worktree isolation is that skill's rule
-- **Sequential, unattended** — one agent per task, reviewed between tasks
+- **Parallel** — `fan-out` partitions and dispatches. One task brief ([step 4](#4-write-the-interfaces)) per agent prompt, pasted whole; worktree isolation is that skill's rule
+- **Sequential, unattended** — one agent per task, given the same brief and reviewed between tasks
 - **Sequential, yourself** — `tdd` per task, `code-review` over the result, `git-commit` to land it. When the slice is still loose, `feature-dev` runs that chain; read and follow its `SKILL.md`
 
 **Writing the plan and executing it are two turns.** A plan executed in the same breath was never read by the person who asked for it, and the tasks were never the point — building it directly would have been faster. Ask which route, or wait to be told.
@@ -146,7 +155,7 @@ Then name the execution route instead of taking it:
 
 - **Test-first is a requirement, not a template flourish.** The step shape is what makes an unattended implementer follow a cycle nobody can talk them into mid-run. Steps that write code before the test produce exactly the run `tdd`'s Iron Law exists to prevent.
 
-- **Global constraints are inherited silently.** An implementer working one task reads their task, not the header. Anything that must hold everywhere goes in Global Constraints *and* in the tasks where a violation is plausible — a default-off rollout flag (AGENTS.md §5, *Safe rollout, feature flags & migrations*) is the usual one.
+- **Global constraints are inherited silently.** The brief carries them, but an implementer follows the steps in front of them, and no step mentions the constraint. Anything that must hold everywhere goes in Global Constraints *and* in the tasks where a violation is plausible — a default-off rollout flag (AGENTS.md §5, *Safe rollout, feature flags & migrations*) is the usual one.
 
 ## Troubleshooting
 
@@ -163,7 +172,7 @@ Then name the execution route instead of taking it:
 
 ## References
 
-Read this when you reach step 5, not upfront.
+Read this when you reach step 3, where the header is written, not upfront.
 
 - [TEMPLATE.md](references/TEMPLATE.md) — the plan header, the Global Constraints block, the task template with its Interfaces section, and a worked task
 
