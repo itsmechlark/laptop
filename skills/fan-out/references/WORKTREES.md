@@ -53,21 +53,22 @@ step goes wrong without an error:
    branch you will merge into is never the default one; if that is what you
    wrote down, go back to step 2.
 
-Name each branch to `git-commit`'s convention with the fan-out's own type —
-`feat-fan-out-agent-1` — so an agent's commit step doesn't stop on the name.
+Name each branch for its domain, to `git-commit`'s convention —
+`fix-abort-timing`, `feat-csv-export` — so an agent's commit step doesn't stop
+on the name, and the agent named after it says what it is working on.
 
 **Slices built by `slice-builder` are the exception.** Each ships as its own
 pull request, so cut its worktree from the freshly fetched default branch
 rather than your current one, and name the branch for the slice to the same
 convention — `<ticket-key>-feat-<slice-slug>` when the slice has a ticket,
-`feat-<list-slug>-s2` when it doesn't. Leave those branches unmerged afterward:
-the merge below doesn't apply to them.
+`feat-<what-the-slice-delivers>` when it doesn't, never the slice's number.
+Leave those branches unmerged afterward: the merge below doesn't apply to them.
 
 ```sh
 base_branch="$(git branch --show-current)"
 
-git worktree add <repo>.worktrees/feat-fan-out-agent-1 -b feat-fan-out-agent-1 "$base_branch"
-git worktree add <repo>.worktrees/feat-fan-out-agent-2 -b feat-fan-out-agent-2 "$base_branch"
+git worktree add <repo>.worktrees/fix-abort-timing -b fix-abort-timing "$base_branch"
+git worktree add <repo>.worktrees/feat-csv-export -b feat-csv-export "$base_branch"
 ```
 
 Under a sandbox that keeps `.git/worktrees` read-only, `git worktree add` fails
@@ -77,9 +78,9 @@ whose `WorktreeCreate` hook finds the existing branch:
 
 ```sh
 git branch --show-current                       # note it: <base-branch>
-git branch feat-fan-out-agent-1 <base-branch>
-git branch feat-fan-out-agent-2 <base-branch>
-# then, per agent: EnterWorktree with name = feat-fan-out-agent-N
+git branch fix-abort-timing <base-branch>
+git branch feat-csv-export <base-branch>
+# then, per agent: EnterWorktree with name = its branch
 #                  install deps (git-worktree step 4; the hook did step 3)
 #                  ExitWorktree with action = "keep"
 ```
@@ -171,11 +172,11 @@ handed-back commit moved you into an agent's worktree, and check that
 prints anything else, the default branch above all, stop and find out why.
 
 ```sh
-git log ..feat-fan-out-agent-1 --oneline
-git diff ...feat-fan-out-agent-1 --stat
+git log ..fix-abort-timing --oneline
+git diff ...fix-abort-timing --stat
 
-git merge feat-fan-out-agent-1
-git merge feat-fan-out-agent-2
+git merge fix-abort-timing
+git merge feat-csv-export
 ```
 
 A clean merge is the evidence that the partition held. **A conflict means it
@@ -201,5 +202,4 @@ Remove worktrees and branches per `git-worktree`, after the merge has landed.
 the main checkout first. Try a bare `git worktree remove <abs-path>`; if a
 sandbox refuses it with `Operation not permitted`, hand the user the commands.
 In Claude Code, `ExitWorktree` can't remove them either, since each was exited
-with `keep`. Delete the merged `feat-fan-out-agent-N` branches yourself with
-`git branch -d`.
+with `keep`. Delete the merged branches yourself with `git branch -d`.
