@@ -26,7 +26,7 @@ Keep worktrees in a dedicated sibling folder next to the repository, never insid
 
 ### Pre-edit guard
 
-Before starting code edits, check whether you're already isolated **for this task**. Run the detection from step 1 of [Set up a worktree](#set-up-a-worktree), plus a divergence probe:
+Before starting code edits, check whether you're already isolated **for this task**. Run the detection from step 1 of [Set up a worktree](#set-up-a-worktree), plus a divergence probe. A session inside `EnterWorktree` can refuse the variables and `$(…)` below ([Gotchas](#gotchas)), and starting a second task there is exactly when this guard matters. There, run each `git rev-parse` command alone, then put the default branch's name in by hand: `git rev-list --count origin/develop..HEAD`. A refused probe has told you nothing, so never take it as "proceed":
 
 ```sh
 git_dir="$(git rev-parse --path-format=absolute --git-dir)"
