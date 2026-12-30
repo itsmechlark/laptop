@@ -36,7 +36,10 @@ five is not.
   editing a file can't undo, and pushing unasked violates the global standard
   besides.
 - **Do not dispatch agents of your own.** Recursive fan-out multiplies work
-  nobody is watching.
+  nobody is watching. `slice-builder` is the exception: it has fresh agents
+  simplify, review, and bug-hunt its work before it commits. Forbid those and it
+  reviews its own code, and nobody reviews it again before the pull request.
+  Tell it to dispatch only the agents its own instructions name.
 - **Do not touch the shared files** — lockfiles, `db/schema.rb`, migrations,
   locale files, barrel exports — unless this domain owns them, and say which
   agent does own them when one has to.
@@ -56,6 +59,7 @@ Constraints:
 - Do not touch [shared files: lockfiles, schema, migrations, locales]
 - Do not push, open a PR, merge, or switch branches
 - Do not dispatch agents of your own
+  [for slice-builder instead: Dispatch only the agents your own instructions name]
 - Run the tests covering your change before you commit
 
 When done, return:

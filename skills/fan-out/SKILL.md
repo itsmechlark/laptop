@@ -68,7 +68,7 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 ### 4. Integrate and verify
 
 1. **Read every result**, against the partition list from step 1. Synthesize across them and resolve contradictions before acting on any single one.
-2. **Merge the editing agents' branches** — see [WORKTREES.md](references/WORKTREES.md). Branches from `slice-builder` are the exception: each slice ships as its own pull request off the default branch, so leave them unmerged. Each was reviewed and verified inside its agent; check its report's Verification and Review sections instead of running steps 3 and 4 over a combined state that doesn't exist.
+2. **Merge the editing agents' branches** into the branch you recorded before dispatch, after confirming you are on it — see [WORKTREES.md](references/WORKTREES.md). Branches from `slice-builder` are the exception: each slice ships as its own pull request off the default branch, so leave them unmerged. Each was reviewed and verified inside its agent; check its report's Verification and Review sections instead of running steps 3 and 4 over a combined state that doesn't exist.
 3. **Verify the combined state**, not each agent's slice: the full test suite, linter, and type-checks (AGENTS.md §4, *Definition of Done*).
 4. **Run `code-review` over the combined diff.** Cross-agent problems — duplicated helpers, contradictory assumptions, a shared contract two agents changed differently — are invisible to each agent alone.
 

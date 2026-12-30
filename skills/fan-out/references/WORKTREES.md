@@ -34,6 +34,25 @@ start-point. For a fan-out that answer is always **your current branch**, and
 the reason is this skill's: if you're already on `feat-xyz`, an agent branching
 from the default branch will bring unrelated divergence back with its merge.
 
+**Settle your own checkout before cutting anything from it**, in this order. Each
+step goes wrong without an error:
+
+1. **Look for uncommitted work where you are now**, with `git status --short`. A
+   branch carries only commits, so the agents get the code without those edits,
+   and a new worktree starts clean, so the next step would hide them from you
+   too. When a task depends on them, ask the user to have them committed first,
+   or do that task yourself. When none does, tell each agent which files differ
+   from what it will see.
+2. **If you are on the default branch, get off it.** The merge would land the
+   agents' work there. Create an integration branch in its own worktree per
+   `git-worktree`, and work from that. Skip this when every agent is a
+   `slice-builder`, since you merge none of their branches.
+3. **Now write down where you are**: the absolute path from
+   `git rev-parse --show-toplevel`, and the branch. The merge happens there, and
+   creating the agents' worktrees can leave your session somewhere else. A
+   branch you will merge into is never the default one; if that is what you
+   wrote down, go back to step 2.
+
 Name each branch to `git-commit`'s convention with the fan-out's own type —
 `feat-fan-out-agent-1` — so an agent's commit step doesn't stop on the name.
 
@@ -67,8 +86,10 @@ git branch feat-fan-out-agent-2 <base-branch>
 
 **Exit between worktrees.** Claude Code refuses `EnterWorktree` with `name`
 while the session is already inside one, so each creation needs an
-`ExitWorktree` with `keep` before the next — and the last one returns you to
-your own branch, where the merge below happens. See "git in a worktree" in
+`ExitWorktree` with `keep` before the next. The same goes for a worktree of your
+own that you entered this way: exit it first. The last exit can then leave you
+in the main checkout rather than where you started, so return with
+`cd <your-recorded-path>` in its own call. See "git in a worktree" in
 `~/.agents/references/SANDBOX.md`.
 
 **Then finish the setup — link the git-ignored local config and install the
@@ -143,8 +164,11 @@ is otherwise left in a worktree nobody merges.
 
 ## After they return: merge and verify
 
-Each agent committed on its own branch. Merge those into your current branch,
-whichever it is.
+Each agent committed on its own branch. Merge those into the branch you recorded
+before dispatch. `cd` to the path you recorded in its own call, since making a
+handed-back commit moved you into an agent's worktree, and check that
+`git branch --show-current` prints that branch before the first merge. If it
+prints anything else, the default branch above all, stop and find out why.
 
 ```sh
 git log ..feat-fan-out-agent-1 --oneline
