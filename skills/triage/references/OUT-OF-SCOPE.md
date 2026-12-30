@@ -179,8 +179,15 @@ keywords — "night theme" matches `dark-mode.md`. Read the descriptions first;
 opening files is for the entry that looks like a hit.
 
 ```sh
-grep -h 'description:' .out-of-scope/*.md ~/.agents/out-of-scope/*.md
+find -L "$(git rev-parse --show-toplevel)/.out-of-scope" ~/.agents/out-of-scope \
+  -name '*.md' -print -exec grep -HE '^description:|^ +(scope|repo):' {} \; 2>/dev/null
 ```
+
+A file listed with no `description` line under its name predates the frontmatter:
+open it. Most repositories have no `.out-of-scope/`, and `find` still reads the
+other directory when one is missing, though it then exits 1. That is expected.
+Don't swap in a glob: zsh aborts the whole command when a pattern matches
+nothing, so neither location gets read.
 
 **Check the reason before you repeat it.** An entry cites something — a pipeline
 that resolves one palette at build time, a dependency the project won't take, a

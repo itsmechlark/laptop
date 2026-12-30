@@ -246,7 +246,7 @@ compatibility expectations, and observable side effects.
 **Impact:** anyone browsing the skill picker · every render of the 3 skills of 21
 whose description exceeds the limit · cosmetic, no data loss, but it is the first
 thing a user sees
-**Prior art checked:** `gh search issues "truncat" --repo <repo> --state all` →
+**Prior art checked:** `gh search issues truncated --repo <owner>/<repo> --include-prs` →
 #18 (closed, unrelated: log truncation). No `.out-of-scope/` match. No
 implementation of word-boundary truncation in the frontmatter reader.
 

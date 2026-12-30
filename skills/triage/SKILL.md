@@ -129,7 +129,7 @@ Then run three checks against reality:
 
 - **Already built** — search the codebase for the requested behavior by domain concept, not by the reporter's wording. If it exists, the item is `resolved-elsewhere`, not declined.
 - **Already rejected** — read **both** knowledge bases, the repo's `.out-of-scope/` and `~/.agents/out-of-scope/`, and surface anything resembling this request. Say which one matched: a cross-repo hit is standing policy, not one project's call ([OUT-OF-SCOPE.md](references/OUT-OF-SCOPE.md)).
-- **Already reported** — search the tracker for the same underlying problem, **including closed items** (`gh search issues`, or JQL across all statuses).
+- **Already reported** — search the tracker for the same underlying problem, **including closed items** (`gh search issues <words> --repo <owner>/<repo> --include-prs`, or JQL across all statuses). Leave `--state` off, since it takes only `open` or `closed` and omitting it searches both. Search whole words and try a second phrasing: part of a word matches nothing, which reads as "never reported".
 
 **Write the searches into whatever you post** — the queries themselves and what they returned, not just "checked for duplicates". Reported to the conversation only, they evaporate, and the next person to open the item runs all three again.
 

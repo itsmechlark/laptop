@@ -4,6 +4,11 @@ Answering "what needs my attention?" — the survey entry point. Present the
 buckets below, each oldest-first, with counts and a one-line summary per item,
 then let the maintainer pick. The survey decides nothing on its own.
 
+**A count is only as good as the list behind it.** `gh issue list`, `gh pr list`,
+and `gh search` stop at 30 rows without saying so. Pass `--limit 1000`, and when
+a list comes back exactly that long, report the count as "at least". `gh-cli`
+covers exact totals and the rest of `gh`'s behavior.
+
 ## The five buckets
 
 1. **Untriaged** — no category or state role. Never evaluated.
@@ -61,6 +66,17 @@ When PRs are in scope, include them and tag each line `[PR]` or `[issue]`.
 Discovery surfaces **external** PRs only — a colleague's in-flight PR is review
 work, not triage work. The filter is discovery-only: an explicitly named PR is
 always triaged, whoever wrote it.
+
+`gh pr list --json` doesn't say who is external, so ask the API:
+
+```sh
+gh api "repos/<owner>/<repo>/pulls?state=open&per_page=100" --paginate \
+  --jq '.[] | select(.author_association | IN("OWNER", "MEMBER", "COLLABORATOR") | not) | {number, title, created_at, labels: [.labels[].name], author: .user.login, author_association}'
+```
+
+A colleague who keeps their organization membership private shows as
+`CONTRIBUTOR`, and bots appear too. Drop the ones you recognize, and ask about a
+name you can't place rather than leaving it out.
 
 ## Ordering
 
