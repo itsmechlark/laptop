@@ -67,11 +67,13 @@ Where you can't ask, as in a dispatched agent, return what stopped you as a ques
 2. `docs/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md` in the repository the plan changes, when `docs/plans/` already exists there.
 3. `~/.agents/plans/<YYYYMMDDHHMMSS>-<kebab-slug>.md`, with `metadata.repo`, the repository's name.
 
+Take the timestamp from `date +%Y%m%d%H%M%S`, never from memory.
+
 Ask when you can't tell which repository that is: the session isn't inside one, the work spans several, or it seems to belong to a different one from the session's. When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. In plan mode, which blocks the write by design, state the path and write the file right after exiting. When a draft for the same work is already at the destination, revise it rather than starting a second. Skip the file only when the user says they want the plan in the conversation alone. Never put the draft in a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in: a draft is not a temporary file, whatever the host says about where those go. Never create `docs/plans/` to make room for the file: the directory existing is how a repository opts in, and most repositories belong to other people.
 
 Don't export copies either. A request for a file to attach, share, or review in another tool is met by this file's absolute path, committed or not, even when it says not to rely on local paths. Copy it only to a destination the user names; a saved note that mentions one doesn't count.
 
-When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number anywhere in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`, a trailing `-for-q8`, or an older list's own ID such as `q8` or `s1a`): name the plan for what it builds. The slice ID belongs in `metadata.part-of`, and task numbers (`T1`, `T2`, …) in the plan's body.
+When the work is related to a ticket or GitHub issue, prefix the slug with the lowercased key or `gh-<number>` — e.g. `proj-482-teammate-invites` — and record it in `metadata.tickets`. Never put a roadmap number, slice ID, or task number anywhere in the slug or the frontmatter `name` (`slice-1`, `s2`, `r4-1`, a trailing `-for-q8`, or an older list's own ID such as `q8` or `s1a`): name the plan for what it builds. The slice ID is already in the spec's `part-of`, which `metadata.spec` leads to; with no spec file, cite `slice/<list-name>#S1` in the plan's body. Task numbers (`T1`, `T2`, …) belong in the plan's body.
 
 ### 2. Map the file structure before cutting tasks
 

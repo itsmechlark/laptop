@@ -60,6 +60,7 @@ metadata:
   status: draft
   topic: <the join key, copied from the spec>
   spec: <spec/<name> — or the tracker item, or the URL>
+  tickets: []   # tracker keys, when the work has any
   stack: <languages, frameworks, and libraries a task will touch>
   # supersedes: [plan/old-name]   # omit when not superseding; type-qualified slugs
   repo: <the repository's name — only in ~/.agents/plans/; delete this line in a repo's own docs/plans/>
@@ -99,22 +100,35 @@ in the tasks where a violation is plausible.
 
 **Files:**
 - Create: `app/services/deposit_refund.rb`
-- Modify: `app/models/reservation.rb` — the `#refundable?` predicate, near line 210
+- Modify: none — when there is one, name the method as well as the line:
+  `app/models/reservation.rb`, the `#refundable?` predicate, near line 210
 - Test: `spec/services/deposit_refund_spec.rb`
 
 **Interfaces:**
-- Consumes: `Reservation#refundable?` -> Boolean (T1)
+- Consumes: `Reservation#refundable?` -> Boolean (T1),
+  `Flags.enabled?(name)` -> Boolean (existing, `app/lib/flags.rb`)
 - Produces: `DepositRefund.new(reservation:) -> DepositRefund`,
-  `DepositRefund#call -> Result[:ok | :not_refundable]`
+  `DepositRefund#call -> :ok | :not_refundable | :disabled`
 
-- [ ] **Step 1: Write the failing test**
+**Constraint that applies here:** ships behind `deposit_refunds_enabled`,
+default off. With the flag off, nothing is refunded.
+
+- [ ] **Step 1: Write the failing test for the flag being off**
 
 ```ruby
 RSpec.describe DepositRefund do
-  it "refuses a reservation that is not refundable" do
-    reservation = build(:reservation, :non_refundable)
+  subject(:result) { described_class.new(reservation:).call }
 
-    expect(described_class.new(reservation:).call).to eq(:not_refundable)
+  let(:reservation) { build(:reservation, :refundable) }
+
+  before do
+    allow(Flags).to receive(:enabled?).with(:deposit_refunds_enabled).and_return(flag)
+  end
+
+  context "when the flag is off" do
+    let(:flag) { false }
+
+    it { is_expected.to eq(:disabled) }
   end
 end
 ```
@@ -124,28 +138,80 @@ end
 Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
 Expected: `NameError: uninitialized constant DepositRefund`
 
-- [ ] **Step 3: Write the minimum that passes**
+- [ ] **Step 3: Write the minimum that passes, and run it green**
 
 ```ruby
 class DepositRefund
   def initialize(reservation:) = @reservation = reservation
 
-  def call = @reservation.refundable? ? :ok : :not_refundable
+  def call = :disabled
 end
 ```
-
-- [ ] **Step 4: Run it green**
 
 Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
 Expected: 1 example, 0 failures
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 4: Add the test for a refundable reservation, and watch it fail**
+
+```ruby
+  context "when the flag is on" do
+    let(:flag) { true }
+
+    it { is_expected.to eq(:ok) }
+  end
+```
+
+Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
+Expected: `expected: :ok`, `got: :disabled`
+
+- [ ] **Step 5: Make it pass, and run it green**
+
+```ruby
+  def call = Flags.enabled?(:deposit_refunds_enabled) ? :ok : :disabled
+```
+
+Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
+Expected: 2 examples, 0 failures
+
+- [ ] **Step 6: Add the test for a non-refundable reservation, and watch it fail**
+
+Inside the "when the flag is on" context:
+
+```ruby
+    context "with a reservation that is not refundable" do
+      let(:reservation) { build(:reservation, :non_refundable) }
+
+      it { is_expected.to eq(:not_refundable) }
+    end
+```
+
+Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
+Expected: `expected: :not_refundable`, `got: :ok`
+
+- [ ] **Step 7: Make it pass, and run it green**
+
+```ruby
+  def call
+    return :disabled unless Flags.enabled?(:deposit_refunds_enabled)
+
+    @reservation.refundable? ? :ok : :not_refundable
+  end
+```
+
+Run: `bundle exec rspec spec/services/deposit_refund_spec.rb`
+Expected: 3 examples, 0 failures
+
+- [ ] **Step 8: Commit**
 
 ```sh
 git add app/services/deposit_refund.rb spec/services/deposit_refund_spec.rb
-git commit -m "feat(refunds): refuse a refund on a non-refundable reservation"
+git commit -m "feat(refunds): decide whether a deposit can be refunded"
 ```
 ````
+
+One behavior per cycle, each with its own red. Every value `Produces` promises
+has a test, and the flag from Global Constraints is in the steps rather than
+left for the implementer to remember.
 
 The example is Ruby because it has to be something. The structure is the
 portable part — the test code, the exact command, and the expected output are

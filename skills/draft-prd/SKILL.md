@@ -75,6 +75,8 @@ Write the draft straight to the file it will live in, with `metadata.status: dra
 2. `docs/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md` in the repository the PRD is about, when `docs/prds/` already exists there.
 3. `~/.agents/prds/<YYYYMMDDHHMMSS>-<kebab-slug>.md`, with `metadata.repo`.
 
+Take the timestamp from `date +%Y%m%d%H%M%S`, never from memory.
+
 Ask when you can't tell which repository the PRD is about: the session isn't inside one, the work spans several, or it seems to belong to a different one from the session's. Put it in the PM's words: "Which product is this for?" When the conversation already names the repository, use it without asking. Ask too when the destination is missing or refuses the write. In plan mode, which blocks the write by design, state the path and write the file right after exiting. When a draft for the same work is already at the destination, revise it rather than starting a second. Skip the file only when the PM says they want the document in the chat alone. Never put the draft in a temp or scratch directory, the parent of the repository, or anywhere else as a stand-in: a draft is not a temporary file, whatever the host says about where those go.
 
 Don't export copies either. A request for a file to attach, share, or review in another tool is met by this file's absolute path, committed or not, even when it says not to rely on local paths. Copy it only to a destination the PM names; a saved note that mentions one doesn't count.
