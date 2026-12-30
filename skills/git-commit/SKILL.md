@@ -160,7 +160,7 @@ docs: fix typo in installation instructions
 
 - **Pass the full absolute path to `git commit -F`.** A sandbox that lets `git commit` out runs it with the user's own environment, so `$TMPDIR` in that call expands to `/var/folders/…/T/` while the sandboxed call that wrote the file saw `/tmp/claude-501/…`. Write to `$TMPDIR`, print the resolved path, and put that literal path in the commit command.
 
-- **A pre-commit hook that reformats files leaves its own fix unstaged** — the commit captures the pre-hook content, so the next commit carries a stray formatting diff. Re-stage what the hook touched and commit again; reaching for `--no-verify` hides the problem instead.
+- **A pre-commit hook that reformats files leaves its own fix unstaged** — the commit captures the pre-hook content, so the next commit carries a stray formatting diff. What to do depends on whether the commit was made, which `git log -1` shows; [Troubleshooting](#troubleshooting) has both cases. Reaching for `--no-verify` hides the problem instead.
 
 - **An empty diff is a stop, not a commit.** Nothing to commit means say so and stop — never `--allow-empty` to produce a marker commit.
 
@@ -179,7 +179,8 @@ docs: fix typo in installation instructions
 | Issue | Solution |
 | --- | --- |
 | You're about to use the GitHub CLI (for example to look up an issue for a reference) and want to avoid sandbox failures | Use the `gh-cli` skill first. It covers command shapes, structured output, and the keychain workaround that keep the CLI from tripping the sandbox. |
-| A pre-commit hook rewrote files during the commit | Re-stage exactly what it touched (`git add` those paths) and commit again, so the hook's output lands in the same commit rather than the next one. |
+| A pre-commit hook rewrote files and stopped the commit | Re-stage exactly what it touched (`git add` those paths) and run the same commit again. |
+| A pre-commit hook rewrote files and the commit went through | The commit holds the old content, and committing again would make a second one. `git add` the paths it rewrote that belong to this commit, then `git commit --amend --no-edit`. Only while it is unpushed, which it is when you have just made it. Leave out any hunk of another group's that shares the file. |
 | A pre-commit hook fails and blocks the commit | Report what it said and fix the underlying problem. Don't `--no-verify` unless the user asked for it. |
 | The subject and body ran together, or quoting mangled the message | The message went in inline. Write it to a file under `$TMPDIR` and use `git commit -F` with the full absolute path. |
 | `git add`, `git commit`, or `git apply --cached` fails with `index.lock: Operation not permitted` under `.git/worktrees/` | The command was wrapped (`git -C`, `cd … &&`, a pipe, a leading option or variable): `cd` into the worktree in its own call, then re-run it bare. If it was already bare, the subcommand isn't on the sandbox's escape list — report that rather than rephrasing it. Mechanics: "git in a worktree" in `~/.agents/references/SANDBOX.md`. |
