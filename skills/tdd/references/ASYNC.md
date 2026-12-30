@@ -64,18 +64,32 @@ Drive out the **invariant** instead. The race is prevented by something concrete
 can only fire once — and that guard is ordinary, deterministic, testable
 behavior:
 
-1. **Red:** a test that performs the operation twice in sequence and asserts the
-   second one is refused, or is a no-op. No threads.
-2. **Green:** add the constraint. A database unique index, `SELECT … FOR UPDATE`,
-   a conditional update that matches on the current state.
-3. **Then** assert the failure path: the second attempt raises, or returns the
+1. **Red for the retry:** perform the operation twice in sequence and assert the
+   second one is refused, or is a no-op. No threads. This is what a retried job
+   does, and it is only half the job: `return if already_booked?` turns it green
+   and still lets through two requests that both read before either writes.
+2. **Red for the guard:** put the test where that check can't help, past the
+   read. How depends on what the guard will be:
+
+   | Guard | The test that needs it |
+   | --- | --- |
+   | Unique index or other constraint | Write the conflicting row straight to the table, skipping validations and the service, and expect the database to refuse it |
+   | Conditional update | Load the record twice, let the first copy make the transition, then run the second from its stale copy and expect it to change nothing |
+   | Row lock | On one connection, take the lock and make the competing write without committing. Start the operation on a second, wait until the database reports it blocked, then commit the first. Expect the operation to see the new state and refuse. Give the wait a deadline: an operation that finishes first, or never blocks, is the red. Both need real connections to a disposable database, outside the suite's wrapping transaction |
+
+   Don't settle for a lock timeout as proof of a row lock. A plain `UPDATE` waits
+   on a locked row too, so code that never takes the lock times out just the same.
+
+3. **Green:** add the guard. A database unique index, `SELECT … FOR UPDATE`, a
+   conditional update that matches on the current state.
+4. **Then** assert the failure path: the second attempt raises, or returns the
    already-created record, and the caller handles it. AGENTS.md §6, *Error
    handling, observability & reliability*, requires it be handled rather than
    swallowed.
 
-Sequential double-execution is the honest test for these, because it is exactly
-what a retried job or a double-submitted form does. That is the failure mode
-behind overbooking, and it does not need a thread to reproduce.
+Before you close out, take the guard away and leave the application check in. The
+second test has to fail. If everything stays green, nothing pins the guard, and
+the next cleanup can delete it unnoticed.
 
 **Idempotency has a test, and it is a boring one.** For any mutating endpoint or
 background job: run it twice with the same input, assert one charge, one

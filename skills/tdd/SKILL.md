@@ -155,7 +155,7 @@ The tempting shortcuts share one property: they all skip watching a test fail, a
 | Test setup is huge | Extract helpers first; if it's still large, the object under test needs too much world to exist. |
 | Refactoring turned a test red | Revert the refactor, not the test. A refactor that changes behavior isn't one — re-do it in smaller moves, staying green between each. |
 | The test involves async work, a timer, or a job | Wait for the work, never `sleep` — [ASYNC.md](references/ASYNC.md). Then break the implementation on purpose and confirm the test notices. |
-| The bug is a race or a double-submit | Don't try to reproduce the interleaving. Run the operation twice in sequence and drive out the guard that refuses the second — [ASYNC.md](references/ASYNC.md). |
+| The bug is a race or a double-submit | Don't try to reproduce the interleaving. Running the operation twice in sequence pins the retry; a second test that gets past the application check drives out the constraint, lock, or conditional update that stops the race — [ASYNC.md](references/ASYNC.md). |
 | A test only fails in CI or under load | Treat it as a suspected race, not flakiness to re-run away. |
 | The behavior exists but is untested and you must change it | Characterize first, then change — [The Iron Law](#the-iron-law) and [WALKTHROUGH.md](references/WALKTHROUGH.md). |
 | The change is a pure rename with no behavior change | There's no red available. Lean on the existing suite as the safety net; if the identifier has no coverage, characterize it first. |
