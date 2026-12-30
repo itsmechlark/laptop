@@ -16,7 +16,7 @@ Sharpen what the project's words mean *while* the design is being decided, and w
 - A decision has just been made that a future reader would find surprising
 - A glossary entry or an ADR needs writing, correcting, or retiring
 
-Not for reading `GLOSSARY.md` to pick up existing vocabulary — that's a habit every skill should already have, and it needs no skill loaded. Not for deciding where code should live once the words are settled: a misplaced module boundary is `codebase-design`'s, and renaming identifiers to match a settled term is `tdd`'s.
+Not for reading `GLOSSARY.md` to pick up existing vocabulary — that's a habit every skill should already have, and it needs no skill loaded. Not for deciding where code should live once the words are settled: a misplaced module boundary is `codebase-design`'s, and renaming identifiers to match a settled term is ordinary work under the existing suite, with no skill to load.
 
 ## Glossary
 

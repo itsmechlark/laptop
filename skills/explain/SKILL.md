@@ -25,7 +25,7 @@ There are three readers: an engineer (the default), a newcomer with no foothold 
 - Not for judging the code — correctness, security, performance, and maintainability verdicts belong to `code-review`, and an adversarial defect hunt to `find-bugs`
 - Not for writing up requirements or a proposed change — that's `draft-prd`
 - Not for making the plan: re-cutting what's left of a feature is `slice`'s, ranking whole capabilities against each other is the owner's call and no skill makes it, and an update on your own work this week is `standup`'s, which only the user starts (`/standup`)
-- Not for changing anything, including the rename or doc comment the explanation makes obvious — that's `tdd`'s work, behind a test
+- Not for changing anything, including the rename or doc comment the explanation makes obvious — name it in the answer, and leave the edit for a separate request
 - Not for a term the code uses two ways (`domain-modeling`) or a question that is really about where a seam belongs (`codebase-design`)
 - Not for explaining a language feature, a library, or a stack trace in the abstract: those need no codebase read and no skill loaded
 - Not for watching what one scenario actually does when it runs — that's `trace`, which executes the app in development, so only the user starts it (`/trace`); when an answer stops at code you could not resolve by reading, name it as the way to settle it
