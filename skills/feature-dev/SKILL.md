@@ -64,6 +64,8 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 
 - **A non-blocking verdict is not a finished review.** `code-review`'s verdict is a merge gate: Medium and Low Defects, judgment-call Standards findings, and nits don't hold one up, so they arrive under an Approve or a Needs discussion. Phase 5 asks a different question — what to fix while the slice is uncommitted and cheapest to change — so it fixes every Medium and Low Defect, fixes the other findings worth fixing, and names the reason for each one it leaves. Shipping a known Medium because "it's non-blocking" turns the gate into a ceiling.
 
+- **A Critical or High is never yours to wave through.** The context that wrote the code is the one most ready to believe a finding is false, unlikely, or a follow-up. Fix it, have a fresh agent confirm it isn't real, or ask the user, and don't commit until one of those has happened: [FINDINGS.md](references/FINDINGS.md).
+
 - **Never commit before the review's fixes are green.** Phase 5 edits code outside the red-green-refactor loop, so its fixes are the least-tested lines in the diff. Make Phase 5's closing run after the last of them, and if a fix changed behavior no test covers, add that test — failing first.
 
 - **The budget is a design constraint, not a gate you discover at the end.** Noticing a 900-line diff at the Phase 4 checkpoint means the last two hours went into code you're now deleting. Carry it from Phase 3.
@@ -107,6 +109,7 @@ A small slice does not guarantee a small diff. Slicing controls *what* ships; no
 Read each when you reach it, not all upfront.
 
 - [PHASES.md](references/PHASES.md) — every phase in full: its goal, the skill it hands off to, and the exit condition the next phase depends on, plus how a split build dispatches and brings back its parts
+- [FINDINGS.md](references/FINDINGS.md) — what happens to each review finding: fixing Critical and High, the few reasons to leave one and who decides, the recheck, and what holds the commit
 - [LEANNESS.md](references/LEANNESS.md) — the ~300-line production budget, how to measure the diff against it, the lean-implementation rules, and the three-way call when it runs over
 
 ## Attribution

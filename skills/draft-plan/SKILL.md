@@ -138,8 +138,8 @@ Give the user the plan's full path, ask them to review it there, and stop. Flip 
 Then name the execution route instead of taking it:
 
 - **Parallel** — `fan-out` partitions and dispatches. One task brief ([step 4](#4-write-the-interfaces)) per agent prompt, pasted whole; worktree isolation is that skill's rule
-- **Sequential, unattended** — one agent per task, given the same brief and reviewed between tasks
-- **Sequential, yourself** — `tdd` per task, `code-review` over the result, `git-commit` to land it. When the slice is still loose, `feature-dev` runs that chain; read and follow its `SKILL.md`
+- **Sequential, unattended** — one agent per task, given the same brief and reviewed between tasks. A Critical or High is closed by `feature-dev`'s [FINDINGS.md](../feature-dev/references/FINDINGS.md) before the next task builds on it
+- **Sequential, yourself** — `tdd` per task, `code-review` over the result with its findings closed the same way, `git-commit` to land it. When the slice is still loose, `feature-dev` runs that chain; read and follow its `SKILL.md`
 
 **Writing the plan and executing it are two turns.** A plan executed in the same breath was never read by the person who asked for it, and the tasks were never the point — building it directly would have been faster. Ask which route, or wait to be told.
 

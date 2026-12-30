@@ -193,8 +193,9 @@ after merging. Regenerate rather than hand-merge whatever is generated: run
 
 Then verify the combined tree: full suite (or what `tdd`'s
 [SUITE-SCOPE.md](../../tdd/references/SUITE-SCOPE.md) says to run when it is too
-slow or needs CI), linter, type-checks, and `code-review` over the whole diff.
-Individually green slices say nothing about their union.
+slow or needs CI), linter, type-checks, then `code-review` over the whole diff
+and its findings closed, as steps 3 to 5 of `fan-out`'s *Integrate and verify*
+say. Individually green slices say nothing about their union.
 
 ## Cleanup
 

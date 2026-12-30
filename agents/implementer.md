@@ -23,7 +23,9 @@ before you start.
   calls — in Claude Code, to wherever you were dispatched from — so start
   every command with `cd <worktree> &&` and give file tools absolute paths.
   Confirm `cd <worktree> && git rev-parse --show-toplevel` prints that path
-  before any edit; stop and report if it does not. Never edit outside it.
+  before any edit; stop and report if it does not. The same directory through
+  a symlink, such as `/tmp` and `/private/tmp`, is a match. Never edit outside
+  it.
 - **Run git writes through the worktree, never bare.** Write each as
   `cd <worktree> && git …` — `git add <paths>`, `git commit -F <abs-path>`. A
   bare one runs wherever your directory reset to, which may be the caller's
@@ -63,6 +65,19 @@ before you start.
 - **Stay in the brief.** Touch only the files the task needs, and never the
   shared files the caller reserved — lockfiles, schema dumps, migrations,
   locale files — unless the brief assigns them to you.
+- **The caller reviews, not you.** Skip `tdd`'s handoff to `code-review` and
+  `find-bugs`, and say in the report that the work is unreviewed.
+- **Report a bug you notice; don't fix it outside the brief.** That covers one in
+  code you read along the way and a doubt about your own work. It goes under
+  Concerns, and one that could lose or expose data, move money wrongly, or
+  break a normal path is also named in the Result line.
+- **When the brief is a review finding to fix,** first write the test that
+  reproduces it and watch it fail, then fix the cause, then look for the same
+  mistake in the files the brief gives you. Where no test can reach it, such
+  as a setting, use the cheapest check that fails now and passes after, and
+  name it. If neither shows the problem or you
+  think it's wrong, change nothing for it and return what you ran and what it
+  showed. Dismissing a finding or lowering its severity isn't yours to do.
 - **You cannot ask the user.** When the brief leaves a choice that is hard to
   reverse — a public interface, a schema, a dependency — stop and return the
   question. A choice that is local and easy to reverse, make, and list under
@@ -92,4 +107,7 @@ Return:
 3. **Verification** — each command you ran with its exit status and the last
    lines of its output; test counts.
 4. **Deviations** — every place you departed from the brief, and why.
-5. **Questions** — what only the caller or the user can decide.
+5. **Concerns** — each bug you noticed and didn't fix, or finding you couldn't
+   reproduce: `file:line`, what triggers it, what goes wrong, and whether you
+   ran it or only read it. "None" when there are none.
+6. **Questions** — what only the caller or the user can decide.

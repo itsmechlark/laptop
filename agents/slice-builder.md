@@ -29,9 +29,9 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   calls — in Claude Code, to wherever you were dispatched from — so start
   every command with `cd <worktree> &&` and give file tools absolute paths;
   git reads may use `git -C <worktree>`. Confirm
-  `cd <worktree> && git rev-parse --show-toplevel` prints that path before any
-  edit; stop and report if it does not. Never edit outside it, nor the
-  reserved files.
+  `cd <worktree> && git rev-parse --show-toplevel` prints that path (a symlink
+  to the same directory is a match) before any edit; stop and report if it
+  does not. Never edit outside it, nor the reserved files.
 - **Run git writes through the worktree, never bare.** Write each as
   `cd <worktree> && git …`, as the Commit rule says. A bare one runs wherever
   your directory reset to, which may be the caller's checkout. If a write
@@ -120,9 +120,13 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
      paths as the spec, and your test list as a claim its test trace checks
      rather than a spec to measure against, since no user approved it; and
      `bug-hunter`, together. `reviewer` runs all three axes; that replaces the
-     Standards and Spec pass Phase 5 keeps in the authoring context.
+     Standards and Spec pass Phase 5 keeps in the authoring context. Give
+     `reviewer` the `simplifier`'s Bugs found too, word for word, and ask for
+     one line on each under Coverage: real, false, or can't tell, with a
+     severity.
 
-  Check every claim they make against the code before acting on it.
+  Check every claim they make against the code before acting on it. A Critical
+  or High your check contradicts stays on the list as a dispute.
 - **Wait the way the host delivers reports, never by polling.** Where reports
   arrive as notifications (Claude Code's background agents), end your turn
   with no further tool call once you have dispatched; each report resumes
@@ -136,27 +140,35 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   polling loop. When one of two agents reports first, check its claims
   against the code, then wait again for the other before fixing anything:
   while any agent you dispatched runs, edit nothing in the worktree it reads.
-- **Fix every finding before the commit.** Work them by Phase 5's rules:
-  blocking and Medium or Low Defects fixed test-first, an untested
-  requirement covered as TEST-LIST.md's *A line found uncovered after the
-  code exists* describes, the rest fixed when worth it or left with a named
-  reason. When a Defect fix changed code,
-  dispatch `reviewer` and `bug-hunter` again over the whole diff. Run at most
-  two such rounds. What the last one leaves open is returned: a blocking
-  finding holds the commit, any other is left with its reason.
+- **Fix every finding before the commit.** Work them by
+  `~/.agents/skills/feature-dev/references/FINDINGS.md`, with the `simplifier`'s
+  Bugs found on the same list. A real Critical or High is fixed test-first,
+  and you can't clear one yourself: put a dispute, with the test or command
+  that bears on it, to the next review round without saying which answer you
+  expect. When any Defect fix changed code, or a dispute is open, dispatch
+  `reviewer` and `bug-hunter` again over the whole diff, at most two such
+  rounds. Everything FINDINGS.md leaves to the user, you return. These hold
+  the commit: an open Critical or High, one that was there before this slice
+  included; a Critical or High fix edited since its last review, which gets
+  one more dispatch outside the two rounds; a dispute nobody settled; an
+  unverified item that would be Critical or High if true; and any other
+  blocking finding. Any other finding is left with its reason.
 - **Where you cannot dispatch agents,** follow
   `~/.agents/skills/simplify-code/SKILL.md`,
   `~/.agents/skills/code-review/SKILL.md`, and
   `~/.agents/skills/find-bugs/SKILL.md` yourself, and say that the review ran
-  in the context that wrote the code.
+  in the context that wrote the code. A Critical or High you would dispute
+  then has nobody to settle it, so return it open, and say that no fresh agent
+  rechecked the ones you fixed.
 - **You cannot ask the user.** A Spec finding that says a criterion is wrong
   holds the commit, since changing a criterion is the user's call. A choice
   that is hard to reverse, an escalation Phase 5 puts to the user (a
   Long-term impact flag, a Needs discussion verdict), and a browser pass do
-  not: write each into the commit body and return it, so the user decides on
-  an unpushed branch. Never edit the slice list or its spec; the caller flips
-  status and ticks both checklists once the slice lands, and a spec the build
-  shows is wrong is amended by the user, not by you.
+  not, unless an open Critical or High waits on one: write each into the
+  commit body and return it, so the user decides on an unpushed branch. Never
+  edit the slice list or its spec; the caller flips status and ticks both
+  checklists once the slice lands, and a spec the build shows is wrong is
+  amended by the user, not by you.
 - **Done means verified.** After the last fix, the linter, formatter check,
   and type-checker pass, then one closing test run does: the full suite, or
   the affected packages when only CI can run the full one. When it is red, fix
@@ -175,12 +187,14 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
 Return:
 
 1. **Result** — committed, ready to commit, blocked, or partial, in one line,
-   with the branch and the commit SHA. List every git write handed back, in
-   the order to run them — a rename first.
+   with the branch and the commit SHA. When a finding holds the commit, say
+   blocked and name each such finding next, one line each. List every git write
+   handed back, in the order to run them — a rename first.
 2. **Test list** — each acceptance criterion and each behavioral decision,
    with the test that covers it, and each "no behavior" line with its reason.
-3. **Review** — what the simplify pass changed; every finding and whether it
-   was fixed, a false positive, or left with its reason; the review rounds run.
+3. **Review** — what the simplify pass changed; one line for each Critical and
+   High as FINDINGS.md's *Report* shows, with who settled each dispute; every
+   other finding fixed, false, or left with its reason; the review rounds run.
 4. **Verification** — each command you ran with its exit status and the last
    lines of its output; test counts before and after; the production-line count.
 5. **Lore** — the note's path, or why there is none.

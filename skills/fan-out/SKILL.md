@@ -68,9 +68,10 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 ### 4. Integrate and verify
 
 1. **Read every result**, against the partition list from step 1. Synthesize across them and resolve contradictions before acting on any single one.
-2. **Merge the editing agents' branches** into the branch you recorded before dispatch, after confirming you are on it — see [WORKTREES.md](references/WORKTREES.md). Branches from `slice-builder` are the exception: each slice ships as its own pull request off the default branch, so leave them unmerged. Each was reviewed and verified inside its agent; check its report's Verification and Review sections instead of running steps 3 and 4 over a combined state that doesn't exist.
+2. **Merge the editing agents' branches** into the branch you recorded before dispatch, after confirming you are on it — see [WORKTREES.md](references/WORKTREES.md). Branches from `slice-builder` are the exception: each slice ships as its own pull request off the default branch, so leave them unmerged. Each was reviewed and verified inside its agent; check its report's Verification and Review sections instead of running steps 3 and 4 over a combined state that doesn't exist. Step 5 still applies: an open Critical or High a builder returns goes to the user before its work is committed or pushed.
 3. **Verify the combined state**, not each agent's slice: the full test suite, linter, and type-checks (AGENTS.md §4, *Definition of Done*). Where the suite is too slow or needs CI, `tdd`'s [SUITE-SCOPE.md](../tdd/references/SUITE-SCOPE.md) says what to run here and how to report the rest.
-4. **Run `code-review` over the combined diff.** Cross-agent problems — duplicated helpers, contradictory assumptions, a shared contract two agents changed differently — are invisible to each agent alone.
+4. **Run `code-review` over the combined diff**, with `find-bugs` wherever its Defects axis calls for the hunt. Cross-agent problems — duplicated helpers, contradictory assumptions, a shared contract two agents changed differently — are invisible to each agent alone.
+5. **Close every finding, the agents' own Concerns included,** by `feature-dev`'s [FINDINGS.md](../feature-dev/references/FINDINGS.md). A real Critical or High gets fixed and rechecked by a fresh agent, and only the user can leave one open. Until then the work isn't done, and nothing is pushed or built on it.
 
 ## Gotchas
 
