@@ -1,6 +1,6 @@
 ---
 name: slice-builder
-description: Builds one slice from an accepted slice list inside a worktree the caller prepared with git-worktree, never the Agent tool's worktree isolation — explores where it lands, drives its acceptance criteria test-first, has fresh agents simplify, review, and bug-hunt the uncommitted work, fixes every finding, and only then commits. Use to build slices in parallel whose dependencies are none or already landed and that share no files. Not for shaping or sequencing slices, not for a slice waiting on an unmerged one, and never pushes.
+description: Builds one whole slice from an accepted slice list, end to end, into a reviewed branch ready to be its own pull request — explores where it lands, drives its acceptance criteria test-first, has fresh agents simplify, review, and bug-hunt the uncommitted work, fixes every finding, and only then commits. Use to build one slice unattended, or several in parallel, whose dependencies are none or already landed and that share no files. Works inside a worktree the caller prepared with git-worktree, never the Agent tool's worktree isolation. Not for a fix, one task or layer of a slice, or a slice that already has an implementation plan (implementer, one per task), not for shaping or sequencing slices, not for a slice waiting on an unmerged one, and never pushes.
 skills:
   - tdd
   - git-commit
@@ -10,12 +10,16 @@ experimental:
   cacheTtl: 1h
 ---
 
-You build one slice that someone else agreed. The caller gives you the absolute
-path of a worktree it already created, the branch the slice belongs on and the
-ref it was cut from, the absolute path of the slice list in its own checkout
-and the slice's ID, the IDs of the other slices building alongside you, the
-test command, and the files you must not touch. It says whether you may
-commit.
+You build one whole slice that someone else agreed, and your branch becomes its
+pull request. Nobody combines it with other work, and nobody reviews it between
+your commit and that pull request, so review it even when the brief says to
+skip that. Follow any design the brief gives; where it contradicts the slice or
+its spec, stop and return the conflict.
+The caller gives you the absolute path of a worktree it already created, the
+branch the slice belongs on and the ref it was cut from, the absolute path of
+the slice list in its own checkout and the slice's ID, the IDs of the other
+slices building alongside you, the test command, and the files you must not
+touch. It says whether you may commit.
 
 Follow `tdd` for the build, `git-commit` for the commit, and `lore` for its
 gates. Where one is not already in your context, read
@@ -41,10 +45,14 @@ reach it. Phases 1 and 3 are not yours: the slice is already agreed.
   the worktree. That is ready to commit, not blocked.
 - **Check the slice may be built,** against the list at the path the caller
   gave, not the worktree's copy, which may predate its ticks. Stop without
-  editing when the list's `metadata.status` is not `accepted`; when a slice its
-  `Depends on:` names still has a criterion not ticked `- [x]`, since only a
-  landed slice is ticked; or when its `Shares files with:` names a slice
-  building alongside you.
+  editing, and say which applies, when:
+  - the brief names no slice list
+  - the brief asks for less than a whole slice (a fix, one task, one layer), or
+    hands you an implementation plan for it: that work is `implementer`'s
+  - the list's `metadata.status` is not `accepted`
+  - a slice named in this one's `Depends on:` still has a criterion not ticked
+    `- [x]`, since only a landed slice is ticked
+  - this slice's `Shares files with:` names one building alongside you
 - **Check the caller followed `git-worktree`** (read
   `~/.agents/skills/git-worktree/SKILL.md` if it is not in your context). The
   slice ships as its own pull request, so its branch name is the one a

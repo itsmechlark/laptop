@@ -352,9 +352,10 @@ Subagents (`agents/`)
 
 Ten role subagents wrap the skills for work that is better done in a fresh
 context: `reviewer` and `bug-hunter` read a diff they did not write,
-`cold-reader` reads a document it did not draft, `implementer` builds one
-planned task test-first in a worktree, `slice-builder` builds one agreed slice
-per worktree and fixes what its own fresh reviewers find before it commits,
+`cold-reader` reads a document it did not draft, `implementer` builds one piece
+of a change test-first and leaves combining and reviewing it to you,
+`slice-builder` builds one whole agreed slice as its own pull request branch
+and fixes what its own fresh reviewers find before it commits,
 `simplifier` cleans up code it did not write without changing behavior,
 `spec-writer` writes up an agreed design, `explainer` maps unfamiliar code,
 `review-responder` drafts replies to PR feedback without posting them, and

@@ -50,7 +50,23 @@ Template, the mandatory constraints, quality checklist, and the prompt failure m
 
 **Issue every agent call in a single response.** Calls made together run in parallel; one call per response runs them in series and buys nothing.
 
-Choose each agent's type by role from whatever the host offers — a general-purpose agent for fix-and-investigate work, a read-only explorer for search and investigation, a review-oriented one for reading code rather than changing it. This payload ships role agents for the common cases: `implementer` builds one specified task test-first inside a worktree you prepared, `slice-builder` builds one slice from an accepted slice list in the same kind of worktree and has it reviewed and fixed before it commits, `explainer` maps code read-only, and `reviewer` and `bug-hunter` read a diff. When the roster is unfamiliar, general-purpose is the safe default; an agent that inherits your conversation is almost never what fan-out wants, since a clean slate is the point.
+Choose each agent's type by role from whatever the host offers — a general-purpose agent for a problem that still needs investigating before it can be fixed, a read-only explorer for search and investigation, a review-oriented one for reading code rather than changing it. This payload ships role agents for the common cases: `implementer` and `slice-builder` build, `explainer` maps code read-only, and `reviewer` and `bug-hunter` read a diff. When the roster is unfamiliar, general-purpose is the safe default; an agent that inherits your conversation is almost never what fan-out wants, since a clean slate is the point.
+
+**To choose between the two builders, ask whether you are handing over a whole agreed slice that has no `draft-plan` plan.** Yes: `slice-builder`, and its branch becomes that slice's pull request. Anything smaller, a standalone fix included: `implementer`, and reviewing and finishing the work stays with you.
+
+| | `implementer` | `slice-builder` |
+| --- | --- | --- |
+| Send it | One task of a `draft-plan` plan, one layer of a split slice, or a fix whose cause is known | One whole slice from an `accepted` slice list, waiting on nothing unmerged |
+| The design | Settled in your brief: goal, interfaces, criteria | The slice's criteria and spec; it explores the code and works out the rest |
+| Review | None. You review the combined work | Always: fresh agents simplify, review, and bug-hunt it, and it fixes what they find before committing. No brief turns that off, and wanting less review is no reason to send a slice to `implementer` |
+| The branch | Cut from yours, and you bring it back in. A fix that ships alone is cut from the default branch and stays its own | Cut from the default branch, and never merged with the others |
+| Cost | One agent | At least four, and a longer run |
+
+A slice that already has a `draft-plan` plan goes out as its tasks, one `implementer` each. Neither builder fits these:
+
+- **A failure nobody can explain yet** — `root-cause`, or a general-purpose agent to investigate it
+- **A design still open** — settle it with the user first
+- **A slice that waits on an unmerged one, or a single slice while the user is there to answer questions** — build it in this session with `feature-dev`; read its `SKILL.md`
 
 **Name every agent after its domain, not its role.** Several agents of one type are otherwise listed by the type alone — five rows of `slice-builder` — and nobody can tell which is stuck, which finished, or which result belongs to which domain. Where the host lets a dispatch carry a name and a short label (Claude Code's Agent tool takes `name` and `description`), set both — the name only from the main conversation, and only for an agent type that cannot dispatch agents of its own, as the last two paragraphs here explain:
 
@@ -85,7 +101,7 @@ Agents that only **read** files share one checkout safely. The moment an agent *
 
 - **Independent domains still share the files nobody owns.** Lockfiles, `db/schema.rb`, migration timestamps, locale files, and barrel exports conflict on merge even when no source file overlaps. Name them in the constraints: one designated agent may touch them, or none may and you make the change yourself after merging.
 
-- **Keep the base commit still.** Base agent branches on your current branch, not the default branch — from the default branch they drag unrelated divergence into the merge. And don't rebase, amend, or force-push that base while agents are out: their branches then point at a commit that no longer exists, and every merge becomes a conflict you can't attribute.
+- **Keep the base commit still.** Base agent branches on your current branch, not the default branch — from the default branch they drag unrelated divergence into the merge. `slice-builder` branches are the exception, since you never merge them. And don't rebase, amend, or force-push that base while agents are out: their branches then point at a commit that no longer exists, and every merge becomes a conflict you can't attribute.
 
 - **Don't use the Agent tool's own `isolation: "worktree"` option.** It branches from the default branch instead of yours, skips the config linking in `git-worktree`, and names each worktree and branch `agent-<id>`. A `PreToolUse` hook in Claude Code denies it, and `implementer` and `slice-builder` refuse to build in such a worktree. Create the worktrees with `git-worktree` before dispatch, and give every agent its worktree's absolute path and branch in its prompt.
 
