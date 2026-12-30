@@ -16,7 +16,7 @@ Feature to slice: `$ARGUMENTS`. If nothing came with the invocation, open with: 
 
 **It ends at the slice list.** No code, no tests, no tickets. The handoffs below take it from there.
 
-If the user asks you to skip the questions and just produce the slices, draft them — then mark every assumption you had to invent, and hand it back for correction rather than presenting it as settled.
+If the user asks you to skip the questions and just produce the slices, draft them — then mark every assumption you had to invent ([how](references/LIST-FILE.md#unanswered-questions)), and hand it back for correction rather than presenting it as settled.
 
 ## When to use this skill
 
@@ -140,7 +140,7 @@ Never create a directory for the purpose, since a repository opts in by already 
 
 Don't export copies either. A request for a file to attach, share, or review in another tool is met by this file's absolute path, committed or not, even when it says not to rely on local paths. Copy it only to a destination the user names; a saved note that mentions one doesn't count.
 
-Once the user agrees the sequence, flip the file to `status: accepted`; if they drop it, offer to delete the draft. Never commit it unasked. One slice sharpened in three questions needs no file: say what you'd write, and let them decide.
+Once the user agrees the sequence and no `[Assumed: …]` mark is left, flip the file to `status: accepted`; if they drop it, offer to delete the draft. Never commit it unasked. One slice sharpened in three questions needs no file: say what you'd write, and let them decide.
 
 This step files nothing and specs nothing. Putting the list on a tracker is an outward-facing write and a separate yes: ask where it goes, keep the dependency order, and say the count before creating anything. `triage` works those items once they exist, and is user-invoked, so read and follow its `SKILL.md`. `draft-spec` writes slice one up properly when a contractor or an unattended agent has to work it cold, and `draft-plan` goes one further into tasks and file paths when the implementer won't be able to ask anything.
 
@@ -156,7 +156,7 @@ For the whole chain rather than the build alone — explore, sharpen, build test
 
 ## Re-slicing after something shipped
 
-When a slice has shipped, or a build ran over its scope, work the remainder rather than the whole thing again. Read [RE-SLICING.md](references/RE-SLICING.md) first: it covers what to ask, marking the shipped slice done, re-testing what's left, and clearing gates, gaps, and deferrals. Overflow from an overrun is re-cut, never appended to the end of the list.
+When a slice has shipped, or a build ran over its scope, work the remainder rather than the whole thing again. Read [RE-SLICING.md](references/RE-SLICING.md) first: it covers what to ask, marking the shipped slice done, re-testing what's left, and clearing gates, gaps, and deferrals. In an `accepted` list, a new or changed slice is agreed with the user before it is written. Overflow from an overrun is re-cut, never tacked on as it stands.
 
 ## Gotchas
 

@@ -36,8 +36,20 @@ Nothing else goes in. Design the slices share makes a design document, and in a 
 | A deployed-environment inventory, pilot readiness, a device or real-service check | `## Release Gates` |
 | A risk register | Each slice's `Risk / learning:` line, or a Known Gap once the user accepts it |
 | ADRs to write | `### Documents this changes` in the spec that makes the decision — the index spec's for a decision every slice inherits |
-| Open product decisions | Asked, not written. Once settled, into the slice's criteria or its spec |
+| Open product decisions | Asked, not listed. Until answered, the assumption is marked where it is used ([Unanswered questions](#unanswered-questions)); once settled, into the slice's criteria or its spec |
 | Planning state, acceptance and approval records | `metadata.status`, the ticks, `Landed:` and the commit history |
+
+## Unanswered questions
+
+A question the user hasn't answered gets no section of its own, where it would sit unread. Write what you assumed, and mark it at the end of the line that depends on it, whether that is a criterion, a job story, or a release gate:
+
+```markdown
+- [ ] A party that doesn't answer the text keeps its place for ten minutes. [Assumed: nobody has set the time limit]
+```
+
+**Marks live only in a `draft`.** When you hand the list back, repeat every marked line as a question, so nobody has to find them in the file. An answer replaces the assumption and removes its mark. "Go with that" is an answer too. The list becomes `accepted` when no mark is left, since a builder reads an accepted criterion as settled.
+
+Two kinds of question can outlive the draft. One that only shipping will answer goes on the slice's `Risk / learning:` line. One the user wants to settle later takes its behavior out of the slice, and that behavior goes under `## Deferred` if they still want it. When the slice can't ship without it, the question isn't one to settle later: the list stays `draft`.
 
 ## Release gates, known gaps, and deferrals
 

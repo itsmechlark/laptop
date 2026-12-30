@@ -47,7 +47,7 @@ when a wholesale re-cut replaces the list — named in the new list's `metadata.
 same one-directional link `lore` and ADRs use.
 
 A list is written to its file from the first cut, so it is born `draft`, and
-becomes `accepted` when the user agrees the sequence; it reaches `done` when the last slice ships and its last release
+becomes `accepted` when the user agrees the sequence and no `[Assumed: …]` mark is left; it reaches `done` when the last slice ships and its last release
 gate is cleared. Re-cutting the
 remainder in place is an edit, not a supersession — a new file is warranted
 only when the whole sequence is re-thought.

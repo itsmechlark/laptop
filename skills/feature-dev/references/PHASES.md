@@ -105,7 +105,7 @@ When the split is agreed, the plan names each part, its files, the contract, and
 
 **A planning artifact inside the repository is not part of the slice.** That covers a list filed here, and an existing list or spec this phase edited: added criteria, a re-cut, a status flip. Make the edit in this slice's worktree, never the main checkout. It stays out of the budget count ([LEANNESS.md](LEANNESS.md#measuring-before-review)) and out of Phase 5's review scope, and Phase 6 commits it separately.
 
-**If you're building from a spec, slice list, or plan still marked `draft`, flip its `metadata.status` to `accepted`.** Confirming the slice with the user is the agreement that state records; leaving it `draft` while code lands against it is the field lying.
+**If you're building from a spec, slice list, or plan still marked `draft`, flip its `metadata.status` to `accepted`.** Confirming the slice with the user is the agreement that state records; leaving it `draft` while code lands against it is the field lying. A slice list still holding `[Assumed: …]` marks has unanswered questions: settle them with the user first, since `accepted` covers the whole list.
 
 **Plan mode is read-only, so these writes wait for `ExitPlanMode`.** In plan mode, settle the list's path and contents, any criteria added to an existing list or spec, any re-cut of one, and the status flip, and put them in the plan you submit with the exact path and full file content. Then, right after exiting, make those writes **before Phase 4's first test**. A write left until after the build tends to get forgotten, and when it does, the list is lost along with the conversation. On a client without plan mode, write them here.
 

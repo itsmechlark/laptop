@@ -27,7 +27,7 @@ so [the outcome that matters to them].
 
 ## IDs
 
-`[ID]` is `S` and a whole number — `S1`, `S2` — unique within the list and written exactly as a spec cites it: `metadata.part-of: slice/<list-name>#S1`. The first cut numbers the slices in list order. A slice added later takes the number after the highest ever used, wherever the sequence puts it. No other letter and no dotted sub-number (`S4.1`): a slice split in a re-cut gives its pieces fresh numbers. It is never renumbered after a re-cut, and the ID of a slice that was dropped is not given to a new one.
+`[ID]` is `S` and a whole number — `S1`, `S2` — unique within the list and written exactly as a spec cites it: `metadata.part-of: slice/<list-name>#S1`. The first cut numbers the slices in list order. A slice added later takes the number after the highest ever used, and its entry goes after the last slice, even when it is built next: entries stay in ID order and never move, and `## Sequence` alone says what is built when. No other letter and no dotted sub-number (`S4.1`): a slice split in a re-cut gives its pieces fresh numbers. It is never renumbered after a re-cut, and the ID of a slice that was dropped is not given to a new one.
 
 A list already filed under another prefix (`M1`, `N2`) keeps it, and a slice added to it continues that prefix, since every spec's `part-of` cites the IDs it has. Where that prefix is a letter another document uses, listed next (`C1`, `Q1`), cite its slices qualified, `slice/<list-name>#Q1`, everywhere outside the list itself.
 
