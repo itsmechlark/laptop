@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), shell writes to Claude's own memory files under ~/.claude/projects, the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, npm view failing on its cache, Jest exiting 0 without running a test because watchman is blocked, the tsx CLI failing with "listen EPERM", Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups that fail quietly (ps, pgrep) or report a live process as gone (lsof, kill -0 from a later call), bare mktemp ignoring $TMPDIR, Python ProcessPoolExecutor, Unix socket and Postgres initdb failures, bundle-audit's advisory database, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, when a loop that waits on a process returns immediately, or when a test run exits 0 with no test summary. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), shell writes to Claude's own memory files under ~/.claude/projects, the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, npm view failing on its cache, Jest exiting 0 without running a test because watchman is blocked, the tsx CLI failing with "listen EPERM", Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), a granted .env file that opens in the main checkout but not in a worktree, simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups that fail quietly (ps, pgrep) or report a live process as gone (lsof, kill -0 from a later call), bare mktemp ignoring $TMPDIR, Python ProcessPoolExecutor, Unix socket and Postgres initdb failures, bundle-audit's advisory database, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, when a loop that waits on a process returns immediately, or when a test run exits 0 with no test summary. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -426,7 +426,37 @@ network allowlist.
 
 It does not help with a denied file read. `**/.env.*.*` (`.env.workerd.dev`,
 `.env.shared.dev`) is on the credential read denial, so a process that loads one
-fails with `EPERM`, or finds the file "not found". Hand that run to the user.
+fails with `EPERM`, or finds the file "not found". Unless the project grants that
+file (next section), hand that run to the user.
+
+## A granted env file opens in the main checkout but not in a worktree
+
+A project can put named development env files on its own read allowlist. In a
+worktree the same grant can do nothing:
+
+```
+ls: apps/api/.env.node.dev: Operation not permitted
+```
+
+The tell is that the file opens in the main checkout, where it is a regular file,
+and fails in the worktree, where it is a symlink back to it. The harness drops a
+project's read grant when its path is a symlink that leads out of the project, so
+the `.env.*.*` denial still covers the link. Respelling the grant to the main
+checkout's path should not help, because the link's own path stays denied; that
+comes from the sandbox runtime's generated rules, not a live session.
+
+Make the worktree's file a regular one. A hard link keeps one shared file:
+
+```sh
+ln -f <main-checkout>/apps/api/.env.node.dev apps/api/.env.node.dev
+```
+
+Run it from the worktree root. In a sandbox that denies the file, hand the
+command to the user, or use the project's own link script if one is excluded
+from the sandbox. An editor that saves by replacing the file breaks a hard link,
+and the two copies then drift. Only a file the project already grants is worth
+converting; for any other, the denial is the policy. Verified under Claude Code
+v2.1.358; Codex and Cursor are untested.
 
 ## Process inspection: ps, pgrep, and friends
 
