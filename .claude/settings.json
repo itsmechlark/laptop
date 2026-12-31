@@ -922,7 +922,8 @@
         "~/.cargo/config.toml",
         "~/.rustup",
         "~/Library/Preferences/.wrangler",
-        "~/.pulumi/plugins"
+        "~/.pulumi/plugins",
+        "~/Library/pnpm"
       ]
     },
     "credentials": {

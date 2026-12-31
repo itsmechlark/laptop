@@ -169,6 +169,9 @@ glob_scan_max_depth = 8
 # and toolchains. Rustup keeps no credentials here.
 "~/.rustup" = "read"
 "~/.pulumi/plugins" = "read"
+# PNPM_HOME: the pnpm shim, global packages, and the package store. The shim is
+# ahead of asdf on PATH, so env, xargs, and timeout exit 126 when it's unreadable.
+"~/Library/pnpm" = "read"
 "~/.ssh" = "deny"
 "~/.aws" = "deny"
 "~/.gnupg" = "deny"
