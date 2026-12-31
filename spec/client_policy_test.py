@@ -759,6 +759,126 @@ class ClaudeMonitorGuardTest(ClaudeHooksCase):
         self.assertEqual(self.arm("errors in deploy.log", agent_id="agent-abc"), "deny")
 
 
+class RecursiveRmTest(ClaudeHooksCase):
+    IN_TEMP = (
+        "rm -rf /tmp/build",
+        "rm -fr /private/tmp/build/cache",
+        "rm -r -f /tmp/one /tmp/two",
+        "rm -rf \"$TMPDIR/build\"",
+        "rm -rf ${TMPDIR}/build",
+        "rm --recursive --force /tmp/build",
+        "cd /tmp && rm -rf /tmp/build; ls",
+    )
+    OUTSIDE_TEMP = (
+        "rm -rf build",
+        "rm -fR ~/build",
+        "rm -r -f build",
+        "rm --force --recursive build",
+        "rm -rf /tmp",
+        "rm -rf /tmp/*",
+        "rm -rf $TMPDIR",
+        "rm -rf \"$TMPDIR\"/*",
+        "rm -rf /tmp/../Users/build",
+        "rm -rf /tmp/build/../../etc",
+        "rm -rf /tmp/{build,../../etc}",
+        "rm -rf /tmp/build ~/build",
+        "rm -rf /tmp-old/build",
+        "rm -rf \"$BUILD\"",
+        "rm -rf /tmp/build; rm -rf build",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        CodexPolicyTest.setUpClass()
+        cls.clients = {
+            "codex": CodexPolicyTest().decision,
+            "cursor": CursorPolicyTest().permission,
+        }
+
+    def claude(self, command):
+        return self.decision(self.bash_hooks, {"command": command})
+
+    def assert_everywhere(self, commands, expected):
+        checks = {"claude": self.claude, **self.clients}
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            jobs = {
+                (client, command): pool.submit(check, command)
+                for client, check in checks.items() for command in commands
+            }
+        for (client, command), job in jobs.items():
+            with self.subTest(client=client, command=command):
+                self.assertEqual(job.result(), expected)
+
+    def test_every_client_lets_forced_rm_clear_temp_directories(self):
+        self.assert_everywhere(self.IN_TEMP, None)
+
+    def test_every_client_blocks_forced_rm_elsewhere(self):
+        self.assert_everywhere(self.OUTSIDE_TEMP, "deny")
+
+    def test_no_prefix_rule_overrides_the_guard(self):
+        permissions = json.loads((ROOT / ".claude/settings.json").read_text())["permissions"]
+        for tier in ("deny", "ask"):
+            self.assertEqual([r for r in permissions[tier] if r.startswith("Bash(rm ")], [])
+        rules = (ROOT / ".codex/rules/default.rules").read_text()
+        self.assertEqual(len(re.findall(r'pattern = \["rm"', rules)), 1)
+
+    def test_claude_asks_before_unforced_recursive_rm_elsewhere(self):
+        for command in ("rm -r build", "rm -R ~/build", "rm --recursive /tmp/one build"):
+            self.assertEqual(self.claude(command), "ask", command)
+        self.assertIsNone(self.claude("rm -r /tmp/build"))
+
+    def test_claude_sees_rm_through_wrappers_and_shell_syntax(self):
+        for command in (
+            "FOO=1 timeout 5 rm -rf build",
+            "/bin/rm -rf build",
+            "ls | xargs rm -rf",
+            "ls | xargs -I {} rm -rf /tmp/build",
+            "(rm -rf build)",
+            "echo \"$(rm -rf build)\"",
+            "for d in a b; do rm -rf $d; done",
+            "bash -c 'cd a && rm -rf build'",
+            "ls # it's\nrm -rf build # can't",
+            "rm -rf build 'unclosed",
+            "TMPDIR=~/work; rm -rf $TMPDIR/build",
+            "rm -rf /tmp/claude-501",
+            "rm -rf /tmp/claude-501/*",
+        ):
+            self.assertEqual(self.claude(command), "deny", command)
+
+    def test_symlinks_out_of_the_temp_directory_are_not_followed(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as temp:
+            link = Path(temp, "link")
+            link.symlink_to(ROOT)
+            for check in (self.claude, self.clients["codex"]):
+                self.assertEqual(check(f"rm -rf {link}/docs"), "deny")
+                self.assertEqual(check(f"rm -rf {link}/"), "deny")
+                self.assertIsNone(check(f"rm -rf {link}"))
+
+    def test_other_commands_and_text_are_unaffected(self):
+        for command in (
+            "rm notes.txt",
+            "rm -f notes.txt",
+            "git rm -rf --cached build",
+            "echo 'rm -rf build'",
+            "grep -rn 'rm -rf' docs",
+            "cat > /tmp/clean.sh <<'EOF'\nrm -rf build\nEOF",
+            "rm -rf /tmp/build >/dev/null 2>&1",
+        ):
+            self.assertIsNone(self.claude(command), command)
+
+    def test_claude_blocks_recursive_rm_when_python_cannot_start(self):
+        with tempfile.TemporaryDirectory() as bin_dir:
+            stub = Path(bin_dir, "python3")
+            stub.write_text("#!/bin/sh\nexit 1\n")
+            stub.chmod(0o755)
+            env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+            guard = next(h for h in self.bash_hooks if "def in_temp" in h)
+            for command, blocked in (("rm -rf /tmp/build", True), ("rm notes.txt", False)):
+                result = self.run_hook(guard, {"tool_input": {"command": command}}, env=env)
+                self.assertEqual('"deny"' in result.stdout, blocked, command)
+
+
 @unittest.skipUnless(shutil.which("git"), "git is required for the install gate")
 class ClaudePulumiGuardTest(ClaudeHooksCase):
     def test_destructive_and_non_canonical_pulumi_is_denied(self):

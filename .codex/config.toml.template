@@ -991,6 +991,39 @@ def first_subcommand(args, names):
     return None, None
 
 
+def rm_targets(args):
+    targets = []
+    options = True
+    skip_next = False
+    for token in args:
+        redirect = re.match(r"(?:\d*|&)[<>]+&?(.*)", token)
+        if skip_next:
+            skip_next = False
+        elif redirect:
+            skip_next = not redirect.group(1)
+        elif options and token == "--":
+            options = False
+        elif not (options and token.startswith("-") and token != "-"):
+            targets.append(token)
+    return targets
+
+
+def in_temp(target):
+    tmpdir = "" if "TMPDIR=" in command else os.environ.get("TMPDIR", "").rstrip("/")
+    path = re.sub(r"^\$(?:TMPDIR|[{]TMPDIR[}])(?=/)", lambda _: tmpdir, target)
+    if not path.startswith("/") or re.search(r"[$`{}\\]|/[.][.]?(?:/|$)", path):
+        return False
+    folder, name = os.path.split(path.rstrip("/"))
+    if not name or re.search(r"[*?\[]", folder) or (path.endswith("/") and os.path.islink(path.rstrip("/"))):
+        return False
+    real = os.path.join(os.path.realpath(folder), name)
+    for root, whole in ((tmpdir, r"[*?\[]"), ("/tmp", r"[^/]*[*?\[]|claude-\d+(?:/[*?\[]|$)")):
+        base = os.path.realpath(root) + "/"
+        if root and real.startswith(base):
+            return not re.match(whole, real[len(base):])
+    return False
+
+
 def chmod_world_writable(args):
     mode = None
     skip_next = False
@@ -1125,7 +1158,10 @@ for raw_argv in split_commands(command):
         recursive = "r" in short or "R" in short or "--recursive" in long
         forced = "f" in short or "--force" in long
         if recursive and forced:
-            deny("Recursive forced deletion is blocked. Remove `-f`/`--force` and use an approval-gated recursive delete if appropriate.")
+            targets = rm_targets(args)
+            if targets and all(in_temp(target) for target in targets):
+                continue
+            deny("Forced recursive rm is blocked unless every target is inside a temp directory. Write each one as an absolute path under /tmp or as $TMPDIR/<name>: no other variable, no .., no symlinked folder, and not a whole temp root. Elsewhere, remove `-f`/`--force` and use the approval-gated `rm -r`.")
         if recursive and (not args or args[0] not in {"-r", "-R", "--recursive"}):
             deny("Recursive rm must place `-r`, `-R`, or `--recursive` immediately after `rm` so the native approval rule cannot be bypassed.")
 

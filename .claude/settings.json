@@ -127,14 +127,6 @@
       "Bash(git push -f*)",
       "Bash(git reset --hard*)",
       "Bash(git clean -f*)",
-      "Bash(rm -rf *)",
-      "Bash(rm -fr *)",
-      "Bash(rm -r -f *)",
-      "Bash(rm -f -r *)",
-      "Bash(rm -Rf *)",
-      "Bash(rm -fR *)",
-      "Bash(rm -R -f *)",
-      "Bash(rm -f -R *)",
       "Bash(dd *)",
       "Bash(sudo *)",
       "Bash(doas *)",
@@ -219,8 +211,6 @@
       "Bash(git push * +*)",
       "Bash(git push --mirror*)",
       "Bash(git push * --mirror*)",
-      "Bash(rm --recursive --force*)",
-      "Bash(rm --force --recursive*)",
       "Bash(pnpm *confirmModulesPurge*)",
       "Bash(eas submit*)",
       "Bash(npx *eas-cli* submit*)",
@@ -371,9 +361,6 @@
       "Bash(git push)",
       "Bash(git commit *)",
       "Bash(git commit)",
-      "Bash(rm -r *)",
-      "Bash(rm -R *)",
-      "Bash(rm --recursive*)",
       "mcp__plugin_atlassian_atlassian__createJiraIssue",
       "mcp__plugin_atlassian_atlassian__editJiraIssue",
       "mcp__plugin_atlassian_atlassian__addCommentToJiraIssue",
@@ -592,6 +579,10 @@
           {
             "type": "command",
             "command": "in=$(cat); cmd=$(printf '%s' \"$in\" | jq -r '.tool_input.command // empty'); cwd=$(printf '%s' \"$in\" | jq -r '.cwd // empty'); ask() { printf 'Install gate: %s' \"$1\" | jq -Rs '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"ask\",permissionDecisionReason:.}}'; exit 0; }; pm=$(printf '%s' \"$cmd\" | sed -nE '1s/^[[:space:]]*(pnpm|npm)[[:space:]]+(install|i|remove|rm|uninstall|un|prune|ci|clean-install|r|unlink)([^a-z-].*)?$/\\1 \\2/p'); case \"$pm\" in ''|'pnpm ci'|'pnpm clean-install'|'pnpm r'|'pnpm unlink') exit 0;; esac; case \"$cmd\" in *confirmModulesPurge*) exit 0;; esac; sub=${pm#* }; if printf '%s' \"$cmd\" | grep -q '[;&|<>`$(){}]' || [ \"$(printf '%s' \"$cmd\" | wc -l | tr -d ' ')\" -ne 0 ]; then ask 'compound or substituted form; run it as one bare command.'; fi; rest=\" $(printf '%s' \"$cmd\" | sed -E 's/^[[:space:]]*[a-z]+[[:space:]]+[a-z-]+//') \"; case \"$sub\" in install|i) if printf '%s' \"$rest\" | grep -qE '[[:space:]][^-[:space:]]'; then ask \"names packages to add, which brings in new code outside the sandbox.\"; fi;; esac; case \"$pm\" in 'npm install'|'npm i'|'npm ci'|'npm clean-install') if ! printf '%s' \"$rest\" | grep -qE '[[:space:]]--ignore-scripts(=true)?[[:space:]]'; then ask 'npm runs every dependency install script outside the sandbox; add --ignore-scripts to skip this prompt.'; fi;; 'pnpm install'|'pnpm i') case \"$(jq -r '.packageManager // empty' \"${cwd:-.}/package.json\" 2>/dev/null)\" in pnpm@[1-9].*) ask 'pnpm older than 10 runs every dependency install script outside the sandbox.';; esac;; esac; st=$(git -C \"${cwd:-.}\" status --porcelain --untracked-files=all -- ':(glob)**/package.json' ':(glob)**/pnpm-lock.yaml' ':(glob)**/package-lock.json' ':(glob)**/npm-shrinkwrap.json' ':(glob)**/pnpm-workspace.yaml' ':(glob)**/.npmrc' ':(glob)**/.pnpmfile.cjs' ':(glob)**/.pnpmfile.mjs' ':(glob)**/patches/**' 2>&1) || ask \"cannot confirm install inputs are committed: $st\"; if [ -n \"$st\" ]; then ask \"uncommitted changes to install inputs, which run outside the sandbox: $(printf '%s' \"$st\" | head -5 | tr '\\n' ' ')\"; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Install gate: install inputs are committed and the command adds no new code.\"}}'"
+          },
+          {
+            "type": "command",
+            "command": "in=$(cat); case \"$in\" in *rm[\\ \\\\\\']*) ;; *) exit 0;; esac; printf '%s' \"$in\" | python3 -c '\nimport json, os, re, shlex, sys\n\nSQ = chr(39)\nKEYWORDS = {\"do\", \"then\", \"else\", \"elif\", \"if\", \"while\", \"until\", \"!\", \"{\"}\nWRAPPERS = {\"command\", \"builtin\", \"exec\", \"env\", \"nohup\", \"time\", \"timeout\", \"nice\", \"stdbuf\", \"xargs\"}\nASSIGN = re.compile(r\"[A-Za-z_]\\w*\\+?=\")\nSKIP = re.compile(r\"-|[0-9.]+[a-z]?$|[{][}]$|[A-Za-z_]\\w*=\")\nDOC = re.compile(r\"<<-?[ \\t]*([\\\"\" + SQ + r\"]?)(\\w+)\\1([^\\n]*)\\n.*?^\\t*\\2$\", re.S | re.M)\nTEXT = re.compile(r\"(?<!git )\\brm\\s+(?:-\\S+\\s+)*-(?:-recursive|[a-zA-Z]*[rR])\")\ncommand = (json.load(sys.stdin).get(\"tool_input\") or {}).get(\"command\") or \"\"\nTMPDIR = \"\" if \"TMPDIR=\" in command else \"/tmp/claude-%d\" % os.getuid()\nASK = \"Recursive rm outside the temp directories needs approval.\"\nDENY = \"Forced recursive rm is blocked unless every target is inside a temp directory. Write each one as an absolute path under /tmp or as $TMPDIR/<name>: no other variable, no .., no symlinked folder, and not a whole temp root. Elsewhere, use rm -r, which asks first.\"\nfound = set()\n\n\ndef in_temp(target):\n    path = re.sub(r\"^\\$(?:TMPDIR|[{]TMPDIR[}])(?=/)\", TMPDIR, target)\n    if not path.startswith(\"/\") or re.search(r\"[$`{}\\\\]|/[.][.]?(?:/|$)\", path):\n        return False\n    folder, name = os.path.split(path.rstrip(\"/\"))\n    if re.search(r\"[*?\\[]\", folder) or (path.endswith(\"/\") and os.path.islink(path.rstrip(\"/\"))):\n        return False\n    base = os.path.realpath(\"/tmp\") + \"/\"\n    real = os.path.join(os.path.realpath(folder), name)\n    if not name or not real.startswith(base):\n        return False\n    shared = re.match(r\"claude-\\d+(?:/|$)\", real[len(base):])\n    rest = real[len(base) + (shared.end() if shared else 0):]\n    return bool(rest) and not re.match(r\"[*?\\[]\" if shared else r\"[^/]*[*?\\[]\", rest)\n\n\ndef check_rm(args, stdin_targets):\n    end = args.index(\"--\") if \"--\" in args else len(args)\n    flags = [a for a in args[:end] if a.startswith(\"-\") and a != \"-\"]\n    targets = [a for a in args[:end] if a not in flags] + args[end + 1:]\n    short = \"\".join(f[1:] for f in flags if not f.startswith(\"--\"))\n    if not (\"r\" in short or \"R\" in short or \"--recursive\" in flags):\n        return\n    if stdin_targets or not targets or not all(map(in_temp, targets)):\n        found.add(\"deny\" if \"f\" in short or \"--force\" in flags else \"ask\")\n\n\ndef check_call(words, depth):\n    if any((\"$(\" in w or \"`\" in w) and TEXT.search(w) for w in words):\n        found.add(\"deny\")\n    stdin_targets = False\n    while words:\n        name = os.path.basename(words[0])\n        if name in WRAPPERS:\n            stdin_targets = stdin_targets or name == \"xargs\"\n            words = words[1:]\n            while words and SKIP.match(words[0]):\n                words = words[1:]\n        elif words[0] in KEYWORDS or ASSIGN.match(words[0]):\n            words = words[1:]\n        else:\n            break\n    if not words:\n        return\n    if name == \"rm\":\n        check_rm(words[1:], stdin_targets)\n    elif name in {\"sh\", \"bash\", \"zsh\"}:\n        for flag, script in zip(words[1:], words[2:]):\n            if re.match(r\"-[a-z]*c\", flag):\n                check(script, depth + 1)\n                break\n\n\ndef check(script, depth=0):\n    script = DOC.sub(r\"\\3\\n\", script.replace(\"\\\\\\n\", \" \"))\n    script = re.sub(r\"(?m)(?<!\\S)#.*$\", \"\", script)\n    lexer = shlex.shlex(script, posix=True, punctuation_chars=\";&|()<>\\n`\")\n    lexer.whitespace, lexer.whitespace_split, lexer.commenters = \" \\t\\r\", True, \"\"\n    try:\n        tokens = list(lexer) if depth < 4 else None\n    except ValueError:\n        tokens = None\n    if tokens is None:\n        if TEXT.search(script):\n            found.add(\"deny\")\n        return\n    words, skip = [], False\n    for token in tokens:\n        if not token or token.strip(\";&|()<>\\n`\"):\n            if not skip:\n                words.append(token)\n            skip = False\n        elif set(token) <= set(\"<>&\") and set(token) & set(\"<>\"):\n            if words and words[-1].isdigit():\n                words.pop()\n            skip = True\n        else:\n            check_call(words, depth)\n            words, skip = [], False\n    check_call(words, depth)\n\n\ncheck(command)\nif found:\n    verdict = \"deny\" if \"deny\" in found else \"ask\"\n    print(json.dumps({\"hookSpecificOutput\": {\n        \"hookEventName\": \"PreToolUse\",\n        \"permissionDecision\": verdict,\n        \"permissionDecisionReason\": DENY if verdict == \"deny\" else ASK,\n    }}))\n' || { if printf '%s' \"$in\" | jq -r '.tool_input.command // empty' | grep -qE '(^|[^[:alnum:]_.-])rm[[:space:]]+(-[^[:space:]]+[[:space:]]+)*-(-recursive|[a-zA-Z]*[rR])'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"The recursive rm check could not run (python3 failed), so recursive rm is blocked. Run it manually outside the agent.\"}}'; fi; }"
           }
         ]
       },
