@@ -111,7 +111,7 @@ but its generated files stop being refreshed;
 because those files carry its sandbox and permission policy.
 Skipping `node` leaves out asdf's Node only:
 Homebrew still installs its own, which CSpell and Agent Browser depend on.
-Skipping `elixir` while keeping `claude` or `codex` leaves the `elixir-ls`
+Skipping `elixir` while keeping `claude`, `codex`, or `cursor` leaves the `elixir-ls`
 MCP server in that client's configuration, where it cannot start.
 
 Debugging

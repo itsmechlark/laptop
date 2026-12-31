@@ -166,7 +166,8 @@ class MacFeaturesTest(unittest.TestCase):
             self.installed_languages(), ["ruby", "nodejs", "python", "erlang", "elixir"]
         )
         for path in (".claude/settings.json", ".mcp.json", ".codex/config.toml",
-                     ".cursor/hooks.json", ".cursor/rules", ".bin/elixir-ls-mcp"):
+                     ".cursor/hooks.json", ".cursor/mcp.json", ".cursor/rules",
+                     ".bin/elixir-ls-mcp"):
             self.assertTrue(self.in_home(path), path)
 
     def test_core_leaves_out_every_feature(self):

@@ -261,6 +261,7 @@ glob_scan_max_depth = 8
 ".claude/settings.json" = "read"
 ".claude/settings.local.json" = "read"
 ".cursor/**" = "read"
+".mcp.json" = "read"
 "srt-settings.json" = "read"
 "bin/srt" = "read"
 
@@ -328,6 +329,7 @@ dangerously_allow_all_unix_sockets = false
 "mcp.deepwiki.com" = "allow"
 "mintlify.com" = "allow"
 "mcp.mintlify.com" = "allow"
+"mcp.notion.com" = "allow"
 "*.pulumi.com" = "allow"
 "localhost" = "allow"
 "127.0.0.1" = "allow"
@@ -466,6 +468,87 @@ approval_mode = "auto"
 
 [mcp_servers."mintlify-admin".tools.diff]
 approval_mode = "auto"
+
+# Prompt by default; reviewed reads and recoverable writes run unprompted.
+[mcp_servers.notion]
+url = "https://mcp.notion.com/mcp"
+default_tools_approval_mode = "prompt"
+disabled_tools = ["notion-delete-comment", "notion-delete-databases", "notion-delete-pages"]
+
+[mcp_servers.notion.tools."notion-ai-search"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-fetch"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-get-async-task"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-get-comments"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-get-self"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-get-teams"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-get-users"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-list-page-backlinks"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-list-pages"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-query-data-sources"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-query-meeting-notes"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-search"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-comment"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-database"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-folder"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-pages"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-suggested-edit"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-create-view"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-duplicate-page"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-restore-pages"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-set-comment-reaction"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-set-discussion-resolved"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-update-comment"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-update-page"]
+approval_mode = "approve"
+
+[mcp_servers.notion.tools."notion-update-view"]
+approval_mode = "approve"
 
 [mcp_servers.postgres]
 command = "npx"
@@ -733,6 +816,16 @@ approval_mode = "prompt"
 # -----------------------------------------------------------------------------
 # Lifecycle hooks
 # -----------------------------------------------------------------------------
+
+# Codex hooks cannot ask, so a page update that may delete content is denied.
+# Codex rewrites hyphens to underscores in the tool names hooks see.
+[[hooks.PreToolUse]]
+matcher = "^mcp__notion__notion[-_]update[-_]page$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '''jq -c 'select((.tool_input.allow_deleting_content // false) != false) | {hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "This Notion page update may delete child pages or databases. Retry without allow_deleting_content, or make the change in Notion."}}' '''
+timeout = 3
 
 [[hooks.PreToolUse]]
 matcher = "^Bash$"

@@ -159,6 +159,7 @@
       "mcp__mintlify-admin__purge*",
       "mcp__mintlify-admin__revoke*",
       "mcp__plugin_cypress_cypress-cloud__delete*",
+      "mcp__notion__notion-delete*",
       "Bash(curl * | bash)",
       "Bash(curl * | sh)",
       "Bash(wget * | bash)",
@@ -225,6 +226,33 @@
       "Bash(eas secret:push*)",
       "Bash(eas build* --auto-submit*)",
       "Bash(eas * --include-sensitive*)"
+    ],
+    "allow": [
+      "mcp__notion__notion-ai-search",
+      "mcp__notion__notion-fetch",
+      "mcp__notion__notion-get-async-task",
+      "mcp__notion__notion-get-comments",
+      "mcp__notion__notion-get-self",
+      "mcp__notion__notion-get-teams",
+      "mcp__notion__notion-get-users",
+      "mcp__notion__notion-list-page-backlinks",
+      "mcp__notion__notion-list-pages",
+      "mcp__notion__notion-query-data-sources",
+      "mcp__notion__notion-query-meeting-notes",
+      "mcp__notion__notion-search",
+      "mcp__notion__notion-create-comment",
+      "mcp__notion__notion-create-database",
+      "mcp__notion__notion-create-folder",
+      "mcp__notion__notion-create-pages",
+      "mcp__notion__notion-create-suggested-edit",
+      "mcp__notion__notion-create-view",
+      "mcp__notion__notion-duplicate-page",
+      "mcp__notion__notion-restore-pages",
+      "mcp__notion__notion-set-comment-reaction",
+      "mcp__notion__notion-set-discussion-resolved",
+      "mcp__notion__notion-update-comment",
+      "mcp__notion__notion-update-page",
+      "mcp__notion__notion-update-view"
     ],
     "ask": [
       "Bash(acli admin *)",
@@ -383,6 +411,22 @@
       "mcp__mintlify-admin__invite*",
       "mcp__mintlify-admin__upload*",
       "mcp__mintlify-search__submit_feedback",
+      "mcp__notion__notion-calendar-cancel*",
+      "mcp__notion__notion-calendar-create*",
+      "mcp__notion__notion-calendar-update*",
+      "mcp__notion__notion-convert*",
+      "mcp__notion__notion-create-attachment",
+      "mcp__notion__notion-create-file-upload",
+      "mcp__notion__notion-move*",
+      "mcp__notion__notion-resolve*",
+      "mcp__notion__notion-restore-version",
+      "mcp__notion__notion-send*",
+      "mcp__notion__notion-spawn*",
+      "mcp__notion__notion-stop*",
+      "mcp__notion__notion-update-data-source",
+      "mcp__notion__notion-update-enabled-skills",
+      "mcp__notion__notion-update-folder",
+      "mcp__notion__notion-upload*",
       "Edit(**/.codex/rules/**)",
       "Edit(~/.codex/rules/**)",
       "Edit(**/.codex/config.toml)",
@@ -392,6 +436,10 @@
       "Edit(~/.cursor/cli-config.json)",
       "Edit(**/.cursor/hooks.json)",
       "Edit(~/.cursor/hooks.json)",
+      "Edit(**/.cursor/mcp.json)",
+      "Edit(~/.cursor/mcp.json)",
+      "Edit(**/.mcp.json)",
+      "Edit(~/.mcp.json)",
       "Edit(**/.claude/settings.json)",
       "Edit(~/.claude/settings.json)",
       "Edit(**/.claude/settings.local.json)",
@@ -505,6 +553,15 @@
   "model": "opusplan[1m]",
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "^mcp__notion__notion-update-page$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c 'select((.tool_input.allow_deleting_content // false) != false) | {hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"ask\", permissionDecisionReason: \"This Notion page update may delete child pages or databases.\"}}'"
+          }
+        ]
+      },
       {
         "matcher": "Bash",
         "hooks": [
@@ -710,7 +767,8 @@
         "mcp.deepwiki.com",
         "*.pulumi.com",
         "mintlify.com",
-        "mcp.mintlify.com"
+        "mcp.mintlify.com",
+        "mcp.notion.com"
       ],
       "allowUnixSockets": [
         "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
@@ -769,6 +827,10 @@
         "./.cursor/cli-config.json",
         "~/.cursor/hooks.json",
         "./.cursor/hooks.json",
+        "~/.cursor/mcp.json",
+        "./.cursor/mcp.json",
+        "~/.mcp.json",
+        "./.mcp.json",
         "~/.srt-settings.json",
         "./srt-settings.json",
         "~/.bin/srt",

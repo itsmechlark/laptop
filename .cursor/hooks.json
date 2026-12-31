@@ -1,6 +1,11 @@
 {
   "version": 1,
   "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "jq -c 'select(.tool_name | tostring | endswith(\"notion-update-page\")) | .tool_input | (if type == \"string\" then fromjson else . end) | select((.allow_deleting_content // false) != false) | {permission: \"deny\", user_message: \"Blocked: this Notion page update may delete child pages or databases.\", agent_message: \"Retry without allow_deleting_content, or ask the user to make the change in Notion.\"}'"
+      }
+    ],
     "beforeShellExecution": [
       {
         "command": "jq -r '(now | todate) + \" \" + (.command | gsub(\"\\n\"; \" \"))' >> ~/.cursor/bash-log.txt 2>/dev/null || true"

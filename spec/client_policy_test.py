@@ -1,4 +1,5 @@
 import concurrent.futures
+import fnmatch
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,148 @@ _git_config_slot = int(os.environ.get("GIT_CONFIG_COUNT", "0"))
 os.environ[f"GIT_CONFIG_KEY_{_git_config_slot}"] = "commit.gpgsign"
 os.environ[f"GIT_CONFIG_VALUE_{_git_config_slot}"] = "false"
 os.environ["GIT_CONFIG_COUNT"] = str(_git_config_slot + 1)
+
+
+def notion_tools(names):
+    return tuple(f"notion-{name}" for name in names.split())
+
+
+class NotionMcpPolicyTest(unittest.TestCase):
+    URL = "https://mcp.notion.com/mcp"
+    DELETES = notion_tools("delete-comment delete-databases delete-pages")
+    GUARDED = notion_tools("""calendar-cancel-events calendar-create-events calendar-update-events
+convert-page-to-skill create-attachment create-file-upload move-pages
+resolve-suggested-edit restore-version send-message-to-session spawn-session stop-session
+update-data-source update-enabled-skills update-folder upload-skill""")
+    ALLOWED = notion_tools("""ai-search fetch get-async-task get-comments get-self get-teams get-users
+list-page-backlinks list-pages query-data-sources query-meeting-notes search
+create-comment create-database create-folder create-pages create-suggested-edit create-view
+duplicate-page restore-pages set-comment-reaction set-discussion-resolved
+update-comment update-page update-view""")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.claude = json.loads((ROOT / ".claude/settings.json").read_text())
+        cls.codex = tomllib.loads((ROOT / ".codex/config.toml.template").read_text())
+        cls.cursor = json.loads((ROOT / ".cursor/cli-config.json").read_text())
+        cls.servers = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]
+
+    def claude_matches(self, tier, tool):
+        return any(
+            fnmatch.fnmatchcase(f"mcp__notion__{tool}", rule)
+            for rule in self.claude["permissions"].get(tier, [])
+        )
+
+    def test_every_client_points_at_the_hosted_server(self):
+        self.assertEqual(self.servers["notion"]["url"], self.URL)
+        self.assertEqual(self.codex["mcp_servers"]["notion"]["url"], self.URL)
+        self.assertIn(
+            'symlink_path "$PROJECT_DIR/.mcp.json" "$CURSOR_GLOBAL_DIR/mcp.json"',
+            (ROOT / "mac").read_text(),
+        )
+
+    def test_every_sandbox_can_reach_the_server(self):
+        srt = json.loads((ROOT / "srt-settings.json").read_text())
+        self.assertIn("mcp.notion.com", self.claude["sandbox"]["network"]["allowedDomains"])
+        self.assertIn("mcp.notion.com", srt["network"]["allowedDomains"])
+
+    def test_deletes_are_blocked_in_every_client(self):
+        server = self.codex["mcp_servers"]["notion"]
+        self.assertEqual(set(server["disabled_tools"]), set(self.DELETES))
+        for tool in self.DELETES:
+            self.assertTrue(self.claude_matches("deny", tool), tool)
+        self.assertIn("Mcp(notion:notion-delete*)", self.cursor["permissions"]["deny"])
+
+    def test_safe_tools_run_unprompted_in_every_client(self):
+        server = self.codex["mcp_servers"]["notion"]
+        self.assertEqual(server["default_tools_approval_mode"], "prompt")
+        approved = {n for n, t in server["tools"].items() if t["approval_mode"] == "approve"}
+        self.assertEqual(approved, set(self.ALLOWED))
+        cursor = {r for r in self.cursor["permissions"]["allow"] if r.startswith("Mcp(")}
+        self.assertEqual(cursor, {f"Mcp(notion:{t})" for t in self.ALLOWED})
+        for tool in self.ALLOWED:
+            self.assertTrue(self.claude_matches("allow", tool), tool)
+            self.assertFalse(self.claude_matches("ask", tool), tool)
+            self.assertFalse(self.claude_matches("deny", tool), tool)
+
+    def test_guarded_tools_still_need_approval(self):
+        for tool in self.GUARDED:
+            self.assertTrue(self.claude_matches("ask", tool), tool)
+            self.assertFalse(self.claude_matches("allow", tool), tool)
+
+    def test_cursor_mirrors_tool_denies_for_the_shared_servers(self):
+        for rule in self.claude["permissions"]["deny"]:
+            match = re.fullmatch(r"mcp__([^_]+)__(.+)", rule)
+            if match and match[1] in self.servers:
+                self.assertIn(
+                    f"Mcp({match[1]}:{match[2]})", self.cursor["permissions"]["deny"]
+                )
+
+    def hook_output(self, command, payload):
+        out = subprocess.run(
+            ["sh", "-c", command], input=json.dumps(payload),
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        return json.loads(out) if out else None
+
+    def test_codex_guard_matches_its_sanitized_tool_name(self):
+        matchers = [g["matcher"] for g in self.codex["hooks"]["PreToolUse"]]
+        for name in (
+            "mcp__notion__notion_update_page", "mcp__notion__notion-update-page",
+        ):
+            self.assertTrue(
+                any("notion" in m and re.search(m, name) for m in matchers), name
+            )
+
+    def test_codex_command_log_still_writes(self):
+        command = next(
+            hook["command"]
+            for group in self.codex["hooks"]["PreToolUse"]
+            if group["matcher"] == "^Bash$"
+            for hook in group["hooks"]
+            if "bash-log.txt" in hook["command"]
+        )
+        with tempfile.TemporaryDirectory() as home:
+            os.mkdir(os.path.join(home, ".codex"))
+            subprocess.run(
+                ["sh", "-c", command],
+                input=json.dumps({"tool_input": {"command": "echo logged"}}),
+                env={**os.environ, "HOME": home}, text=True, check=True,
+            )
+            self.assertIn("echo logged", Path(home, ".codex/bash-log.txt").read_text())
+
+    def test_server_list_is_guarded_as_policy(self):
+        self.assertIn("./.mcp.json", self.claude["sandbox"]["filesystem"]["denyWrite"])
+        roots = self.codex["permissions"]["developer"]["filesystem"][":workspace_roots"]
+        self.assertEqual(roots[".mcp.json"], "read")
+
+    def test_page_updates_that_delete_content_are_stopped(self):
+        name = "mcp__notion__notion-update-page"
+        claude, codex = (
+            next(
+                hook["command"]
+                for group in config["hooks"]["PreToolUse"]
+                if re.search(group["matcher"], name)
+                for hook in group["hooks"]
+            )
+            for config in (self.claude, self.codex)
+        )
+        cursor = json.loads((ROOT / ".cursor/hooks.json").read_text())
+        cursor = cursor["hooks"]["beforeMCPExecution"][0]["command"]
+        for flag, stopped in ((True, True), (False, False), (None, False)):
+            with self.subTest(flag=flag):
+                args = {"page_id": "x"}
+                if flag is not None:
+                    args["allow_deleting_content"] = flag
+                for command, decision in ((claude, "ask"), (codex, "deny")):
+                    out = self.hook_output(command, {"tool_name": name, "tool_input": args})
+                    got = out and out["hookSpecificOutput"]["permissionDecision"]
+                    self.assertEqual(got, decision if stopped else None)
+                out = self.hook_output(
+                    cursor,
+                    {"tool_name": "notion-update-page", "tool_input": json.dumps(args)},
+                )
+                self.assertEqual(out and out["permission"], "deny" if stopped else None)
 
 
 class CodexPolicyTest(unittest.TestCase):

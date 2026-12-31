@@ -538,6 +538,7 @@ if feature_enabled cursor; then
   mkdir -p "$CURSOR_GLOBAL_DIR"
   symlink_path "$PROJECT_DIR/.cursor/cli-config.json" "$CURSOR_GLOBAL_DIR/cli-config.json"
   symlink_path "$PROJECT_DIR/.cursor/hooks.json" "$CURSOR_GLOBAL_DIR/hooks.json"
+  symlink_path "$PROJECT_DIR/.mcp.json" "$CURSOR_GLOBAL_DIR/mcp.json"
 else
   warn_skipped_client "cursor" ".cursor"
 fi

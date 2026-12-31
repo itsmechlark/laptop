@@ -111,6 +111,7 @@ from an earlier run stay.
 | `~/.codex/CONTEXT.md` | `~/.agents/CONTEXT.md` |
 | `~/.cursor/cli-config.json` | `.cursor/cli-config.json` |
 | `~/.cursor/hooks.json` | `.cursor/hooks.json` |
+| `~/.cursor/mcp.json` | `.mcp.json` |
 | `~/.cursor/agents` | `.cursor/generated-agents` (rendered from `agents/`) |
 | `~/.cursor/rules` | `.cursor/rules` (rendered by `mac` from `rules/` via `scripts/gen-cursor-rules`) |
 | `~/.cursor/CONTEXT.md` | `~/.agents/CONTEXT.md` |

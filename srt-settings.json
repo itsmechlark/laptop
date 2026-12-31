@@ -46,7 +46,8 @@
       "files.pythonhosted.org",
       "mcp.excalidraw.com",
       "mcp.deepwiki.com",
-        "*.pulumi.com"
+      "mcp.notion.com",
+      "*.pulumi.com"
     ],
     "deniedDomains": [],
     "allowUnixSockets": [
