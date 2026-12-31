@@ -1,6 +1,6 @@
 ---
 name: sandbox-gotchas
-description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups that fail quietly (ps, pgrep) or report a live process as gone (lsof, kill -0 from a later call), bare mktemp ignoring $TMPDIR, Python ProcessPoolExecutor, Unix socket and Postgres initdb failures, bundle-audit's advisory database, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, or when a loop that waits on a process returns immediately. An agent that runs unsandboxed needs only the gh token triage.
+description: Workarounds for shell commands that fail under a macOS Seatbelt sandbox, whichever agent runs them — gh CLI auth (telling an expired token apart from a sandbox keychain failure), the pipe/redirect trap where a pipe, a leading cd, or git -C re-sandboxes an excluded command, git fetch or push over HTTPS failing with "could not read Username" when chained, git index- and ref-writing commands that fail in worktrees the session did not create, git worktree add and remove failing on .git/worktrees, 1Password shell plugins (op plugin run) failing in-sandbox or with "interactive IO not available", a skill's bundled script or a rule that can't be read through ~/.claude/skills or ~/.claude/rules (use ~/.agents), shell writes to Claude's own memory files under ~/.claude/projects, the pnpm purge prompt that destroys node_modules when silenced, pnpm and npm installs that fail in-sandbox, npm view failing on its cache, Jest exiting 0 without running a test because watchman is blocked, the tsx CLI failing with "listen EPERM", Node fetch failing with ENOTFOUND on an allowed host because it ignores the proxy (NODE_USE_ENV_PROXY=1), simulator, emulator, and Java-based tools (Maestro, Expo) that can't reach their system services, process lookups that fail quietly (ps, pgrep) or report a live process as gone (lsof, kill -0 from a later call), bare mktemp ignoring $TMPDIR, Python ProcessPoolExecutor, Unix socket and Postgres initdb failures, bundle-audit's advisory database, profilers and sysctl that can't read other processes or kernel counters, and container CLIs (docker) that can't reach their daemon socket. Read when a command fails with "operation not permitted", "permission denied" on a docker.sock, HTTP 401, "could not read Username", "interactive IO not available", or a keychain/credential error, when a loop that waits on a process returns immediately, or when a test run exits 0 with no test summary. An agent that runs unsandboxed needs only the gh token triage.
 ---
 
 # Sandbox gotchas
@@ -320,6 +320,12 @@ to its install family (`install`, `i`, `ci`, `uninstall`, `update`, `dedupe`,
 `rebuild`, `prune`, and their aliases). npm also runs every dependency's install
 script, so pass `--ignore-scripts` where the project doesn't need them.
 
+npm commands that install nothing (`npm view`, `npm pack`) fail on the same cache
+with `EPERM` under `~/.npm`. Give them a cache they can write and they
+run in-sandbox: `npm_config_cache="$TMPDIR/npm-cache" npm view zod version`.
+Ignore npm's claim that the folder "contains root-owned files" and the `chown` it
+suggests; the sandbox is the cause.
+
 Whether such a call needs approval depends on the harness (see "Install-family
 approval" below). Where a harness skips the prompt for committed install inputs,
 a run right after you edit a `package.json`, a lockfile, `.npmrc`,
@@ -338,6 +344,23 @@ mktemp: mkdtemp failed on /var/folders/…/T/tmp.XXXXXXXXXX: Operation not permi
 Pass a template: `mktemp -d "$TMPDIR/name.XXXXXX"`. Check that it succeeded
 before using the result. After `T=$(mktemp -d)` fails, `$T` is empty, `cd "$T"`
 stays where it was, and `"$T/src"` means `/src`.
+
+## Jest: a blocked watchman looks like a pass
+
+Jest asks watchman for its file list when watchman is installed. In-sandbox
+watchman can't open its state file, and Jest can then exit 0 without running a
+single test:
+
+```
+Watchman:  watchman --no-pretty get-sockname returned with exit code=1, signal=null, stderr= Uncaught C++ exception: … open: …/.local/state/watchman/<you>-state: Operation not permitted
+```
+
+Turn watchman off: `pnpm exec jest --watchman=false`, or `watchman: false` in the
+project's Jest config, which also covers scripts that call Jest for you. Never
+report a Jest run as passing without its `Tests:` line; the exit status proves
+nothing here. A read or write grant on the state directory isn't a fix, because
+watchman also has to create a Unix socket. Verified under Claude Code v2.1.358;
+the others are untested.
 
 ## bundle-audit: the advisory database can't be updated in place
 
@@ -453,6 +476,8 @@ Verified under Claude Code's sandbox; the others are untested.
 | --- | --- | --- |
 | `PermissionError: [Errno 1]` from `concurrent.futures.ProcessPoolExecutor`, at `os.sysconf("SC_SEM_NSEMS_MAX")` | the semaphore limit can't be read | `multiprocessing.Pool`, `ThreadPoolExecutor`, or several shell jobs and `wait` |
 | `Operation not permitted` when a server binds a Unix socket, even under `$TMPDIR`; Chrome's `Failed to create socket directory` | creating a socket is blocked; an allowed-socket list covers only connecting to one | a TCP port on `127.0.0.1`, which works. Chrome has no such option: give the user the command |
+| `listen EPERM: operation not permitted …/tsx-<uid>/<pid>.pipe` from the `tsx` CLI | `tsx` opens a Unix socket for its own messages | `node --import tsx ./script.ts`, which opens none. Run it from the package that depends on `tsx`, or Node can't resolve it; for a script elsewhere, stay in that package and pass the script's absolute path |
+| `connection to server on socket "/tmp/.s.PGSQL.5432" failed: Operation not permitted` from `psql` | without a host, `psql` connects over a Unix socket. The server may be running fine | `psql -h 127.0.0.1`, or `host=127.0.0.1` in the connection string |
 | `could not create shared memory segment` from Postgres `initdb` | System V shared memory is restricted | a server that is already running, over TCP. For a throwaway cluster, give the user the command. Don't probe with `shmget`: a segment can be created but not removed |
 
 ## Container CLIs: the daemon socket is out of reach
@@ -524,6 +549,8 @@ agent follows whichever row matches how it runs shell commands.
 | Creating a worktree | `git worktree add` stays sandboxed despite `excludedCommands`; use `EnterWorktree` with `name` — the `WorktreeCreate` hook in `.claude/settings.json` places it at `$HOME/Codespace/<repo>.worktrees/<name>`, cutting new branches from `origin/HEAD` without fetching, and links the git-ignored local config `git-worktree`'s step 3 names. A second `name` is refused until `ExitWorktree` leaves the first. From inside a worktree session, `path` is refused for any worktree outside `<repo>/.claude/worktrees/`; `ExitWorktree` with `keep` first, or `cd` into the sibling. Verified: from the main checkout `path` enters a sibling worktree and `name` reuses one | untested; approval escalation is the escape route if affected | `git worktree add` (unsandboxed) |
 | Removing a worktree | Hook-assisted: `PreToolUse` intercepts bare `git worktree remove <abs-path>` and `git worktree prune`, runs them outside the sandbox, and returns the result as a deny reason. `remove` requires an absolute path; `move` has no hook. `ExitWorktree` with `remove` is the alternative for the worktree the session is still in | untested; approval escalation is the escape route if affected | `git worktree remove` (unsandboxed) |
 | Reading through `~/.claude/skills` or `~/.claude/rules` | denied even though both are in `sandbox.filesystem.allowRead`: the sandbox's effective allowlist omits the two symlink entries (every real-path entry survives); use `~/.agents/skills` and `~/.agents/rules`. Verified: `stat` on the symlink fails. A `PreToolUse` hook denies a shell command that would open either path and points to `~/.agents` | untested (`~/.codex/skills` is the same kind of symlink) | n/a; nothing is sandboxed |
+| Reaching a host that isn't on the allowlist | the `<sandbox_violations>` block names the refused host. In auto mode, re-run with that host in the call's `allowed_domains`, which covers that one command after review; other modes ignore it. Add a host to `sandbox.network.allowedDomains` only when it is needed routinely | untested | n/a; nothing is sandboxed |
+| Writing the agent's own memory (`~/.claude/projects/<project>/memory/`) | the shell can read it but not write it, although `~/.claude` is in `sandbox.filesystem.allowWrite` (built-in protected path); use the Write or Edit tool. Verified under v2.1.358 | n/a; not its directory | n/a; not its directory |
 | `.idea/` writes in the workspace | denied (built-in protected path) | untested; the profile grants workspace writes | allowed |
 | Saving a workflow script (`.claude/workflows/`, `~/.claude/workflows/`) | the shell is denied (built-in protected path; `sandbox.filesystem.allowWrite` does not lift it); write the `.js` file with the Write tool or Claude Code's save action | n/a; no workflows | n/a; no workflows |
 | `pnpm` shell lookup | unaffected | needs `NPM_CONFIG_SCRIPT_SHELL=/bin/sh`, set in `.codex/config.toml.template` | unaffected |
